@@ -1,6 +1,7 @@
 import "./styles.css";
 import type { MountedGame } from "../../packages/game-core";
 import { ACTIVE_CHILD_PRODUCTS } from "../../packages/data/gamePortfolio";
+import { beadPlate, englishPlate, hanziPlate, structurePlate } from "./editorial-plates";
 import { mountWorldSettings, type WorldSettingsHandle } from "./ui/WorldSettings";
 import { WORLD_COPY } from "./world-copy";
 import {
@@ -51,13 +52,50 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
   root.innerHTML = `<main class="my-game-world" data-testid="my-game-world" data-recovered="${String(state.recoveredCalmly)}" data-active-child-products="${activeProductIds}">
     ${new URLSearchParams(window.location.search).get("notice")?.startsWith("retired-") ? '<p class="world-retired-notice" role="status">这个旧游戏已移除。原有存档仍保留在本机。</p>' : ""}
     <header class="world-header">
-      <h1>${WORLD_COPY.title}</h1>
+      <div>
+        <p class="world-kicker">日常自学 · 动手探索</p>
+        <h1>${WORLD_COPY.title}</h1>
+      </div>
       <button class="world-icon-button" type="button" data-world-settings-open>${WORLD_COPY.settingsAction}</button>
     </header>
-    <section class="world-hanzi-tool" aria-label="中文工具"><a tabindex="0" href="?play=hanzi-stroke-lab" data-world-stroke-link><span class="world-hanzi-tool__glyph" aria-hidden="true">永</span><span><strong>汉字书房</strong><span>查字与笔顺 · 不会读也能手写找字</span></span><span aria-hidden="true">↗</span></a></section>
-    <section class="world-hanzi-tool world-english-tool" aria-label="英语工具"><a tabindex="0" href="?play=english-study" data-world-english-link><span class="world-hanzi-tool__glyph" aria-hidden="true">Aa</span><span><strong>英语书房</strong><span>查词与字母笔顺 · 大写小写都能逐笔看</span></span><span aria-hidden="true">↗</span></a></section>
-    <section class="world-hanzi-tool" aria-label="结构与工作原理"><a tabindex="0" href="?play=structure-explorer" data-world-structure-link><span class="world-hanzi-tool__glyph" aria-hidden="true">探</span><span><strong>结构探索馆</strong><span>看看里面有什么 · 动手试试怎样工作</span></span><span aria-hidden="true">↗</span></a></section>
-    <section class="world-hanzi-tool" aria-label="拼豆工具"><a href="${BEAD_GENERATOR_ROUTE}" data-world-bead-link><span class="world-hanzi-tool__glyph" aria-hidden="true">豆</span><span><strong>MARD 拼豆图纸生成器</strong><span>用图片生成带色号的拼豆图纸</span></span><span aria-hidden="true">↗</span></a></section>
+    <div class="world-grid">
+      <section class="world-hanzi-tool" aria-label="中文工具">
+        <a tabindex="0" href="?play=hanzi-stroke-lab" data-world-stroke-link>
+          ${hanziPlate}
+          <div class="world-card-copy">
+            <h2>汉字书房</h2><p>查字与笔顺，也能手写找字</p>
+            <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
+          </div>
+        </a>
+      </section>
+      <section class="world-hanzi-tool world-english-tool" aria-label="英语工具">
+        <a tabindex="0" href="?play=english-study" data-world-english-link>
+          ${englishPlate}
+          <div class="world-card-copy">
+            <h2>英语书房</h2><p>查词，逐笔看大写和小写字母</p>
+            <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
+          </div>
+        </a>
+      </section>
+      <section class="world-hanzi-tool" aria-label="结构与工作原理">
+        <a tabindex="0" href="?play=structure-explorer" data-world-structure-link>
+          ${structurePlate}
+          <div class="world-card-copy">
+            <h2>结构探索馆</h2><p>看看里面有什么，动手试试怎样工作</p>
+            <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
+          </div>
+        </a>
+      </section>
+      <section class="world-hanzi-tool" aria-label="拼豆工具">
+        <a tabindex="0" href="${BEAD_GENERATOR_ROUTE}" data-world-bead-link>
+          ${beadPlate}
+          <div class="world-card-copy">
+            <h2>MARD 拼豆图纸生成器</h2><p>用图片生成带色号的拼豆图纸</p>
+            <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
+          </div>
+        </a>
+      </section>
+    </div>
     <nav class="world-more" aria-label="游戏列表" data-testid="world-treasure-box"><a tabindex="0" href="${CLASSIC_HUB_FROM_WORLD_ROUTE}" data-world-treasure-link>${WORLD_COPY.treasureTitle}<span aria-hidden="true">→</span></a></nav>
     <div class="world-modal-layer" data-world-modal-layer></div>
   </main>`;

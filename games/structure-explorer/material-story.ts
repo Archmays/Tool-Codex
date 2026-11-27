@@ -25,7 +25,7 @@ export function materialStory(material: Material) {
   return `<p class="material-source">${material.sourceHeadline}</p>
     <ul class="material-traits" aria-label="材料特性">${material.traits.map(trait => `<li>${trait}</li>`).join('')}</ul>
     <ol class="origin-steps">${material.originSteps.map((step, index) => `<li>
-      ${materialIcon(step.iconId)}<div><div class="origin-stage">${index + 1} · ${step.stage}</div>
+      ${materialIcon(step.iconId)}<div><div class="origin-stage"><span class="origin-number">${index + 1}</span>${step.stage}</div>
       <strong>${step.title}</strong><p>${step.detail}</p></div></li>`).join('')}</ol>
     <details class="material-quiz"><summary>考考你 · ${material.whyThisMaterial.question}</summary>
     <p>${material.whyThisMaterial.answer}</p></details>

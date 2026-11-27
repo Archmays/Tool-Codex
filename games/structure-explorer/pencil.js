@@ -32,6 +32,81 @@ function ratioBar(grade) {
   <div class="ratio-legend"><span>石墨</span><span>黏土</span></div><p>${explanation}</p></div>`;
 }
 const svgNS = 'http://www.w3.org/2000/svg';
+const stagePoster = $('.stage-poster');
+
+const paperTools = `
+<defs>
+  <linearGradient id="writing-wood" x2="100%" y2="0%">
+    <stop stop-color="#bb8150"/><stop offset=".35" stop-color="#f1d3a4"/><stop offset=".64" stop-color="#ead0a9"/><stop offset="1" stop-color="#aa724a"/>
+  </linearGradient>
+  <linearGradient id="writing-lacquer" x2="100%" y2="0%">
+    <stop stop-color="#b77b19"/><stop offset=".22" stop-color="#df9f28"/><stop offset=".23" stop-color="#f2c858"/><stop offset=".69" stop-color="#eab745"/><stop offset=".7" stop-color="#d89924"/><stop offset="1" stop-color="#ac7218"/>
+  </linearGradient>
+  <linearGradient id="writing-graphite" x2="100%" y2="0%">
+    <stop stop-color="#23262a"/><stop offset=".42" stop-color="#686763"/><stop offset="1" stop-color="#282b30"/>
+  </linearGradient>
+  <linearGradient id="writing-rubber" x2="0%" y2="100%">
+    <stop stop-color="#f0cbc5"/><stop offset="1" stop-color="#c48886"/>
+  </linearGradient>
+  <radialGradient id="tool-contact-shadow"><stop stop-color="#6b5745" stop-opacity=".29"/><stop offset="1" stop-color="#6b5745" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="tool-pencil">
+  <ellipse cx="3" cy="1" rx="19" ry="3.4" fill="url(#tool-contact-shadow)"/>
+  <path d="M-9-154L-6-157H5L9-154V-26C8-18 3-6 0 0C-3-6-8-18-9-26Z" fill="url(#writing-wood)"/>
+  <path d="M-9-154L-6-157H5L9-154V-27Q7-20 5-27Q0-16-5-26Q-7-21-9-28Z" fill="url(#writing-lacquer)"/>
+  <path d="M-9-154L-6-158H5L9-154L5-151H-5Z" fill="#e5bb86"/>
+  <path d="M-8-154H8M-5-156Q-1-153 5-156" fill="none" stroke="#966344" stroke-width=".57" opacity=".8"/>
+  <path d="M-6-23Q-5-17-1-6M5-23Q4-15 1-9M-3-23Q-3-15-1-11" fill="none" stroke="#a87745" stroke-width=".54" opacity=".72"/>
+  <path d="M-3.4-8.4Q0-7.3 3.4-8.4C2.1-4.3 1.2-1.4.6-.3Q0 .25-.6-.3C-1.2-1.4-2.1-4.3-3.4-8.4Z" fill="url(#writing-graphite)"/>
+  <path d="M-4.9-149V-34M4.7-150V-34" stroke="#fbdf83" stroke-width=".65" opacity=".55"/>
+  <text transform="translate(2.8 -113) rotate(-90)" style="font: bold 7px Georgia;fill:#503719">HB</text>
+</g>
+<g id="tool-eraser">
+  <ellipse cx="6" cy="-1" rx="41" ry="6" fill="url(#tool-contact-shadow)"/>
+  <path d="M-25-28L-15-36Q-14-37-11-37H31Q35-37 34-33L24-25H-23Q-27-25-25-28Z" fill="#f2d2ca"/>
+  <path d="M20-25L34-35V-12Q34-9 32-7L22 0H18Z" fill="#aa7471"/>
+  <path d="M-24-27H22Q25-27 25-24V-3Q24 0 21 0H-21Q-25 0-25-4V-24Q-25-26-24-27Z" fill="url(#writing-rubber)"/>
+  <path d="M-22-26H20Q23-26 23-23" fill="none" stroke="#ffe4df" stroke-width="1.1" stroke-linecap="round"/>
+</g>`;
+
+const microIllustration = `
+<defs>
+  <linearGradient id="micro-wood" x2="94%" y2="18%">
+    <stop stop-color="#aa7648"/><stop offset=".44" stop-color="#f2d3a9"/><stop offset=".82" stop-color="#dbb789"/><stop offset="1" stop-color="#a67247"/>
+  </linearGradient>
+  <linearGradient id="micro-graphite"><stop stop-color="#383c42"/><stop offset=".45" stop-color="#65696d"/><stop offset="1" stop-color="#292c30"/></linearGradient>
+  <linearGradient id="micro-rubber" x2="0%" y2="100%"><stop stop-color="#f5d3cc"/><stop offset="1" stop-color="#c7928d"/></linearGradient>
+  <pattern id="woven-fibers" width="99" height="37" patternUnits="userSpaceOnUse">
+    <rect width="99" height="37" fill="#ede3d2"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M-10 26Q29 2 76 17T111 31M-7 12Q26 20 61 6T106 11M-4 37Q31 15 67 32T106 23" stroke="#c9b596" stroke-width="3.2"/>
+      <path d="M-8 22Q18 36 48 16T109 12M-6 5Q19-4 42 14T104 30" stroke="#fcf7ec" stroke-width="2.8"/>
+      <path d="M-7 33Q34 40 62 23T110 16M6 2Q37 20 77 3" stroke="#b09b7e" stroke-width=".8" opacity=".67"/>
+      <path d="M8 23Q33 11 56 17M48 29Q67 19 91 22" stroke="#fffaf1" stroke-width="1.2"/>
+    </g>
+  </pattern>
+  <clipPath id="fiber-section"><path d="M18 150Q43 143 70 147T128 149T180 144T234 143T294 149T344 145L382 150V207H18Z"/></clipPath>
+</defs>
+<g id="micro-tip">
+  <path d="M153-8L195-23L219 43C226 60 231 84 234 102L219 109C207 92 194 69 181 49Z" fill="url(#micro-wood)"/>
+  <path d="M153-8L195-23L219 43Q210 48 206 38Q195 53 188 44L181 49Z" fill="#d9a335"/>
+  <path d="M164-10L188 37M181-16L204 32" stroke="#f3cc71" fill="none" stroke-width="2" opacity=".82"/>
+  <path d="M185 49Q204 71 221 101M195 48Q213 73 227 99M211 46Q219 62 231 97M201 59Q208 76 222 94" fill="none" stroke="#ad7548" stroke-width="1.2" opacity=".7"/>
+  <path d="M219 109Q225 102 234 102Q237 121 239 137Q239 141 236 138Z" fill="url(#micro-graphite)"/>
+  <path d="M225 110Q230 119 235 132" fill="none" stroke="#9a9991" opacity=".54"/>
+</g>
+<g id="micro-eraser">
+  <path d="M69 34L89 22H312Q333 22 339 38L321 53H73Z" fill="#f7d9d0"/>
+  <path d="M69 38Q131 28 210 34T339 38V130Q331 141 295 136T231 139T155 136T69 139Z" fill="url(#micro-rubber)"/>
+  <path d="M77 132Q105 129 135 132T201 133T271 134T330 131" stroke="#a77270" fill="none" opacity=".54"/>
+  <g id="picked"></g>
+</g>
+<g id="fibers">
+  <path d="M18 150Q43 143 70 147T128 149T180 144T234 143T294 149T344 145L382 150V207H18Z" fill="#efe8db"/>
+  <rect x="18" y="143" width="364" height="64" clip-path="url(#fiber-section)" fill="url(#woven-fibers)"/>
+  <path d="M18 150Q43 143 70 147T128 149T180 144T234 143T294 149T344 145L382 150" stroke="#a99577" fill="none" stroke-width="1.4"/>
+</g>`;
+
 $('.page').innerHTML = `
 <header><h1>没有墨水，铅笔怎样留下黑线？</h1><p class="intro">拆开铅笔，找找它的材料从哪来，再动手写一写、擦一擦。</p></header>
 <nav class="tabs" aria-label="选择演示"><button class="selected" data-mode="0" aria-pressed="true">1 拆开看</button><button data-mode="1" tabindex="-1" aria-pressed="false">2 材料从哪来</button><button data-mode="2" tabindex="-1" aria-pressed="false">3 比一比</button><button data-mode="3" tabindex="-1" aria-pressed="false">4 擦一擦</button></nav>
@@ -39,10 +114,10 @@ $('.page').innerHTML = `
 <div id="exploration-grid" class="grid"><section aria-label="铅笔探索台"><div class="card iso-plate">
 <div class="figure-head"><span id="scene-title">结构观察台</span><button id="expand-view">扩大查看</button></div>
 <div id="view-buttons" data-for="0" class="control-row" role="group" aria-label="观察视图">${Object.entries(views).map(([id, name]) => `<button data-view="${id}" aria-pressed="${id === 'assembled'}">${name}</button>`).join('')}</div>
-<div id="stage-home"><div id="stage" class="iso-stage" tabindex="0" role="group" aria-label="铅笔操作区。书写和擦除模式左右键移动，起点键回到起点，终点键到终点。结构中选择旋转或平移后拖动，滚轮或双指缩放。方向键旋转，加减键缩放，起点键复位，终点键拆开。"><div id="structure"><div id="three-host"><div id="part-labels" aria-hidden="true"></div></div><div class="drag-mode-controls" role="group" aria-label="拖动方式"><span>拖动方式</span><button id="drag-rotate" aria-pressed="true">旋转</button><button id="drag-pan" aria-pressed="false">平移</button><button id="toggle-labels" aria-pressed="false">显示标签</button></div><p id="cut-caption" class="cut-caption" hidden></p><p id="model-help" class="small">选择旋转或平移，再拖动 · 滚轮或双指缩放</p><p id="three-error" role="status" hidden>三维画面暂时不可用，请重新载入页面。</p></div>
-<div id="contact" hidden><svg id="paper-scene" viewBox="0 0 760 430" role="img" aria-label="铅笔或橡皮沿纸面移动，保留笔迹与橡皮屑。"><defs><pattern id="paper-texture" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M1 5l6 -1m4 6l5 -2" stroke="#bcb9aa" opacity=".17" stroke-width=".7"/></pattern></defs><path d="M48 58H712V367H48Z" fill="#fdfcf7" stroke="#c5c8ba" stroke-width="2"/><path d="M48 58H712V367H48Z" fill="url(#paper-texture)"/><g id="marks"></g><g id="crumbs"></g><g id="tool-pencil"><path d="M-9 -137H9V-22L0 0L-9 -22Z" fill="#e4bd50" stroke="#8a6c2d" stroke-width="1.5"/><path d="M-9 -22H9L0 0Z" fill="#e6c9a2"/><path d="M-3 -7H3L0 0Z" fill="#333b3c"/><path d="M-5 -130V-25" stroke="#ffdf7c" stroke-width="2"/></g><g id="tool-eraser"><path d="M-24 -28H24V0H-24Z" fill="#e9b8b7" stroke="#977372" stroke-width="1.5"/><path d="M-24 -28l8 -7h48l-8 7Z" fill="#f3d0cc"/><path d="M24 -28l8 -7V-7L24 0Z" fill="#bd9090"/></g></svg></div></div></div>
+<div id="stage-home"><div id="stage" class="iso-stage" tabindex="0" role="group" aria-label="铅笔操作区。书写和擦除模式左右键移动，起点键回到起点，终点键到终点。结构中选择旋转或平移后拖动，滚轮或双指缩放。方向键旋转，加减键缩放，起点键复位，终点键拆开。"><div id="structure"><div id="three-host"><div id="part-labels" aria-hidden="true"></div></div><div class="drag-mode-controls" role="group" aria-label="拖动方式"><span>拖动方式</span><button id="drag-rotate" aria-pressed="true">旋转</button><button id="drag-pan" aria-pressed="false">平移</button><button id="toggle-labels" aria-pressed="false">显示标签</button></div><p id="cut-caption" class="cut-caption" hidden></p><p id="three-error" role="status" hidden>三维画面暂时不可用，请重新载入页面。</p></div>
+<div id="contact" hidden><svg id="paper-scene" viewBox="0 0 760 430" role="img" aria-label="铅笔或橡皮沿纸面移动，保留笔迹与橡皮屑。"><defs><pattern id="paper-texture" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M1 5l6 -1m4 6l5 -2" stroke="#bcb9aa" opacity=".17" stroke-width=".7"/></pattern></defs><path d="M48 58H712V367H48Z" fill="#fdfcf7" stroke="#c5c8ba" stroke-width="2"/><path d="M48 58H712V367H48Z" fill="url(#paper-texture)"/><g id="marks"></g><g id="crumbs"></g>${paperTools}</svg></div></div></div>
 <div class="control-row explode-controls" data-for="0"><button id="boom">BOOM！拆开</button><button id="return-parts" hidden>返回原位观察</button><label for="explode-slider">拆开程度 <input id="explode-slider" type="range" min="0" max="100" value="0"><output for="explode-slider" id="explode-readout">0%</output></label></div>
-<div class="figure-foot"><span id="hint">拖动观察，点 BOOM 看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
+<p id="model-help" data-for="0" class="small">选择旋转或平移，再拖动 · 滚轮或双指缩放</p><div class="figure-foot"><span id="hint">拖动观察，点 BOOM 看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
 <div class="controls"><div id="part-tray" data-for="0" class="part-tray" role="group" aria-label="选择一个部件观察">
 ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id === 'all' ? 0 : -1}" aria-pressed="${id === 'all'}">${id === 'all' ? '' : swatch(materials[pencilParts[id].materialIds[0]].swatchColor)}<span>${label}</span></button>`).join('')}
 </div>
@@ -51,7 +126,7 @@ ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id =
 <div data-for="3" hidden><button id="seed">先画一条线</button></div><div class="control-row"><label id="position-label" for="position">移动工具 <input id="position" type="range" min="0" max="100" value="0"></label><button id="auto" aria-pressed="false">自动演示</button><button id="reset">换一张纸</button></div></div>
 <p id="caption" class="caption">笔芯留下笔迹。木壳让细细的笔芯更方便握住，也受到保护。</p><p id="status" class="status" aria-live="polite">先猜一猜，再打开看看。</p>
 </section><aside class="aside" aria-label="观察与解释"><div id="structure-key" class="observation-card"><h2 id="part-title"></h2><p id="part-description"></p><ul id="part-materials" class="material-traits" aria-label="部件材料"></ul><p id="part-source" class="part-source"></p><button id="part-origin" class="action-button" hidden>看完整来源链</button><button id="inspect-part" hidden>单独拿出来放大转着看</button></div>
-<div id="zoom-card" hidden><h2 id="micro-title">纸面发生了什么？</h2><svg id="micro-process" viewBox="0 0 400 280" role="img" aria-label="笔尖或橡皮与纸面接触的分步过程示意"><g id="micro-tip"><path d="M177 10L198 4L234 101L219 109Z" fill="#e5c8a1" stroke="#8c7356"/><path d="M219 109L234 101L239 140Z" fill="#3e4446"/></g><g id="micro-eraser"><path d="M68 36H339V135Q275 142 208 135Q139 142 68 135Z" fill="#e6b6b6" stroke="#755b5b"/><g id="picked"></g></g><g id="fibers"><path d="M18 151Q80 135 140 153T270 153T382 151M18 165Q80 149 140 167T270 167T382 165M18 179Q80 163 140 181T270 181T382 179M18 193Q80 177 140 195T270 195T382 193" fill="none" stroke="#bcad94" stroke-width="2"/></g><g id="micro-particles"></g><g id="moving-particles"></g><text id="micro-label" x="20" y="247">笔尖还没有碰到纸。</text></svg><div class="process-controls"><div class="control-row"><button id="process-prev">上一步</button><button id="process-next">下一步</button></div><label for="process-step">过程 <input id="process-step" type="range" min="0" max="3" value="0"></label></div><p id="process-description" aria-live="polite"></p><p class="small">碎片和纸纤维为放大示意，不按比例，不是显微照片。</p><details><summary>为什么换笔会改变痕迹？</summary><p>笔芯的石墨和黏土配比会影响软硬。较软的笔芯，通常更容易留下较深的痕迹。</p><p>纸面也参与了这个过程：它的凹凸会磨下极细的颗粒。所以比较时，要把其他条件保持相同。</p></details></div>
+<div id="zoom-card" hidden><h2 id="micro-title">纸面发生了什么？</h2><svg id="micro-process" viewBox="0 0 400 280" role="img" aria-label="笔尖或橡皮与纸面接触的分步过程示意">${microIllustration}<g id="micro-particles"></g><g id="moving-particles"></g><text id="micro-label" x="20" y="247">笔尖还没有碰到纸。</text></svg><div class="process-controls"><div class="control-row"><button id="process-prev">上一步</button><button id="process-next">下一步</button></div><label for="process-step">过程 <input id="process-step" type="range" min="0" max="3" value="0"></label></div><p id="process-description" aria-live="polite"></p><p class="small">碎片和纸纤维为放大示意，不按比例，不是显微照片。</p><details><summary>为什么换笔会改变痕迹？</summary><p>笔芯的石墨和黏土配比会影响软硬。较软的笔芯，通常更容易留下较深的痕迹。</p><p>纸面也参与了这个过程：它的凹凸会磨下极细的颗粒。所以比较时，要把其他条件保持相同。</p></details></div>
 <section id="eraser-material" class="observation-card" data-for="3" hidden><h2>橡皮是什么做的？</h2><p>${materials.rubber.sourceHeadline}</p><p>摩擦时，柔软的橡皮表面贴住纸上的石墨碎片，把它们裹成灰黑色的橡皮屑。黑色从纸面转移到了橡皮屑里。</p>
 <button class="action-button" data-origin-link="rubber">看橡皮的来源链</button></section></aside></div>
 <section id="material-mode" data-for="1" hidden aria-label="材料从哪来">
@@ -61,11 +136,7 @@ ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id =
 <path data-map-line="0" d="M105 59Q143 104 212 137"/><path data-map-line="1" d="M375 59Q335 109 252 141"/>
 <path data-map-line="2" d="M105 244Q155 189 191 153"/><path data-map-line="3" d="M375 244Q325 187 281 151"/>
 <path data-map-line="4" d="M240 345Q245 236 237 171"/></svg>
-<svg class="map-pencil" viewBox="0 0 260 86" role="img" aria-label="铅笔剖面：薄漆、两片木壳和中间的笔芯">
-<path d="M15 43L50 17H240Q249 17 249 25V61Q249 69 240 69H50Z" fill="#e9c28b" stroke="#715137" stroke-width="2"/>
-<path d="M50 17H240Q249 17 249 25H42Z" fill="#efbd3d"/><path d="M42 61H249Q249 69 240 69H50Z" fill="#dfaa2c"/>
-<path d="M19 43H249M56 34H240M56 52H240" fill="none" stroke="#ab754c" stroke-width="1.5" stroke-dasharray="5 4"/>
-<path d="M15 43L29 37H249V49H29Z" fill="#41474d"/><path d="M37 40H245" stroke="#858992" stroke-width="1.5"/></svg>
+<img class="map-pencil" src="./pencil-preview.svg#cutaway" alt="铅笔纵剖：薄漆、两片木壳和贯穿中间的笔芯">
 ${originNodes.map((node, i) => `<button type="button" data-map-node="${i}" aria-pressed="${i === 0}">${materialIcon(node.icon)}<span><strong>${node.part}</strong><small>${node.source}</small></span></button>`).join('')}</div></section>
 <section id="material-story" class="observation-card" aria-labelledby="material-title"><div id="material-switch" class="control-row" role="group" aria-label="选择材料"></div>
 <div id="material-text"></div></section></section>
@@ -76,6 +147,7 @@ ${originNodes.map((node, i) => `<button type="button" data-map-node="${i}" aria-
 <li><strong>摸笔尖</strong>：看看削尖的地方为什么没有黄漆，摸一摸裸露木头和外面漆面的手感差别。</li>
 <li><strong>比软硬</strong>：如果家里刚好有 HB 和 2B（或不同铅笔），用差不多力气各画一条线，问孩子“你猜哪一支里面的石墨更多？”。</li>
 </ol></details></footer>`;
+$('#three-host').prepend(stagePoster);
 document.body.insertAdjacentHTML('beforeend', '<dialog id="inspector-dialog" aria-labelledby="inspector-title"><header><h2 id="inspector-title">靠近观察</h2><button id="close-inspector">关闭大图</button></header><div id="inspector-stage"></div><div id="inspector-tools"></div><p class="small">选择旋转或平移后拖动；按住上档键并拖动左键可临时平移。滚轮或双指缩放，退出键返回。</p><p id="inspector-description" class="small"></p></dialog>');
 $('.page').removeAttribute('aria-busy');
 const stage = $('#stage'), still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -413,7 +485,18 @@ function closeInspector() { dialog.close(); }
 $('#return-parts').addEventListener('click',closeInspector);
 $('#close-inspector').addEventListener('click',closeInspector);
 dialog.addEventListener('close',()=>{suspend();structure.returnParts();$('#stage-home').append(stage);$('#view-tools-home').append(viewTools);viewTools.querySelector('details').open=inspectorDetailsOpen;$('#boom').after($('#return-parts'));$('#inspector-title').textContent='靠近观察';$('#inspector-description').textContent='';if(window.parent!==window)window.parent.postMessage({type:'pencil-inspector',open:false},location.origin);(inspectorOpener.isConnected?inspectorOpener:$('#expand-view')).focus();});
-dialog.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[...dialog.querySelectorAll('button:not(:disabled),summary,[tabindex="0"]')].filter(el=>el.tabIndex>=0&&el.checkVisibility());const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+dialog.addEventListener('keydown', event => {
+  if (event.key !== 'Tab') return;
+  const stops = [...dialog.querySelectorAll('button:not(:disabled), summary, [tabindex="0"]')].filter(node => {
+    const closed = node.closest('details:not([open])');
+    return node.tabIndex >= 0 && node.checkVisibility() && (!closed || node === closed.querySelector('summary'));
+  });
+  if (!stops.length) return;
+  const current = stops.indexOf(document.activeElement);
+  const next = current < 0 ? (event.shiftKey ? stops.length - 1 : 0) : (current + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
+  event.preventDefault();
+  stops[next].focus();
+});
 for(const [id,delta]of [['process-prev',-1],['process-next',1]])$('#'+id).addEventListener('click',()=>{suspend();processStep=Math.max(0,Math.min(3,processStep+delta));renderProcess();});
 $('#process-step').addEventListener('input',e=>{const next=Number(e.target.value);suspend();processStep=next;renderProcess();});
 function renderRatio() { $('#free-ratio').innerHTML = ratioBar(grade); }

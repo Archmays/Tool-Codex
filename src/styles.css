@@ -1,3 +1,5 @@
+@import "../packages/ui/editorial-tokens.css";
+
 :root {
   color-scheme: light;
   font-family:
@@ -202,6 +204,58 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   margin-top: 16px;
   width: 100%;
 }
+
+.hub-header,
+.hub-filters,
+.hub-grid { width: min(1120px, 100%); }
+
+.app-shell:has(> .hub-grid) {
+  color: var(--ed-ink);
+  background: var(--ed-bg);
+  font-family: var(--ed-font-sans);
+}
+.hub-header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ed-hairline);
+}
+.hub-header h1 {
+  color: var(--ed-heading);
+  font-family: var(--ed-font-display);
+  font-size: clamp(32px, 4vw, 44px);
+}
+.hub-header p { color: var(--ed-muted); font-weight: 400; }
+.hub-filters { justify-content: flex-start; }
+.hub-grid .game-card {
+  min-height: 220px;
+  border: 1px solid var(--ed-hairline);
+  border-radius: var(--ed-radius-lg);
+  background: var(--ed-surface);
+  box-shadow: none;
+}
+.hub-grid .game-card h2 {
+  color: var(--ed-heading);
+  font: 700 clamp(23px, 3vw, 28px)/1.3 var(--ed-font-display);
+}
+.hub-grid .game-card p {
+  flex: 1;
+  color: var(--ed-muted);
+  font-weight: 400;
+}
+.hub-grid .game-card__button,
+.hub-filters .learning-game__pill {
+  min-height: 48px;
+  border: 1px solid var(--ed-hairline-strong);
+  border-radius: var(--ed-radius-pill);
+  background: var(--ed-surface);
+  color: var(--ed-heading);
+  box-shadow: none;
+  font-weight: 650;
+}
+.hub-grid .game-card__button,
+.hub-filters .learning-game__pill.is-active { background: var(--ed-surface-warm); }
+.hub-filters .learning-game__pill.is-active { border-color: var(--ed-muted); }
+.hub-filters button:focus-visible,
+.hub-grid button:focus-visible { outline-color: var(--ed-focus); }
 
 .ui-button {
   min-height: 48px;

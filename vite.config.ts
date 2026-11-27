@@ -4,7 +4,18 @@ export default defineConfig({
   base: "./",
   define: { "import.meta.env.VITE_TOOLBOX": JSON.stringify("true") },
   esbuild: { jsx: "automatic" },
-  build: { rollupOptions: { input: ["index.html", "structure-explorer/pencil.html", "apps/bead-generator/index.html"] } },
+  build: {
+    rollupOptions: {
+      input: ["index.html", "structure-explorer/pencil.html", "apps/bead-generator/index.html"],
+      output: {
+        manualChunks(id) {
+          const path = id.replaceAll("\\", "/");
+          if (path.includes("/node_modules/three/examples/")) return "three-addons";
+          if (path.includes("/node_modules/three/")) return "three-core";
+        },
+      },
+    },
+  },
   plugins: [{
     name: "reject-retired-runtime",
     apply: "build",
