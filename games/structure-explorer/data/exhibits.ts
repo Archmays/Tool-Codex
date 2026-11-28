@@ -1,11 +1,12 @@
-import { materialIds, type MaterialId } from './materials';
+import { pencilMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
-interface Exhibit {
+export interface Exhibit {
   id: string;
   title: string;
   summary: string;
   action: string;
   preview: string;
+  alt: string;
   entry: string;
   materialIds: readonly MaterialId[];
 }
@@ -16,6 +17,16 @@ export const exhibits: readonly Exhibit[] = [{
   summary: '看里面、找材料、写一写、擦一擦。',
   action: '探索铅笔',
   preview: './structure-explorer/pencil-preview.svg',
+  alt: '六角木杆铅笔的整笔、纵剖和尾端放大图',
   entry: './structure-explorer/pencil.html',
-  materialIds,
+  materialIds: pencilMaterialIds,
+}, {
+  id: 'house-wiring',
+  title: '墙后面的电：家里电路怎么走？',
+  summary: '拉透墙皮看暗线、开关与插座规律，再试一次安全跳闸。',
+  action: '探索房屋电路',
+  preview: './structure-explorer/house-wiring-preview.svg',
+  alt: '去掉前墙的中国家庭剖面屋：展示电表、强电箱和墙内红蓝黄绿暗线规律',
+  entry: './structure-explorer/house-wiring.html',
+  materialIds: wiringMaterialIds,
 }];

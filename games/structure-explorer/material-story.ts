@@ -11,6 +11,13 @@ const icons: Record<string, string> = {
   kiln: 'M4 21V9a8 8 0 0 1 16 0v12Zm5-4c-2-3 2-4 2-7 4 3 5 6 2 8',
   coat: 'M4 4h16v6H4zm16 3h2v7H12v7m-2-5h4v6h-4z',
   stamp: 'M4 18h16v3H4zm2 0v-5h4V7a2 2 0 0 1 4 0v6h4v5',
+  electrolysis: 'M4 10v10h16V10M4 14h16M8 16V4h8v12M10 6h4',
+  'wire-die': 'M2 12h6m8 0h6M8 6h8v12H8zM8 9l8 2m-8 4 8-2',
+  extrude: 'M3 6h11l4 4v4l-4 4H3m0-8h10l3 1h6m-19 3h10l3-1h6',
+  coil: 'M4 8h16v8H4zm3 0v8m3-8v8m4-8v8m3-8v8M2 12h2m16 0h2',
+  latch: 'M5 18h14m-12 0v-4m10 4v-4M7 14l8-6m-2-4 2 4 3-2',
+  'ground-rod': 'M3 12h18m-15 3h3m7 0h3m-7-12v17l2-2',
+  continuity: 'M5 12H2m17 0h3M7 12l3 3 6-7m-4-5a9 9 0 1 0 0 18',
 };
 
 export function materialIcon(id: string) {

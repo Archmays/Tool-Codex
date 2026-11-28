@@ -1,4 +1,6 @@
-export const materialIds = ["wood", "graphite", "clay", "lacquer", "glue", "paper-fiber", "rubber"] as const;
+export const pencilMaterialIds = ["wood", "graphite", "clay", "lacquer", "glue", "paper-fiber", "rubber"] as const;
+export const wiringMaterialIds = ["copper", "pvc-insulation", "breaker-mechanism", "earth-ground"] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -162,5 +164,89 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['pencil'],
     scienceNote: "天然橡胶、合成橡胶和软质塑料橡皮的配方与工艺各有不同。摩擦使接触处变形并裹走石墨，橡皮不必熔化。",
+  },
+  "copper": {
+    id: "copper",
+    shortName: "紫铜",
+    name: "紫铜（高纯度电解铜）",
+    category: "来自地下铜矿与电解精炼",
+    swatchColor: "#c86d44",
+    traits: ["很容易导电", "能拉成长细丝", "表面呈红棕色"],
+    sourceHeadline: "铜和铅笔里的石墨都能导电。铜更容易让电流通过，所以常用来做电线的芯。",
+    originSteps: [
+      { iconId: "mine", stage: "原料", title: "开采铜矿", detail: "从矿石中取得含铜的原料。" },
+      { iconId: "sieve", stage: "准备", title: "磨碎选矿", detail: "把矿石磨碎，分离出含铜较多的部分。" },
+      { iconId: "electrolysis", stage: "加工", title: "冶炼和精炼", detail: "常见工艺先制成粗铜，再用电解使高纯度的铜沉积在金属板上。" },
+      { iconId: "wire-die", stage: "成形", title: "拉出铜丝", detail: "将铜杆通过模孔拉细，制成能够导电的细长铜芯。" },
+    ],
+    whyThisMaterial: {
+      question: "为什么电线里常用铜芯？",
+      answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
+    },
+    usedInExhibits: ['house-wiring'],
+    scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
+  },
+  "pvc-insulation": {
+    id: "pvc-insulation",
+    shortName: "PVC 绝缘层",
+    name: "阻燃 PVC 绝缘护套与穿线管",
+    category: "化工合成高分子材料",
+    swatchColor: "#d9826c",
+    traits: ["不易让电流通过", "配方可减缓火焰蔓延", "管内留有穿线空间"],
+    sourceHeadline: "由聚氯乙烯树脂与添加剂制成。软质塑料能包住铜芯，硬质塑料可制成保护导线的空心管。",
+    originSteps: [
+      { iconId: "mix", stage: "原料", title: "合成树脂", detail: "工厂制成聚氯乙烯树脂，简称 PVC。" },
+      { iconId: "sieve", stage: "准备", title: "调配颗粒", detail: "按绝缘层或穿线管的用途，调配软硬程度和阻燃性能。" },
+      { iconId: "extrude", stage: "加工", title: "加热挤出", detail: "做绝缘层时让塑料包住铜芯，做管时用环形模口挤出空心圆管。" },
+      { iconId: "slats", stage: "成形", title: "冷却定形", detail: "冷却后的绝缘层把导体与外界隔开。穿线管保护暗线，维修时专业人员可按条件更换导线。" },
+    ],
+    whyThisMaterial: {
+      question: "铜芯外为什么要包一层塑料？",
+      answer: "完好的绝缘层能把导电的铜芯与外界隔开。发现电线破皮时，离远一点，马上告诉大人。",
+    },
+    usedInExhibits: ['house-wiring'],
+    scienceNote: "绝缘层与穿线管各有作用。阻燃材料可以减缓火焰蔓延，仍可能在高温下损坏。",
+  },
+  "breaker-mechanism": {
+    id: "breaker-mechanism",
+    shortName: "脱扣机构",
+    name: "双金属片与电磁铁脱扣机构",
+    category: "热膨胀合金 + 紫铜线圈",
+    swatchColor: "#6e7f8d",
+    traits: ["受热会弯曲", "大电流能产生强磁力", "触发后弹开触点"],
+    sourceHeadline: "常见热磁式空气开关用两个机构应对过载和短路。",
+    originSteps: [
+      { iconId: "slats", stage: "原料", title: "选金属和铜线", detail: "准备受热伸长程度不同的两种金属，以及绕线圈用的铜线。" },
+      { iconId: "press", stage: "准备", title: "压合双金属片", detail: "把两层金属贴合在一起。受热时一层伸长较多，金属片就弯了。" },
+      { iconId: "coil", stage: "加工", title: "绕电磁线圈", detail: "把铜线绕在铁芯周围。很大的电流能让电磁铁迅速拉动脱扣机构。" },
+      { iconId: "latch", stage: "成形", title: "装配开关", detail: "把安全机构和触点、弹簧装在外壳内。任一机构触发时，弹簧让触点分开。" },
+    ],
+    whyThisMaterial: {
+      question: "过载和短路时，哪一件会先让空气开关跳闸？",
+      answer: "过载会持续发热，让双金属片慢慢弯曲。短路的电流通常突然变得很大，电磁铁能很快使开关断开。",
+    },
+    usedInExhibits: ['house-wiring'],
+    scienceNote: "过载要持续一段时间才会触发热脱扣，时间取决于电流大小与器件特性。展品缩短了这个等待过程。",
+  },
+  "earth-ground": {
+    id: "earth-ground",
+    shortName: "保护地线",
+    name: "黄绿保护地线与接地极",
+    category: "铜芯导线 + 埋地金属电极",
+    swatchColor: "#5b8c6a",
+    traits: ["黄绿相间容易辨认", "不承载正常用电电流", "为故障电流提供保护通路"],
+    sourceHeadline: "保护地线把电器金属外壳接入建筑保护接地系统。故障时，电流有了预先准备好的通路。",
+    originSteps: [
+      { iconId: "mine", stage: "原料", title: "准备导电金属", detail: "地线常用铜芯，接地极可由耐用的金属制成。" },
+      { iconId: "extrude", stage: "准备", title: "加上识别色", detail: "在铜芯外加黄绿相间的绝缘层，帮助专业人员识别保护地线。" },
+      { iconId: "ground-rod", stage: "加工", title: "形成接地系统", detail: "专业人员把接地极与建筑的保护接地系统连成一体。" },
+      { iconId: "continuity", stage: "成形", title: "连通并检查", detail: "保护线连接需要接地的外壳。专业人员检查保护通路与保护器能否正常工作。" },
+    ],
+    whyThisMaterial: {
+      question: "金属外壳漏电时，保护地线怎样帮忙？",
+      answer: "一旦外壳意外带电，保护通路可以分流。漏电保护器检测到火线与零线电流不相等，超过动作条件就会切断电源。",
+    },
+    usedInExhibits: ['house-wiring'],
+    scienceNote: "不同建筑的故障回路可能经过保护导体或大地。模型中的接地极简化了建筑保护系统。",
   },
 };
