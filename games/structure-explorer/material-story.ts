@@ -27,6 +27,9 @@ const icons: Record<string, string> = {
   strand: 'M3 5c8 0 10 14 18 14M3 12c8 0 10 0 18 0M3 19c8 0 10-14 18-14',
   rope: 'M6 3h12v18H6zM6 9l12-5M6 14l12-5M6 19l12-5',
   beam: 'M3 5h3v14H3zM18 5h3v14h-3zM8 7h8M8 12h8M8 17h8',
+  'layer-stack': 'm3 9 9-5 9 5-9 5zM3 12l9 5 9-5M3 15l9 5 9-5',
+  'light-diode': 'M3 15h4m8 0h6M7 10l8 5-8 5zM15 10v10m0-13 3-3m0 3V4h-3m3 6 3-3m0 3V7h-3',
+  molecules: 'M5 7l5 3m4 3 5 3M8 20l2-4m3-7 3-5M3 5l4 4m10 5 4 4M6 22l4-4m4-12 4-4',
 };
 
 export function materialIcon(id: string) {

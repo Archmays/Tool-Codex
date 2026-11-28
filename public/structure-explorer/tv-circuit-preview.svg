@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="tv-rear-title tv-rear-description">
+<title id="tv-rear-title">液晶电视的半透明机背剖面</title>
+<desc id="tv-rear-description">机背左侧的电源板带有保险丝、主滤波电容、隔离线与变压器。右侧主板由宽排线连接上方的 T-CON 板。银色背板上有灯条，下方是两只扬声器。</desc>
+
+<defs>
+  <linearGradient id="back-plate" x2="0" y2="1"><stop stop-color="#e9e6df"/><stop offset=".45" stop-color="#b8c2bc"/><stop offset="1" stop-color="#aeb3ad"/></linearGradient>
+  <linearGradient id="trim" x2="0" y2="1"><stop stop-color="#626e6c"/><stop offset="1" stop-color="#303c3f"/></linearGradient>
+  <linearGradient id="psu-board" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8ae7b"/><stop offset="1" stop-color="#807e60"/></linearGradient>
+  <linearGradient id="logic-board" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7a9c8e"/><stop offset="1" stop-color="#3f655e"/></linearGradient>
+  <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f5eddd"/><stop offset=".4" stop-color="#d3cec2"/><stop offset="1" stop-color="#949e99"/></linearGradient>
+  <linearGradient id="capacitor"><stop stop-color="#323b3d"/><stop offset=".38" stop-color="#5d696a"/><stop offset=".7" stop-color="#435155"/><stop offset="1" stop-color="#273237"/></linearGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8d8be"/><stop offset=".57" stop-color="#fff4df"/><stop offset="1" stop-color="#d5a881"/></linearGradient>
+  <linearGradient id="coil"><stop stop-color="#935d4b"/><stop offset=".5" stop-color="#dfa777"/><stop offset="1" stop-color="#73483b"/></linearGradient>
+  <radialGradient id="floor-shadow"><stop stop-color="#3f3c40" stop-opacity=".28"/><stop offset=".51" stop-color="#5c4f5c" stop-opacity=".18"/><stop offset="1" stop-color="#5c4f5c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="speaker-cone"><stop stop-color="#7b8586"/><stop offset=".45" stop-color="#454f55"/><stop offset=".8" stop-color="#263136"/><stop offset="1" stop-color="#657073"/></radialGradient>
+  <pattern id="brushed" patternUnits="userSpaceOnUse" width="42" height="5"><path d="M0 1.5H42M0 3.8H42" stroke="#e0dfd3" stroke-width=".44" opacity=".48"/></pattern>
+  <g id="screw"><circle r="3" fill="#657872" stroke="#aeafa3" stroke-width=".7"/><path d="M-1.6 0h3.2m-1.6-1.6v3.2" stroke="#e2ddd0" stroke-width=".6"/></g>
+  <g id="led">
+    <circle r="4.4" fill="#d0b984"/><circle r="3.25" fill="#f5dc9d"/><circle r="1.95" fill="#fffae6"/>
+    <path d="M-5.5 0h-2m13 0h2" stroke="#acb1a2" stroke-width=".7"/>
+  </g>
+  <g id="led-row">
+    <rect x="23" y="-5" width="547" height="10" rx="4" fill="#e2ddd1" stroke="#9ca99e" stroke-width=".8"/>
+    <path d="M31 1H561" stroke="#e6cfa7" stroke-width="1.1"/>
+    <use href="#led" transform="translate(40 0)"/>
+    <use href="#led" transform="translate(82 0)"/>
+    <use href="#led" transform="translate(124 0)"/>
+    <use href="#led" transform="translate(166 0)"/>
+    <use href="#led" transform="translate(208 0)"/>
+    <use href="#led" transform="translate(250 0)"/>
+    <use href="#led" transform="translate(292 0)"/>
+    <use href="#led" transform="translate(334 0)"/>
+    <use href="#led" transform="translate(376 0)"/>
+    <use href="#led" transform="translate(418 0)"/>
+    <use href="#led" transform="translate(460 0)"/>
+    <use href="#led" transform="translate(502 0)"/>
+    <use href="#led" transform="translate(544 0)"/>
+  </g>
+  <g id="speaker">
+    <rect x="0" y="0" width="105" height="40" rx="12" fill="#576467" stroke="#313f48" stroke-width="1.4"/>
+    <rect x="4" y="4" width="97" height="29" rx="11" fill="#383e45" stroke="#788383" stroke-width="1"/>
+    <ellipse cx="52" cy="18.5" rx="33" ry="12" fill="url(#speaker-cone)" stroke="#8b9490" stroke-width="1.1"/>
+    <ellipse cx="52" cy="18.5" rx="12" ry="7" fill="#78908f" stroke="#8f9a98" stroke-width=".6"/>
+    <path d="M16 19h8m56 0h8M29 25H75" stroke="#c7c3b7" stroke-width=".55" opacity=".45"/>
+    <use href="#screw" transform="translate(8 32) scale(.66)"/><use href="#screw" transform="translate(95 32) scale(.66)"/>
+  </g>
+  <g id="capacitor-part">
+    <rect x="-7" y="0" width="14" height="23" rx="2" fill="url(#capacitor)" stroke="#313c41" stroke-width=".7"/>
+    <ellipse rx="7" ry="3.6" fill="#a9afac" stroke="#4a565a" stroke-width=".65"/>
+    <path d="M-3 0H3M0-1.7v3.4M4 5v13" stroke="#d6d7c9" stroke-width=".65"/>
+  </g>
+  <g id="socket">
+    <rect width="24" height="10" rx="1.8" fill="#8f9893" stroke="#465752" stroke-width=".7"/>
+    <path d="M3 3h18l-2.3 4H5.3z" fill="#344641"/>
+    <path d="M7 5h10" stroke="#bfa77b" stroke-width=".85" stroke-dasharray="1 1.4"/>
+  </g>
+</defs>
+<ellipse cx="456" cy="378" rx="354" ry="40" fill="url(#floor-shadow)"/>
+<ellipse cx="301" cy="379" rx="58" ry="10" fill="url(#floor-shadow)"/>
+<ellipse cx="644" cy="411" rx="66" ry="9" fill="url(#floor-shadow)"/>
+<g transform="matrix(1 .075 0 1 150 45)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M138 273h36l-23 49-53 1 2.5-6 33-26z" fill="#5c6969" stroke="#465453" stroke-width="1.3"/>
+  <path d="M138 285h18l-18 34-37 2 31-23z" fill="#b0b3a7" opacity=".58"/>
+  <path d="M453 273h31l35 40-1.5 9-49-1z" fill="#5f6b6a" stroke="#465453" stroke-width="1.3"/>
+  <path d="M467 286l10 1 37 27-5 4-27-19z" fill="#aab4ac" opacity=".57"/>
+  <rect x="14" y="-10" width="591" height="293" rx="14" fill="#78827f" stroke="#596962" stroke-width="1"/>
+  <path d="M12 3l16-12h562a14 14 0 0 1 14 14v267l-14 13V16a14 14 0 0 0-14-14z" fill="#959f95" stroke="#5f6c65" stroke-width=".9"/>
+  <rect x="0" y="0" width="596" height="296" rx="13" fill="url(#trim)" stroke="#424d4c" stroke-width="1.1"/>
+  <rect x="7" y="7" width="582" height="282" rx="9" fill="url(#back-plate)" stroke="#798c84" stroke-width="1"/>
+  <rect x="7" y="7" width="582" height="282" rx="9" fill="url(#brushed)"/>
+  <path d="M19 19h557v258H19zM28 27l13 10h515l12-11M28 270l13-10h515l12 10" fill="none" stroke="#8e9d95" stroke-width=".9"/>
+  <path d="M31 22v250m535-250v250" stroke="#e5e5da" stroke-width="1.4"/>
+  <use href="#led-row" transform="translate(0 47)"/>
+  <use href="#led-row" transform="translate(0 86)"/>
+  <use href="#led-row" transform="translate(0 126)"/>
+  <use href="#led-row" transform="translate(0 169)"/>
+  <use href="#led-row" transform="translate(0 209)"/>
+  <path d="M30 53H24v161h18M568 47h7v167h-18" fill="none" stroke="#abb7ab" stroke-width="1.6"/>
+  <g opacity=".82">
+    <use href="#screw" transform="translate(17 18)"/><use href="#screw" transform="translate(579 18)"/>
+    <use href="#screw" transform="translate(17 279)"/><use href="#screw" transform="translate(579 279)"/>
+    <use href="#screw" transform="translate(18 99)"/><use href="#screw" transform="translate(579 99)"/>
+    <use href="#screw" transform="translate(18 215)"/><use href="#screw" transform="translate(579 215)"/>
+  </g>
+  <path d="M139 216h129l17-15h30v-22h21m-83 27h22l15-18v-17h43" fill="none" stroke="#566b62" stroke-width="6" opacity=".43"/>
+  <path d="M140 215h129l17-15h29v-22h22" fill="none" stroke="#bf9551" stroke-width="3.9"/>
+  <path d="M253 207h22l15-18v-18h43" fill="none" stroke="#4e998e" stroke-width="3.5"/>
+  <g aria-hidden="true" transform="translate(44 95)">
+    <rect x="3" y="4" width="211" height="130" rx="5" fill="#565c52" opacity=".44"/>
+    <rect width="211" height="130" rx="5" fill="url(#psu-board)" stroke="#6c6854" stroke-width="1.2"/>
+    <rect x="4" y="4" width="203" height="122" rx="4" fill="none" stroke="#e3d4ab" stroke-width=".9" opacity=".78"/>
+    <path d="M99 6v37l-6 7v21l6 8v43" fill="none" stroke="#faf1d6" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M16 103v15h47v-13h19M18 71h12v-43h44m-2 83h12v-19l-7-7m31-60h17v17h52v30h23m-85 39v-13h16m44 18v-16l18-17h10" fill="none" stroke="#f2d197" stroke-width="1.3" opacity=".65"/>
+    <rect x="15" y="95" width="32" height="13" rx="2" fill="#4b4f48" stroke="#77765d" stroke-width="1"/>
+    <rect x="19" y="98" width="24" height="7" rx="3.2" fill="#ece8d7" stroke="#9f9b7b" stroke-width=".8"/>
+    <path d="M21 98v7m20-7v7" stroke="#b6b7a8" stroke-width="2.5"/>
+    <use href="#capacitor-part" transform="translate(39 39) scale(1.27)"/>
+    <use href="#capacitor-part" transform="translate(68 35) scale(1.45)"/>
+    <g transform="translate(62 87)">
+      <ellipse rx="17.4" ry="13.3" fill="url(#coil)" stroke="#856151" stroke-width=".85"/>
+      <ellipse rx="7.4" ry="5.3" fill="#7c785c" stroke="#6c5b4a" stroke-width=".8"/>
+      <path d="M-13-8l6 5m0-8 3 6m5-7v7m6-7-2 7m6-4-4 5m7-1-6 3m7 3-7 1m5 4-7-3m3 7-6-5m0 7-4-7m-2 8v-7m-6 6 2-6m-7 3 6-5m-9 1 7-3m-8-1h7m-5-5 6 4" stroke="#e0ac84" stroke-width="1.15"/>
+    </g>
+    <g transform="translate(113 52)">
+      <rect x="1" y="4" width="42" height="36" rx="3" fill="#4f5550" opacity=".63"/>
+      <rect width="42" height="35" rx="3" fill="#5d635c" stroke="#50594e" stroke-width="1"/>
+      <rect x="6" y="-2" width="30" height="31" rx="2.5" fill="#c19352" stroke="#806f4e" stroke-width=".95"/>
+      <path d="M11 4h20M11 8h20m-20 4h20m-20 4h20m-20 4h20m-20 4h20" stroke="#e1bd7b" stroke-width="1.3" opacity=".65"/>
+      <path d="M2 31h38" stroke="#9d9f8e" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(160 46)">
+      <rect width="29" height="32" rx="1.5" fill="#aeb4a5" stroke="#78877c" stroke-width=".8"/>
+      <path d="M4 3v26m5-26v26m5-26v26m5-26v26m5-26v26" stroke="#77867d" stroke-width="1.1"/>
+      <path d="M4 3v26m10-26v26m10-26v26" stroke="#d6d8c7" stroke-width=".65"/>
+    </g>
+    <use href="#capacitor-part" transform="translate(126 18) scale(.62)"/>
+    <use href="#capacitor-part" transform="translate(153 102) scale(.72)"/>
+    <use href="#capacitor-part" transform="translate(170 104) scale(.64)"/>
+    <rect x="178" y="114" width="23" height="10" rx="2" fill="#e1decc" stroke="#7d8371" stroke-width="1.1"/>
+    <path d="M183 116v6m4-6v6m4-6v6m4-6v6" stroke="#9b9b85" stroke-width=".85"/>
+    <path d="M83 11h13l-6.5 12z" fill="#b96c52" stroke="#865f4d" stroke-width=".68"/>
+    <path d="M89.5 14v4m0 2v.1" stroke="#f8e5cd" stroke-width="1.2"/>
+    <use href="#screw" transform="translate(8 8) scale(.8)"/><use href="#screw" transform="translate(202 8) scale(.8)"/><use href="#screw" transform="translate(9 121) scale(.8)"/>
+  </g>
+  <g transform="translate(337 119)">
+    <rect x="3" y="4" width="200" height="102" rx="5" fill="#435a52" opacity=".45"/>
+    <rect width="200" height="102" rx="5" fill="url(#logic-board)" stroke="#456053" stroke-width="1.1"/>
+    <rect x="5" y="5" width="190" height="92" rx="3" fill="none" stroke="#c6d1bb" stroke-width=".85"/>
+    <path d="M10 31h19l14 13h18m-50-6h15l14 14h21M18 70h29l16-10h63m-107 17h30l17-12h61m4-23h13l13-12h34m-57 22h15l14-12h25m-24 31h25" fill="none" stroke="#d5c5a0" stroke-width="1.15" opacity=".72"/>
+    <rect x="61" y="27" width="65" height="52" rx="3" fill="#526560" stroke="#3a5149" stroke-width="1.2"/>
+    <rect x="66" y="29" width="55" height="44" rx="2" fill="url(#metal)" stroke="#7d9087" stroke-width="1.05"/>
+    <path d="M70 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M74.5 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M79 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M83.5 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M88 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M92.5 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M97 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M101.5 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M106 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M110.5 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <path d="M115 31v40" stroke="#697d74" stroke-width="1.75"/>
+    <rect x="26" y="20" width="16" height="11" rx="1" fill="#424e4d" stroke="#839a89" stroke-width=".75"/>
+    <path d="M27 20v-3m4 3v-3m4 3v-3m4 3v-3m-12 14v3m4-3v3m4-3v3m4-3v3" stroke="#d5c9a1" stroke-width=".75"/>
+    <use href="#capacitor-part" transform="translate(152 70) scale(.52)"/>
+    <use href="#capacitor-part" transform="translate(165 71) scale(.52)"/>
+    <use href="#socket" transform="translate(169 14) rotate(90)"/>
+    <use href="#socket" transform="translate(190 14) rotate(90)"/>
+    <use href="#socket" transform="translate(190 47) rotate(90)"/>
+    <path d="M138 15h17v12h-17zM27 81h14v13H27z" fill="#d3cbb5" stroke="#6d857a" stroke-width=".85"/>
+    <use href="#screw" transform="translate(8 8) scale(.8)"/><use href="#screw" transform="translate(8 94) scale(.8)"/>
+    <use href="#screw" transform="translate(191 92) scale(.8)"/>
+  </g>
+  <g transform="translate(219 30)">
+    <rect x="2" y="3" width="145" height="44" rx="4" fill="#486258" opacity=".45"/>
+    <rect width="145" height="44" rx="4" fill="url(#logic-board)" stroke="#586e61" stroke-width="1"/>
+    <path d="M10 31h25l19-10h14m15 0h14l14 7h24M12 26h23l16-8h16m17 0h14l16 5h22" fill="none" stroke="#cbbe96" stroke-width=".9"/>
+    <rect x="63" y="12" width="24" height="23" rx="2" fill="#464f50" stroke="#879b87" stroke-width="1.1"/>
+    <path d="M67 12v-3m4 3v-3m4 3v-3m4 3v-3m4 3v-3m-16 26v3m4-3v3m4-3v3m4-3v3m4-3v3" stroke="#dad2ab" stroke-width=".85"/>
+    <use href="#screw" transform="translate(6 6) scale(.62)"/><use href="#screw" transform="translate(140 38) scale(.62)"/>
+  </g>
+  <g fill="url(#ribbon)" stroke="#9e997f" stroke-width=".7">
+    <path d="M238 32V11l31-2v23zM316 32V9l31 1v22z"/>
+    <path d="M353 73l24 10v34l-18 10-2-30-10-14z"/>
+  </g>
+  <path d="M242 12v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m57-18v18m4-18v18m4-18v18m4-18v18m4-18v18m4-18v18m10 45 13 12 2 29m-11-41 13 12 2 29" fill="none" stroke="#a98668" stroke-width=".6" opacity=".69"/>
+  <path d="M109 242v-7h35l11-8h246l14 15h58v-9" fill="none" stroke="#b39e6a" stroke-width="2.6"/>
+  <path d="M109 242v-7h35l11-8h246l14 15h58v-9" fill="none" stroke="#e1c88e" stroke-width=".65"/>
+  <use href="#speaker" transform="translate(36 241)"/>
+  <use href="#speaker" transform="translate(461 241)"/>
+  <path d="M281 276h40m-37 3h34" stroke="#687e77" stroke-width="1.6" opacity=".78"/>
+  <rect x="7" y="7" width="582" height="282" rx="9" fill="#e5eee5" opacity=".14" stroke="#f1eee3" stroke-width="1.55"/>
+  <path d="M17 12h562m7 5v261M13 22v253" stroke="#f3ede1" stroke-width="1.35" opacity=".63"/>
+  <path d="M50 200H38v11l-16 14H7v31" fill="none" stroke="#aa6858" stroke-width="4.7"/>
+  <path d="M50 200H38v11l-16 14H7v31" fill="none" stroke="#dc9881" stroke-width="1.2"/>
+</g>
+<path d="M157 301c-1.6 31-9 57-28 67-20 11-41 8-54 6" fill="none" stroke="#5a6460" stroke-width="4" stroke-linecap="round"/>
+<path d="M157 301c-1.6 31-9 57-28 67-20 11-41 8-54 6" fill="none" stroke="#9b9e8d" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M74 369l-18-4-6 11 19 4 7-3z" fill="#748079" stroke="#536056" stroke-width="1.1"/>
+<path d="M53 369l-8-2m6 6-8-2" stroke="#8d8e79" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

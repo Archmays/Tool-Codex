@@ -6,7 +6,7 @@ export default defineConfig({
   esbuild: { jsx: "automatic" },
   build: {
     rollupOptions: {
-      input: ["index.html", "structure-explorer/pencil.html", "structure-explorer/house-wiring.html", "structure-explorer/ev-circuit.html", "structure-explorer/elevator-circuit.html", "apps/bead-generator/index.html"],
+      input: ["index.html", "structure-explorer/pencil.html", "structure-explorer/house-wiring.html", "structure-explorer/ev-circuit.html", "structure-explorer/elevator-circuit.html", "structure-explorer/tv-circuit.html", "apps/bead-generator/index.html"],
       output: {
         manualChunks(id) {
           const path = id.replaceAll("\\", "/");

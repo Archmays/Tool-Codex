@@ -1,4 +1,4 @@
-import { elevatorMaterialIds, evMaterialIds, pencilMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { elevatorMaterialIds, evMaterialIds, pencilMaterialIds, tvMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -47,4 +47,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '四层竖向剖面电梯井道：展示顶部曳引机与抱闸、对重块、随行电缆及各层门锁信号',
   entry: './structure-explorer/elevator-circuit.html',
   materialIds: ['copper', 'neodymium-magnet', ...elevatorMaterialIds],
+}, {
+  id: 'tv-circuit',
+  title: '电视机怎么把电变成画面和声音？',
+  summary: '从 220V 电源板分路出发，看背光白光怎样穿过液晶小百叶窗和红绿蓝滤光片，顺着三路供电把线拔断排查故障。',
+  action: '拆开电视机',
+  preview: './structure-explorer/tv-circuit-preview.svg',
+  alt: '电视机半透明机背剖面，展示电源板、主板、T-CON 排线、LED 背光灯条和双扬声器',
+  entry: './structure-explorer/tv-circuit.html',
+  materialIds: ['copper', 'neodymium-magnet', ...tvMaterialIds],
 }];

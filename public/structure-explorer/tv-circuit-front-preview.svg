@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="tv-front-title tv-front-description">
+<title id="tv-front-title">开机液晶电视正面</title>
+<desc id="tv-front-description">窄边框电视显示一幅暖色山水图，边框下沿有一颗小小的绿色指示灯。</desc>
+<defs>
+  <linearGradient id="front-case" x2="0" y2="1"><stop stop-color="#62706c"/><stop offset=".15" stop-color="#444c4c"/><stop offset=".9" stop-color="#353e40"/><stop offset="1" stop-color="#626b68"/></linearGradient>
+  <linearGradient id="front-sky" x1=".1" y1=".03" x2=".64" y2="1"><stop stop-color="#e3aa74"/><stop offset=".38" stop-color="#edbb7d"/><stop offset=".66" stop-color="#f4d89b"/><stop offset="1" stop-color="#d5ac73"/></linearGradient>
+  <radialGradient id="front-sun-glow"><stop stop-color="#fff3bf" stop-opacity=".82"/><stop offset=".5" stop-color="#fce7a6" stop-opacity=".42"/><stop offset="1" stop-color="#ffdc99" stop-opacity="0"/></radialGradient>
+  <linearGradient id="front-mountain-far" x2=".2" y2="1"><stop stop-color="#ba896c"/><stop offset="1" stop-color="#d3a378"/></linearGradient>
+  <linearGradient id="front-mountain-mid" x2="0" y2="1"><stop stop-color="#ae7d62"/><stop offset="1" stop-color="#ab836c"/></linearGradient>
+  <linearGradient id="front-mountain-near" x1=".28" x2=".72" y2="1"><stop stop-color="#596952"/><stop offset=".49" stop-color="#6c7455"/><stop offset="1" stop-color="#4d5d4d"/></linearGradient>
+  <linearGradient id="front-water" x2=".72" y2="1"><stop stop-color="#a3aa82"/><stop offset=".43" stop-color="#c6b687"/><stop offset="1" stop-color="#808d73"/></linearGradient>
+  <linearGradient id="front-specular" x2="1" y2="1"><stop stop-color="#fff4d8" stop-opacity=".22"/><stop offset=".38" stop-color="#fff4d8" stop-opacity=".055"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="front-floor-shadow"><stop stop-color="#4b4740" stop-opacity=".22"/><stop offset=".58" stop-color="#61574d" stop-opacity=".13"/><stop offset="1" stop-color="#8f7a65" stop-opacity="0"/></radialGradient>
+  <pattern id="front-scan" patternUnits="userSpaceOnUse" width="4.2" height="4.2">
+    <path d="M0 0H4.2" stroke="#f9ddaa" opacity=".31" stroke-width=".64"/>
+    <path d="M.5 .4V3.6m1.4-3.2V3.6m1.4-3.2V3.6" stroke="#694b48" opacity=".22" stroke-width=".24"/>
+  </pattern>
+  <clipPath id="front-glass-clip"><rect x="8" y="8" width="582" height="310" rx="5"/></clipPath>
+</defs>
+<ellipse cx="450" cy="385" rx="350" ry="37" fill="url(#front-floor-shadow)"/>
+<ellipse cx="272" cy="395" rx="51" ry="9" fill="url(#front-floor-shadow)"/>
+<ellipse cx="640" cy="391" rx="52" ry="9" fill="url(#front-floor-shadow)"/>
+<g transform="matrix(1 -.019 0 1 151 38)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M127 310h28l-14 42-46 6-3-4 24-21zM449 310h25l37 39 1 7-42-6z" fill="#556363" stroke="#465457" stroke-width="1.1"/>
+  <path d="M134 319h11l-11 30-34 5 24-19zM457 319h11l34 31-25-6z" fill="#aeb7aa" opacity=".73"/>
+  <path d="M113 354l27-4m333-3 36 5" stroke="#3f4a4b" stroke-width="1.4" opacity=".72"/>
+  <rect x="-7" y="-4" width="604" height="329" rx="11" fill="#7d8780"/>
+  <path d="M-5 304V11A14 14 0 0 1 9-3h578" stroke="#a6aea2" stroke-width="1.2" fill="none"/>
+  <rect width="598" height="328" rx="9" fill="url(#front-case)" stroke="#3e4b49" stroke-width="1.25"/>
+  <rect x="5.5" y="5.5" width="587" height="315" rx="7" fill="#20292c" stroke="#b4b7a7" stroke-opacity=".63" stroke-width=".82"/>
+  <g clip-path="url(#front-glass-clip)">
+    <rect x="8" y="8" width="582" height="310" fill="url(#front-sky)"/>
+    <ellipse cx="401" cy="104" rx="119" ry="100" fill="url(#front-sun-glow)"/>
+    <circle cx="407" cy="104" r="35" fill="#fbe3a2" opacity=".92"/>
+    <path d="M8 46c84-9 128 18 183 16s72-16 126-10 96 25 146 17 84-10 128-1M8 88c74-5 130 1 182 10s99 2 133-2 50-1 59-1m58 0c42 3 67 1 148-13M12 125c66 3 97 8 123 3s79-14 124-9m191 4c49-6 92-11 140-7" fill="none" stroke="#ffdeb1" stroke-width="3" opacity=".37"/>
+    <path d="M0 187c55-6 90-24 113-38 34-19 49-19 72 3 10 10 28 12 45 9 22-5 46-20 66-32 18-11 34-8 54 7 10 8 24 17 44 18 16 1 28-9 45-16 36-15 73 28 104 24 12-1 35-9 57-15v85H0z" fill="url(#front-mountain-far)"/>
+    <path d="M5 207c38 0 73-14 98-29 27-17 48-29 78-12 20 11 42 22 60 26 38 7 57-18 87-27 28-9 44 12 74 15 29 4 53-23 76-23 32 0 67 30 117 24v83H4z" fill="url(#front-mountain-mid)"/>
+    <path d="M5 207c38 0 73-14 98-29 27-17 48-29 78-12 20 11 42 22 60 26 38 7 57-18 87-27 28-9 44 12 74 15 29 4 53-23 76-23 32 0 67 30 117 24" fill="none" stroke="#f1c79a" stroke-width="1.4" opacity=".36"/>
+    <path d="M1 211c41 5 66 13 117 13 99 0 155-22 254-16 81 5 121 2 224-16v132H1z" fill="url(#front-water)"/>
+    <path d="M150 230c82-9 111-8 147-7s64 5 107 1m-215 14c65 0 103-4 161-3m-194 14c51-2 95-1 150-4m81 6c40-1 74-8 112-11m-195 38c26-1 51 1 69 2m-180-11c22 0 54-4 82-4m-142 26c72 2 104-5 151-5" fill="none" stroke="#e9cca1" stroke-width="1.5" opacity=".54"/>
+    <path d="M4 226c52 0 70 12 105 25 41 16 78 16 123 22 39 6 66 20 101 21-51 4-79 8-95 29H4z" fill="#748064"/>
+    <path d="M596 184c-35-1-60 11-97 28-47 22-82 39-126 47 40 6 91-4 110-4 16 0 34 5 56 21 19 14 36 18 57 30z" fill="#8e8b64"/>
+    <path d="M5 241c58-2 78 20 129 35 37 11 69 13 97 22 16 5 33 7 49 7-56 5-96 17-116 19H4z" fill="url(#front-mountain-near)"/>
+    <path d="M595 202c-63-6-100 47-145 59-37 10-52 11-91 13 39 10 90-1 123 2 45 4 65 28 113 41z" fill="url(#front-mountain-near)"/>
+    <path d="M7 277c56-1 85 25 128 31 16 2 34 6 51 11H7zM597 246c-32-2-54 13-70 29-9 9-17 14-35 17 23 4 46 23 70 29h35z" fill="#506152"/>
+    <path d="M8 279c52 0 82 19 128 28m371-8c24-8 41-28 63-31m-363 22c-43 2-80 1-103-10m376-8c39-3 64-27 94-28M8 250c45 1 68 13 83 20" fill="none" stroke="#a3a083" stroke-width="1.45" opacity=".37"/>
+    <rect x="8" y="8" width="582" height="310" fill="url(#front-scan)" opacity=".33"/>
+    <path d="M8 8h582v52C426 95 236 126 8 99z" fill="url(#front-specular)"/>
+  </g>
+  <path d="M14 9h570m5 8v291M8 19v285" fill="none" stroke="#e9e4c6" stroke-width="1.1" opacity=".38"/>
+  <path d="M236 324h126" fill="none" stroke="#86938a" stroke-width="1" opacity=".48"/>
+  <circle cx="300" cy="324" r="2.5" fill="#779e72"/>
+  <circle cx="300" cy="324" r="1.25" fill="#b6d79b"/>
+</g>
+</svg>

@@ -84,8 +84,10 @@ test('four known exhibits, poster first, ready 3D, perspectives and directory fo
     await expect(page.locator(`[data-structure-exhibit="${id}"]`)).toBeVisible();
   }
   expect(await page.locator('[data-structure-exhibit]').count()).toBeGreaterThanOrEqual(4);
-  const columns=await page.locator('.structure-catalog').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(/\s+/).length);
-  expect(columns).toBe(touch?1:2);
+  const firstRow=await page.locator('[data-structure-exhibit]').evaluateAll(cards=>
+    cards[0].getBoundingClientRect().top===cards[1].getBoundingClientRect().top
+  );
+  expect(firstRow).toBe(!touch);
   const card=page.locator('[data-structure-exhibit="elevator-circuit"]');
 
   let release!:()=>void;

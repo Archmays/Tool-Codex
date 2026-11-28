@@ -2,7 +2,8 @@ export const pencilMaterialIds = ["wood", "graphite", "clay", "lacquer", "glue",
 export const wiringMaterialIds = ["copper", "pvc-insulation", "breaker-mechanism", "earth-ground"] as const;
 export const evMaterialIds = ["lithium-cell", "silicon-carbide", "neodymium-magnet"] as const;
 export const elevatorMaterialIds = ['steel-wire-rope', 'infrared-sensor'] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds] as const;
+export const tvMaterialIds = ['led-semiconductor', 'liquid-crystal'] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -185,7 +186,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "为什么电线里常用铜芯？",
       answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
     },
-    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit'],
+    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit'],
     scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
   },
   "pvc-insulation": {
@@ -311,7 +312,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "下坡时轮子还在向前滚，电机怎么能发电？",
       answer: "车轮带着转子继续转动，磁铁让线圈里的磁场不断变化，线圈便能发电。这个过程会给车轮一个减缓转动的力。",
     },
-    usedInExhibits: ['ev-circuit', 'elevator-circuit'],
+    usedInExhibits: ['ev-circuit', 'elevator-circuit', 'tv-circuit'],
     scienceNote: "回收能量时车轮和电机无须倒转。有些电动汽车使用不含永磁体的电机，也可以动能回收。",
   },
   "steel-wire-rope": {
@@ -355,5 +356,47 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['elevator-circuit'],
     scienceNote: "光幕覆盖范围和位置检测方式因设备而异。门快关上时，请等下一趟。",
+  },
+  "led-semiconductor": {
+    id: "led-semiconductor",
+    shortName: "LED 半导体",
+    name: "发光二极管半导体",
+    category: "发光半导体与荧光粉",
+    swatchColor: "#c99346",
+    traits: ["正向通电会发光", "让较多电能变成光", "为液晶屏提供白光"],
+    sourceHeadline: "LED 芯片的发光层可以发出蓝光。荧光粉把其中一部分变成较暖的光，混合后看起来就是白光。",
+    originSteps: [
+      { iconId: "wafer", stage: "原料", title: "准备基底", detail: "在平整的蓝宝石或硅片等基底上，准备生长发光层。" },
+      { iconId: "layer-stack", stage: "准备", title: "长出发光层", detail: "在基底上逐层长出很薄的半导体。蓝光灯珠的发光层常用含镓、铟和氮的材料。" },
+      { iconId: "coat", stage: "加工", title: "加上荧光粉", detail: "给芯片加一层荧光材料。它吸收一部分蓝光，发出其他颜色的光，和剩下的蓝光一起混成白光。" },
+      { iconId: "light-diode", stage: "成形", title: "封装后装成灯条", detail: "把小芯片接上电极并封好。多颗灯珠排在灯条上，扩散层把光铺匀。" },
+    ],
+    whyThisMaterial: {
+      question: "背光灯条只发白光，屏幕为什么有颜色？",
+      answer: "白光里本来就有不同颜色的光。屏里的滤色片只让其中一种颜色多通过一些，近邻的红、绿、蓝小格一起决定看到的颜色。",
+    },
+    usedInExhibits: ['tv-circuit'],
+    scienceNote: "白光 LED 有多种做法。这个展品以常见的蓝光芯片加荧光粉为例。",
+  },
+  "liquid-crystal": {
+    id: "liquid-crystal",
+    shortName: "液晶分子",
+    name: "液晶分子",
+    category: "有机小分子的向列相混合物",
+    swatchColor: "#667c9a",
+    traits: ["分子能流动也有排列方向", "电场能改变分子的朝向", "配合偏光片控制光量"],
+    sourceHeadline: "液晶分子可以流动，又大多朝向同一方向。屏幕借助电场调整它们的朝向，控制各小格透过多少光。",
+    originSteps: [
+      { iconId: "molecules", stage: "原料", title: "合成有机小分子", detail: "制备容易沿某个方向排列的细长有机分子。" },
+      { iconId: "sieve", stage: "准备", title: "纯化并调配", detail: "去掉杂质再混合不同分子，使液晶在室温附近也能流动，并保持大致一致的排列方向。" },
+      { iconId: "layer-stack", stage: "加工", title: "封入玻璃夹层", detail: "让液晶充满两片薄玻璃之间的细窄空间。透明电极能在小格里建立电场。" },
+      { iconId: "electrodes", stage: "成形", title: "配上偏光片并检测", detail: "给小格加上电压，分子朝向改变。配合两侧偏光片，能测到透过小格的光变多或变少。" },
+    ],
+    whyThisMaterial: {
+      question: "液晶自己发光吗？",
+      answer: "液晶像一扇能调光的小窗。背光提供光，液晶和偏光片一起控制有多少光能穿过。",
+    },
+    usedInExhibits: ['tv-circuit'],
+    scienceNote: "液晶屏有不同排布方式，电压改变后光量的变化也不尽相同。展品用百叶窗开合来示意可控透光。",
   },
 };
