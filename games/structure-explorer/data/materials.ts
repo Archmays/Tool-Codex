@@ -1,7 +1,8 @@
 export const pencilMaterialIds = ["wood", "graphite", "clay", "lacquer", "glue", "paper-fiber", "rubber"] as const;
 export const wiringMaterialIds = ["copper", "pvc-insulation", "breaker-mechanism", "earth-ground"] as const;
 export const evMaterialIds = ["lithium-cell", "silicon-carbide", "neodymium-magnet"] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds] as const;
+export const elevatorMaterialIds = ['steel-wire-rope', 'infrared-sensor'] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -184,7 +185,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "为什么电线里常用铜芯？",
       answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
     },
-    usedInExhibits: ['house-wiring', 'ev-circuit'],
+    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit'],
     scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
   },
   "pvc-insulation": {
@@ -310,7 +311,49 @@ export const materials: Record<MaterialId, Material> = {
       question: "下坡时轮子还在向前滚，电机怎么能发电？",
       answer: "车轮带着转子继续转动，磁铁让线圈里的磁场不断变化，线圈便能发电。这个过程会给车轮一个减缓转动的力。",
     },
-    usedInExhibits: ['ev-circuit'],
+    usedInExhibits: ['ev-circuit', 'elevator-circuit'],
     scienceNote: "回收能量时车轮和电机无须倒转。有些电动汽车使用不含永磁体的电机，也可以动能回收。",
+  },
+  "steel-wire-rope": {
+    id: "steel-wire-rope",
+    shortName: "钢丝绳",
+    name: "高强度多股钢丝绳",
+    category: "高碳钢丝多股拧合",
+    swatchColor: "#6d7882",
+    traits: ["多股一起分担拉力", "能弯着绕过曳引轮", "适合反复弯折"],
+    sourceHeadline: "一根钢丝绳里有许多细钢丝。每根细丝容易弯，拧成的绳又能一起承重。",
+    originSteps: [
+      { iconId: "slats", stage: "原料", title: "准备高碳钢", detail: "制作钢丝绳先要准备强度合适的钢材，再轧成长长的钢线材。" },
+      { iconId: "wire-die", stage: "准备", title: "拉成细钢丝", detail: "把较粗的钢线依次穿过越来越小的模孔，拉出粗细均匀的细钢丝。" },
+      { iconId: "strand", stage: "加工", title: "把钢丝绕成股", detail: "多根细钢丝按一定角度绕在一起，组成一股。几股一起承担轿厢和对重的拉力。" },
+      { iconId: "rope", stage: "成形", title: "合股成绳", detail: "把多股钢丝绕在绳芯周围，做成完整的钢丝绳，再检查尺寸和承载性能。" },
+    ],
+    whyThisMaterial: {
+      question: "为什么电梯不用一根同样粗的铁棒？",
+      answer: "铁棒很难跟着曳引轮反复弯曲。钢丝绳里的细钢丝能弯，许多股又能合力承重。",
+    },
+    usedInExhibits: ['elevator-circuit'],
+    scienceNote: "展品用一条线画出钢丝绳的走向。实际电梯使用的绳数、绕法及承重部件随设计而异。",
+  },
+  "infrared-sensor": {
+    id: "infrared-sensor",
+    shortName: "光幕与磁感应",
+    name: "红外光幕与磁感应开关",
+    category: "红外光电二极管 + 霍尔磁敏元件",
+    swatchColor: "#3d8b88",
+    traits: ["红外线肉眼看不见", "遮住光束会改变信号", "能感知楼层位置"],
+    sourceHeadline: "门边的光幕感知遮挡。井道里的位置传感器帮控制器知道轿厢在哪里。",
+    originSteps: [
+      { iconId: "wafer", stage: "原料", title: "准备半导体", detail: "用半导体制作能发出或接收红外线的器件，也用它制作能感知磁场的芯片。" },
+      { iconId: "chip", stage: "准备", title: "接入控制电路", detail: "把器件装到电路板上。红外接收器判断光束有没有到达，霍尔元件检测磁场变化。" },
+      { iconId: "beam", stage: "加工", title: "排成一列光束", detail: "在门两边装上相对的发射器和接收器。有人经过挡住光线，控制器便能知道门口有遮挡。" },
+      { iconId: "magnet", stage: "成形", title: "安装并校准位置", detail: "安装并调试光幕。使用磁感应定位的电梯会读取井道磁尺，让轿厢地板停得和楼层接近平齐。" },
+    ],
+    whyThisMaterial: {
+      question: "光幕发现门口有人时，门会怎样？",
+      answer: "当人挡住了它能检测到的光束，控制器会让关闭中的门重新打开。",
+    },
+    usedInExhibits: ['elevator-circuit'],
+    scienceNote: "光幕覆盖范围和位置检测方式因设备而异。门快关上时，请等下一趟。",
   },
 };

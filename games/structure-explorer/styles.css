@@ -50,7 +50,7 @@
 }
 .structure-catalog {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 .structure-card {
@@ -76,6 +76,9 @@
 }
 .structure-card[data-structure-exhibit="ev-circuit"] img {
   background: var(--ed-sage-tint);
+}
+.structure-card[data-structure-exhibit="elevator-circuit"] img {
+  background: var(--ed-coral-tint);
 }
 .structure-card > div {
   flex: 1;
@@ -106,6 +109,9 @@
 }
 .structure-card[data-structure-exhibit="ev-circuit"] .structure-card-action {
   color: #386448;
+}
+.structure-card[data-structure-exhibit="elevator-circuit"] .structure-card-action {
+  color: #8a433a;
 }
 .structure-card:hover {
   border-color: var(--ed-hairline-strong);
@@ -221,6 +227,30 @@
 @media (max-width: 650px) {
   .structure-explorer { padding: 20px 16px 32px; }
   .directory-materials { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .structure-catalog { gap: 12px; }
+  .structure-card {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+    align-items: center;
+  }
+  .structure-card img {
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+  }
+  .structure-card[data-structure-exhibit="elevator-circuit"] img { object-fit: cover; }
+  .structure-card > div { padding: 10px 12px; }
+  .structure-card h2 {
+    font-size: 19px;
+    text-wrap: balance;
+  }
+  .structure-card p {
+    margin: 4px 0 2px;
+    font-size: 14px;
+    text-wrap: balance;
+  }
+  .structure-card-action { min-height: 44px; }
 }
 @media (max-width: 430px) {
   .structure-explorer:not([data-structure-view="directory"]) { padding-inline: 8px; }

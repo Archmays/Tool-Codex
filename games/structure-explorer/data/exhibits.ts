@@ -1,4 +1,4 @@
-import { evMaterialIds, pencilMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { elevatorMaterialIds, evMaterialIds, pencilMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -38,4 +38,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '半透明纯电动汽车剖视：展示底盘电池包、橙色高压线束、电控逆变器与前舱 12V 小电瓶',
   entry: './structure-explorer/ev-circuit.html',
   materialIds: ['copper', ...evMaterialIds],
+}, {
+  id: 'elevator-circuit',
+  title: '电梯是怎么听话又安全的？',
+  summary: '拉透井道看曳引机、对重块、串联门锁和停电抱闸。',
+  action: '探索电梯电路',
+  preview: './structure-explorer/elevator-circuit-preview.svg',
+  alt: '四层竖向剖面电梯井道：展示顶部曳引机与抱闸、对重块、随行电缆及各层门锁信号',
+  entry: './structure-explorer/elevator-circuit.html',
+  materialIds: ['copper', 'neodymium-magnet', ...elevatorMaterialIds],
 }];

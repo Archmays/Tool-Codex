@@ -24,6 +24,9 @@ const icons: Record<string, string> = {
   wafer: 'M3 12c0-4 4-7 9-7s9 3 9 7-4 7-9 7-9-3-9-7zm4-5v10m5-12v14m5-12v10M4 10h16M4 14h16',
   chip: 'M7 7h10v10H7zM9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4',
   magnet: 'M5 5h5v8a2 2 0 0 0 4 0V5h5v8a7 7 0 0 1-14 0zM5 9h5m4 0h5',
+  strand: 'M3 5c8 0 10 14 18 14M3 12c8 0 10 0 18 0M3 19c8 0 10-14 18-14',
+  rope: 'M6 3h12v18H6zM6 9l12-5M6 14l12-5M6 19l12-5',
+  beam: 'M3 5h3v14H3zM18 5h3v14h-3zM8 7h8M8 12h8M8 17h8',
 };
 
 export function materialIcon(id: string) {
