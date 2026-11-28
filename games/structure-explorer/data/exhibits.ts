@@ -1,4 +1,4 @@
-import { elevatorMaterialIds, evMaterialIds, pencilMaterialIds, tvMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, tvMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -56,4 +56,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '电视机半透明机背剖面，展示电源板、主板、T-CON 排线、LED 背光灯条和双扬声器',
   entry: './structure-explorer/tv-circuit.html',
   materialIds: ['copper', 'neodymium-magnet', ...tvMaterialIds],
+}, {
+  id: 'fridge-cooling',
+  title: '冰箱怎么把热量搬到外面？',
+  summary: '拉透外壳看密封管路，跟着相变搬运工把热量从冰格抽向后背，再试一次开门漏冷和堵住散热。',
+  action: '拆开冰箱',
+  preview: './structure-explorer/fridge-cooling-preview.svg',
+  alt: '半透明立式双门冰箱剖视：展示冷冻室蒸发器盘管、底部压缩机、后背冷凝散热网与磁吸门封条',
+  entry: './structure-explorer/fridge-cooling.html',
+  materialIds: ['copper', 'rubber', ...fridgeMaterialIds],
 }];

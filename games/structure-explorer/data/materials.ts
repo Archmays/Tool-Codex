@@ -3,7 +3,8 @@ export const wiringMaterialIds = ["copper", "pvc-insulation", "breaker-mechanism
 export const evMaterialIds = ["lithium-cell", "silicon-carbide", "neodymium-magnet"] as const;
 export const elevatorMaterialIds = ['steel-wire-rope', 'infrared-sensor'] as const;
 export const tvMaterialIds = ['led-semiconductor', 'liquid-crystal'] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds] as const;
+export const fridgeMaterialIds = ['refrigerant', 'polyurethane-foam'] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -165,7 +166,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "橡皮把黑字擦掉后，那些黑色是“消失不见”了吗？",
       answer: "没有消失！橡皮比纸更能“抓住”石墨颗粒，摩擦时橡皮表层会裹着石墨一起搓成灰黑色的橡皮屑掉下来，只是把石墨从纸面转移走了。",
     },
-    usedInExhibits: ['pencil'],
+    usedInExhibits: ['pencil', 'fridge-cooling'],
     scienceNote: "天然橡胶、合成橡胶和软质塑料橡皮的配方与工艺各有不同。摩擦使接触处变形并裹走石墨，橡皮不必熔化。",
   },
   "copper": {
@@ -186,7 +187,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "为什么电线里常用铜芯？",
       answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
     },
-    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit'],
+    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling'],
     scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
   },
   "pvc-insulation": {
@@ -398,5 +399,47 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['tv-circuit'],
     scienceNote: "液晶屏有不同排布方式，电压改变后光量的变化也不尽相同。展品用百叶窗开合来示意可控透光。",
+  },
+  "refrigerant": {
+    id: "refrigerant",
+    shortName: "制冷剂",
+    name: "R600a 制冷剂（异丁烷）",
+    category: "低碳烃相变工作介质",
+    swatchColor: "#4b88a2",
+    traits: ["低压下容易蒸发吸热", "高压下较容易冷凝放热", "在密闭铜管内循环"],
+    sourceHeadline: "异丁烷在冰箱管路里来回流动。在箱内侧它蒸发吸热，到箱外侧又冷凝放热。",
+    originSteps: [
+      { iconId: "mine", stage: "原料", title: "取得含异丁烷的原料", detail: "天然气加工和石油炼制会得到混合烃，其中可以分离出异丁烷。" },
+      { iconId: "distill", stage: "准备", title: "分离和提纯", detail: "工厂利用不同物质沸点的差异进行分离，再除去水分等杂质，制成高纯度制冷剂。" },
+      { iconId: "press", stage: "加工", title: "装入密闭管路", detail: "工厂用专业设备抽去空气，再按这台冰箱的设计量充入制冷剂。" },
+      { iconId: "sealed-loop", stage: "成形", title: "封严并检验", detail: "工厂封好充入口并检查是否泄漏。使用时制冷剂在冷热两端反复蒸发与冷凝，把热量运到箱外。" },
+    ],
+    whyThisMaterial: {
+      question: "为什么制冷剂要在管道里兜圈？",
+      answer: "它在箱内侧吸取热量，在箱外侧把热量放掉，然后回到箱内侧再吸热。只要管路完好，就能这样往复工作。",
+    },
+    usedInExhibits: ['fridge-cooling'],
+    scienceNote: "异丁烷属于可燃制冷剂。不要刺破冰箱的管路，也不要自行加注或放出制冷剂。",
+  },
+  "polyurethane-foam": {
+    id: "polyurethane-foam",
+    shortName: "保温泡沫",
+    name: "聚氨酯隔热泡沫",
+    category: "闭孔高分子绝热材料",
+    swatchColor: "#d8c7a3",
+    traits: ["内有许多闭合的小气泡", "让热量传得更慢", "填满箱壁夹层并支撑外壳"],
+    sourceHeadline: "冰箱的内胆和外壳之间填着硬质泡沫。泡沫里的小气泡关住气体，减慢屋里热量进入箱内的速度。",
+    originSteps: [
+      { iconId: "mix", stage: "原料", title: "准备发泡原料", detail: "工厂准备能反应形成聚氨酯的多元醇、异氰酸酯等材料。" },
+      { iconId: "foam-bubbles", stage: "准备", title: "调入发泡成分", detail: "配入合适的发泡成分，使材料能够形成大量细小气泡。" },
+      { iconId: "extrude", stage: "加工", title: "填进内外壳之间", detail: "生产设备把混合原料注进夹层。原料边反应边膨胀，填到箱壁的角落。" },
+      { iconId: "layer-stack", stage: "成形", title: "固化成硬泡沫", detail: "泡沫硬化后保留了许多闭合的小孔，形成一整层隔热材料。" },
+    ],
+    whyThisMaterial: {
+      question: "冰箱已经有金属外壳了，为什么还要填泡沫？",
+      answer: "金属壳能保护箱体，但热量容易顺着金属走。夹层泡沫让热量通过得慢一些，压缩机就不必一直搬热。",
+    },
+    usedInExhibits: ['fridge-cooling'],
+    scienceNote: "隔热层能减慢热量传递。开门以后，温暖的空气仍能从门口进入。",
   },
 };

@@ -30,6 +30,9 @@ const icons: Record<string, string> = {
   'layer-stack': 'm3 9 9-5 9 5-9 5zM3 12l9 5 9-5M3 15l9 5 9-5',
   'light-diode': 'M3 15h4m8 0h6M7 10l8 5-8 5zM15 10v10m0-13 3-3m0 3V4h-3m3 6 3-3m0 3V7h-3',
   molecules: 'M5 7l5 3m4 3 5 3M8 20l2-4m3-7 3-5M3 5l4 4m10 5 4 4M6 22l4-4m4-12 4-4',
+  distill: 'M9 3h6m-5 0v8l-5 6a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-6V3m-6 12h8m1-6h3v6',
+  'sealed-loop': 'M8 5h8a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4A5 5 0 0 1 8 5zm3-2 3 2-3 2m2 10-3 2 3 2',
+  'foam-bubbles': 'M3 3h18v18H3zM7 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zm7 2a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM8 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0zm7 2v.1',
 };
 
 export function materialIcon(id: string) {
