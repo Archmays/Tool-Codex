@@ -1,4 +1,4 @@
-import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, toiletMaterialIds, tvMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, toiletMaterialIds, tvMaterialIds, washingMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -74,4 +74,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '半透明坐式陶瓷马桶纵剖图：展示水箱浮球、排水拍盖、溢流立管、U 形防臭水封与 S 形虹吸弯道',
   entry: './structure-explorer/toilet-and-water.html',
   materialIds: ['clay', 'rubber', ...toiletMaterialIds],
+}, {
+  id: 'washing-machine',
+  title: '洗衣机怎样自己进水、洗净又甩干？',
+  summary: '拉透机壳看进水气压管、摔打提升筋、配重减震和脱水甩干，再试一次有水锁门和偏心降速。',
+  action: '拆开洗衣机',
+  preview: './structure-explorer/washing-machine-preview.svg',
+  alt: '半透明滚筒洗衣机正前剖视：展示不锈钢多孔内筒、提升筋、底部混凝土配重块、避震弹簧、细气压水位管与排水泵',
+  entry: './structure-explorer/washing-machine.html',
+  materialIds: ['copper', 'rubber', ...washingMaterialIds],
 }];

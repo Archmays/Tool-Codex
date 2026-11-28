@@ -36,6 +36,8 @@ const icons: Record<string, string> = {
   'ceramic-mold': 'M3 5h18v14H3zM8 5v4a4 4 0 0 0 8 0V5M7 15h10',
   'glazed-surface': 'M3 18h18M3 14h18M8 4v6M5 7h6m5-2v5m-2.5-2.5h5',
   'hollow-float': 'M6 10a6 6 0 0 1 12 0m0 0a6 6 0 0 1-12 0M2 18h20m-15 3h10M12 4V2',
+  'perforated-sheet': 'M3 5h18v14H3zM7 9h.1m4.9 0h.1m4.9 0h.1M7 14h.1m4.9 0h.1m4.9 0h.1',
+  'counterweight-block': 'M4 9l4-4h8l4 4v10H4zM4 10h16M9 14h6m-5 2h4',
 };
 
 export function materialIcon(id: string) {

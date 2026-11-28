@@ -70,31 +70,32 @@ async function verifyDiagram(figure:Locator,clearance:number){
   expect(positions.minimum,'label and geometry clearance in CSS px').toBeGreaterThanOrEqual(clearance);
 }
 
-test('seven exhibits, centered third row, poster first, 3D parts and restored focus',async({page,context},info)=>{
+test('seven known exhibits route and restore focus, toilet poster first and 3D parts',async({page,context},info)=>{
   await page.goto(`${prefix}?world=my-game-world`);
   const entry=page.locator('[data-world-structure-link]');
   const touch=Boolean(info.project.use.hasTouch);
   if(touch) await entry.tap();else {await tabTo(page,entry);await page.keyboard.press('Enter');}
   const cards=page.locator('[data-structure-exhibit]');
-  for(const id of ['pencil','house-wiring','ev-circuit','elevator-circuit','tv-circuit','fridge-cooling','toilet-and-water'])
-    await expect(page.locator(`[data-structure-exhibit="${id}"]`)).toBeVisible();
-  expect(await cards.count()).toBeGreaterThanOrEqual(7);
-  const layout=await cards.evaluateAll(cards=>{
-    const rows=new Map<number,number>(), last=cards[6].getBoundingClientRect(), middle=cards[1].getBoundingClientRect();
-    for(const card of cards.slice(0,7)){
-      const y=card.getBoundingClientRect().top;
-      rows.set(y,(rows.get(y)??0)+1);
-    }
-    return {rows:[...rows.values()],centered:Math.abs(last.left-middle.left)<2&&Math.abs(last.width-middle.width)<2};
-  });
-  expect(layout.rows).toEqual(touch?[1,1,1,1,1,1,1]:[3,3,1]);
-  expect(layout.centered).toBe(true);
+  await expect.poll(()=>cards.count()).toBeGreaterThanOrEqual(7);
+  for(const id of ['pencil','house-wiring','ev-circuit','elevator-circuit','tv-circuit','fridge-cooling']){
+    const knownCard=page.locator(`[data-structure-exhibit="${id}"]`);
+    await expect(knownCard).toBeVisible();
+    if(touch) await knownCard.tap();else {await tabTo(page,knownCard);await page.keyboard.press('Enter');}
+    await expect(page).toHaveURL(`${directory}&exhibit=${id}`);
+    await expect(page.locator(`[data-exhibit-frame="${id}"]`)).toBeVisible();
+    const back=page.locator('[data-structure-directory]');
+    if(touch) await back.tap();else {await tabTo(page,back);await page.keyboard.press('Enter');}
+    await expect(page).toHaveURL(directory);
+    await expect(knownCard).toBeFocused();
+  }
   const card=page.locator('[data-structure-exhibit="toilet-and-water"]');
+  await expect(card).toBeVisible();
   let release!:()=>void;
   const hold=new Promise<void>(resolve=>{release=resolve;});
   await context.route(/\/toilet-and-water-3d(?:-[^/]+\.js|\.ts)(?:\?|$)/,async route=>{await hold;await route.continue();});
   try{
     if(touch) await card.tap();else {await tabTo(page,card);await page.keyboard.press('Enter');}
+    await expect(page).toHaveURL(exhibit);
     const poster=frame(page).locator('.stage-poster img');
     await expect(poster).toBeVisible();
     await poster.evaluate(img=>(img as HTMLImageElement).decode());

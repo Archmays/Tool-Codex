@@ -5,7 +5,8 @@ export const elevatorMaterialIds = ['steel-wire-rope', 'infrared-sensor'] as con
 export const tvMaterialIds = ['led-semiconductor', 'liquid-crystal'] as const;
 export const fridgeMaterialIds = ['refrigerant', 'polyurethane-foam'] as const;
 export const toiletMaterialIds = ['glazed-ceramic', 'buoyant-polymer'] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds, ...toiletMaterialIds] as const;
+export const washingMaterialIds = ['stainless-steel', 'concrete-counterweight'] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds, ...toiletMaterialIds, ...washingMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -167,7 +168,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "橡皮把黑字擦掉后，那些黑色是“消失不见”了吗？",
       answer: "没有消失！橡皮比纸更能“抓住”石墨颗粒，摩擦时橡皮表层会裹着石墨一起搓成灰黑色的橡皮屑掉下来，只是把石墨从纸面转移走了。",
     },
-    usedInExhibits: ['pencil', 'fridge-cooling', 'toilet-and-water'],
+    usedInExhibits: ['pencil', 'fridge-cooling', 'toilet-and-water', 'washing-machine'],
     scienceNote: "天然橡胶、合成橡胶和软质塑料橡皮的配方与工艺各有不同。摩擦使接触处变形并裹走石墨，橡皮不必熔化。",
   },
   "copper": {
@@ -188,7 +189,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "为什么电线里常用铜芯？",
       answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
     },
-    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling'],
+    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling', 'washing-machine'],
     scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
   },
   "pvc-insulation": {
@@ -484,5 +485,47 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['toilet-and-water'],
     scienceNote: "并非所有进水阀都有圆球。有些水箱使用套在阀身上滑动的浮筒，利用的也是浮力。",
+  },
+  "stainless-steel": {
+    id: "stainless-steel",
+    shortName: "不锈钢",
+    name: "耐蚀滚筒不锈钢",
+    category: "铬镍耐锈高强金属板材",
+    swatchColor: "#b7c0c7",
+    traits: ["常接触水和洗衣液也较耐锈", "光滑的表面不容易勾住衣物", "高速转动时能保持筒形"],
+    sourceHeadline: "内筒是用不锈钢薄板做的。钢里的铬能在表面形成一层很薄的保护膜，降低生锈的可能。",
+    originSteps: [
+      { iconId: "mine", stage: "原料", title: "准备铁、铬与镍", detail: "以铁为主，按钢材配方加入铬、镍等元素。有些不锈钢也会用经过分拣的回收钢。" },
+      { iconId: "press", stage: "准备", title: "炼钢并轧成薄板", detail: "合金在高温下冶炼，再经过轧辊压成厚度均匀的薄钢板。" },
+      { iconId: "perforated-sheet", stage: "加工", title: "冲出排水小孔", detail: "模具在钢板上压出一排排小孔，孔口做得圆滑，让水在脱水时通过。" },
+      { iconId: "coil", stage: "成形", title: "卷合成滚筒", detail: "把加工好的钢板卷起来、接合并修整边缘，再装上把衣服带起的提升筋。" },
+    ],
+    whyThisMaterial: {
+      question: "内筒的小孔为什么做得又多又小？",
+      answer: "小孔让水穿到外筒，衣服仍留在里面。处理圆滑的孔口也不容易钩住布料。",
+    },
+    usedInExhibits: ['washing-machine'],
+    scienceNote: "不锈钢耐锈能力随选材、使用和清洁条件而异。不同机型的内筒孔形与提升筋也会不同。",
+  },
+  "concrete-counterweight": {
+    id: "concrete-counterweight",
+    shortName: "配重块",
+    name: "高密度混凝土配重块",
+    category: "高密度压重水泥骨料块",
+    swatchColor: "#9f9a90",
+    traits: ["用密实的骨料增加重量", "固定在外筒上一起运动", "与弹簧和减震器配合稳住机身"],
+    sourceHeadline: "沉重的配重固定在外筒上，增加这一组部件的惯性。转筒里的衣服有些偏时，外筒更不容易被甩得乱晃。",
+    originSteps: [
+      { iconId: "slats", stage: "原料", title: "准备水泥和骨料", detail: "工厂准备水泥和较密实的砂石。骨料的品种和用量决定配重能做多重。" },
+      { iconId: "mix", stage: "准备", title: "拌匀后倒进模具", detail: "把水泥、骨料和水拌匀，装进与外筒弧度相配的模具，并留出固定位置。" },
+      { iconId: "counterweight-block", stage: "加工", title: "振密并养护硬化", detail: "使混合料填实模具并减少大空洞，养护到足够坚固后，取出检查形状与质量。" },
+      { iconId: "latch", stage: "成形", title: "固定到外筒上", detail: "把配重用螺栓固定在设计的位置。配重、悬挂弹簧和减震器一起抑制甩干时的晃动。" },
+    ],
+    whyThisMaterial: {
+      question: "洗衣机里面为什么要装这么沉的块？",
+      answer: "加重后的外筒更难被偏在一侧的湿衣服带着晃。弹簧和减震器再减小传到机壳的振动。",
+    },
+    usedInExhibits: ['washing-machine'],
+    scienceNote: "配重能减小晃动，不能消除衣物单侧偏重。控制器仍可能重新匀衣或降低脱水转速。",
   },
 };
