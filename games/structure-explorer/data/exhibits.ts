@@ -1,4 +1,4 @@
-import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, tvMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, toiletMaterialIds, tvMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -65,4 +65,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '半透明立式双门冰箱剖视：展示冷冻室蒸发器盘管、底部压缩机、后背冷凝散热网与磁吸门封条',
   entry: './structure-explorer/fridge-cooling.html',
   materialIds: ['copper', 'rubber', ...fridgeMaterialIds],
+}, {
+  id: 'toilet-and-water',
+  title: '抽水马桶不用电怎么冲干净？',
+  summary: '拉透陶瓷看水箱、浮球杠杆和 S 形虹吸弯道，按一次半冲或全冲，再看溢流管怎么防漫水。',
+  action: '拆开马桶',
+  preview: './structure-explorer/toilet-and-water-preview.svg',
+  alt: '半透明坐式陶瓷马桶纵剖图：展示水箱浮球、排水拍盖、溢流立管、U 形防臭水封与 S 形虹吸弯道',
+  entry: './structure-explorer/toilet-and-water.html',
+  materialIds: ['clay', 'rubber', ...toiletMaterialIds],
 }];

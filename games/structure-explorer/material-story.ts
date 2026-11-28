@@ -33,6 +33,9 @@ const icons: Record<string, string> = {
   distill: 'M9 3h6m-5 0v8l-5 6a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-6V3m-6 12h8m1-6h3v6',
   'sealed-loop': 'M8 5h8a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-4A5 5 0 0 1 8 5zm3-2 3 2-3 2m2 10-3 2 3 2',
   'foam-bubbles': 'M3 3h18v18H3zM7 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zm7 2a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM8 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0zm7 2v.1',
+  'ceramic-mold': 'M3 5h18v14H3zM8 5v4a4 4 0 0 0 8 0V5M7 15h10',
+  'glazed-surface': 'M3 18h18M3 14h18M8 4v6M5 7h6m5-2v5m-2.5-2.5h5',
+  'hollow-float': 'M6 10a6 6 0 0 1 12 0m0 0a6 6 0 0 1-12 0M2 18h20m-15 3h10M12 4V2',
 };
 
 export function materialIcon(id: string) {

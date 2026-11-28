@@ -4,7 +4,8 @@ export const evMaterialIds = ["lithium-cell", "silicon-carbide", "neodymium-magn
 export const elevatorMaterialIds = ['steel-wire-rope', 'infrared-sensor'] as const;
 export const tvMaterialIds = ['led-semiconductor', 'liquid-crystal'] as const;
 export const fridgeMaterialIds = ['refrigerant', 'polyurethane-foam'] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds] as const;
+export const toiletMaterialIds = ['glazed-ceramic', 'buoyant-polymer'] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds, ...toiletMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -82,7 +83,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "如果笔芯里 100% 全是石墨、一点黏土都不加，会怎样？",
       answer: "纯石墨太软也太容易碎，稍微一用力就会折断，还会把手指和纸面蹭得黑乎乎的。加入黏土烧结，就像给石墨搭了坚固的骨架，还能调出从硬到软的不同型号。",
     },
-    usedInExhibits: ['pencil'],
+    usedInExhibits: ['pencil', 'toilet-and-water'],
     scienceNote: "不同厂家会调整黏土种类、配方和烧制条件。",
   },
   "lacquer": {
@@ -166,7 +167,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "橡皮把黑字擦掉后，那些黑色是“消失不见”了吗？",
       answer: "没有消失！橡皮比纸更能“抓住”石墨颗粒，摩擦时橡皮表层会裹着石墨一起搓成灰黑色的橡皮屑掉下来，只是把石墨从纸面转移走了。",
     },
-    usedInExhibits: ['pencil', 'fridge-cooling'],
+    usedInExhibits: ['pencil', 'fridge-cooling', 'toilet-and-water'],
     scienceNote: "天然橡胶、合成橡胶和软质塑料橡皮的配方与工艺各有不同。摩擦使接触处变形并裹走石墨，橡皮不必熔化。",
   },
   "copper": {
@@ -441,5 +442,47 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['fridge-cooling'],
     scienceNote: "隔热层能减慢热量传递。开门以后，温暖的空气仍能从门口进入。",
+  },
+  "glazed-ceramic": {
+    id: "glazed-ceramic",
+    shortName: "施釉瓷",
+    name: "施釉瓷器",
+    category: "高温烧结表面致密陶瓷",
+    swatchColor: "#e7e4dc",
+    traits: ["釉面像玻璃一样光滑", "不易吸水或挂住污物", "水沿光滑内壁容易流走"],
+    sourceHeadline: "陶瓷泥浆能在模具中形成复杂的空心弯道。表面再加一层光滑的釉，水冲过时更容易带走污物。",
+    originSteps: [
+      { iconId: "mix", stage: "原料", title: "调配陶瓷泥浆", detail: "把高岭土等陶瓷黏土、长石和石英按配方混合，加水搅成均匀的泥浆。" },
+      { iconId: "ceramic-mold", stage: "准备", title: "浇注出空心瓷坯", detail: "泥浆在模具里成形，留下便盆、水箱和复杂的弯曲水道。瓷坯取出后慢慢干燥。" },
+      { iconId: "kiln", stage: "加工", title: "喷釉入窑烧成", detail: "给瓷坯表面喷釉，再把它送进高温窑炉。泥坯烧得致密，表面釉料熔合成均匀的一层。" },
+      { iconId: "glazed-surface", stage: "成形", title: "冷却并检查釉面", detail: "出窑冷却后，光滑的釉像一层玻璃。工厂检查表面和弯道，确保水能顺利流过。" },
+    ],
+    whyThisMaterial: {
+      question: "马桶内壁为什么常用光滑的釉面？",
+      answer: "釉面不易吸水，污物也不容易挂在上面。冲水时，流过内壁的水更容易带走污物。",
+    },
+    usedInExhibits: ['toilet-and-water'],
+    scienceNote: "釉面有助于清洁。便盆和水封仍需要正常冲洗与维护。",
+  },
+  "buoyant-polymer": {
+    id: "buoyant-polymer",
+    shortName: "浮球塑料",
+    name: "空心浮球工程塑料",
+    category: "轻质耐水密封高分子",
+    swatchColor: "#6d97a8",
+    traits: ["空心密封可包住空气", "适合长时间泡水", "随水位带动杠杆和阀门"],
+    sourceHeadline: "浮球外壳包住空气，整颗球的平均密度就小于水。水位上升时，浮球也跟着升高。",
+    originSteps: [
+      { iconId: "sieve", stage: "原料", title: "选耐水塑料", detail: "工厂可用聚丙烯或聚乙烯等耐水材料，准备适合加工的塑料颗粒。" },
+      { iconId: "hollow-float", stage: "准备", title: "制成空心薄壳", detail: "把塑料加热后放进模具成形。薄壁球壳里面留出存放空气的空间。" },
+      { iconId: "press", stage: "加工", title: "密封并检漏", detail: "对需要接合的球壳，可以用超声波焊接等工艺封住接缝，再检查水会不会渗进去。" },
+      { iconId: "latch", stage: "成形", title: "接上连杆和阀芯", detail: "浮球接在连杆上。水面升降带动浮球，连杆便能开关进水阀。" },
+    ],
+    whyThisMaterial: {
+      question: "浮球为什么要做成空心的？",
+      answer: "空心让浮球整体更轻。它能浮在水面上跟着水位走，把水箱快满的消息传给杠杆。",
+    },
+    usedInExhibits: ['toilet-and-water'],
+    scienceNote: "并非所有进水阀都有圆球。有些水箱使用套在阀身上滑动的浮筒，利用的也是浮力。",
   },
 };

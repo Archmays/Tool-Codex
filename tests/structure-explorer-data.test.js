@@ -1,27 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exhibits } from '../games/structure-explorer/data/exhibits.ts';
-import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, materialIds, materials, pencilMaterialIds, tvMaterialIds, wiringMaterialIds } from '../games/structure-explorer/data/materials.ts';
+import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, materialIds, materials, pencilMaterialIds, toiletMaterialIds, tvMaterialIds, wiringMaterialIds } from '../games/structure-explorer/data/materials.ts';
 import { pencilParts } from '../games/structure-explorer/data/pencil-parts.ts';
 
-test('all twenty materials have complete, ordered provenance and reciprocal exhibit references', () => {
+test('all twenty-two materials have complete, ordered provenance and reciprocal exhibit references', () => {
   assert.deepEqual(Object.keys(materials), materialIds);
-  assert.equal(materialIds.length, 20);
-  assert.deepEqual(exhibits.map(exhibit => exhibit.id), ['pencil', 'house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling']);
+  assert.equal(materialIds.length, 22);
+  assert.deepEqual(exhibits.map(exhibit => exhibit.id), ['pencil', 'house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling', 'toilet-and-water']);
   assert.deepEqual(pencilMaterialIds, ['wood', 'graphite', 'clay', 'lacquer', 'glue', 'paper-fiber', 'rubber']);
   assert.deepEqual(wiringMaterialIds, ['copper', 'pvc-insulation', 'breaker-mechanism', 'earth-ground']);
   assert.deepEqual(evMaterialIds, ['lithium-cell', 'silicon-carbide', 'neodymium-magnet']);
   assert.deepEqual(elevatorMaterialIds, ['steel-wire-rope', 'infrared-sensor']);
   assert.deepEqual(tvMaterialIds, ['led-semiconductor', 'liquid-crystal']);
   assert.deepEqual(fridgeMaterialIds, ['refrigerant', 'polyurethane-foam']);
+  assert.deepEqual(toiletMaterialIds, ['glazed-ceramic', 'buoyant-polymer']);
   assert.deepEqual(exhibits.map(exhibit => exhibit.materialIds), [
     pencilMaterialIds, wiringMaterialIds, ['copper', ...evMaterialIds],
     ['copper', 'neodymium-magnet', ...elevatorMaterialIds],
     ['copper', 'neodymium-magnet', ...tvMaterialIds],
     ['copper', 'rubber', ...fridgeMaterialIds],
+    ['clay', 'rubber', ...toiletMaterialIds],
   ]);
   assert.deepEqual(materials.copper.usedInExhibits, ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling']);
-  assert.deepEqual(materials.rubber.usedInExhibits, ['pencil', 'fridge-cooling']);
+  assert.deepEqual(materials.rubber.usedInExhibits, ['pencil', 'fridge-cooling', 'toilet-and-water']);
+  assert.deepEqual(materials.clay.usedInExhibits, ['pencil', 'toilet-and-water']);
   assert.deepEqual(materials['neodymium-magnet'].usedInExhibits, ['ev-circuit', 'elevator-circuit', 'tv-circuit']);
   for (const exhibit of exhibits) {
     assert.equal(new Set(exhibit.materialIds).size, exhibit.materialIds.length);

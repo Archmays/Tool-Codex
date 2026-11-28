@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="toilet-title toilet-desc">
+<title id="toilet-title">坐式马桶水路剖面</title>
+<desc id="toilet-desc">高处水箱里的浮球连着进水阀，下方是橡胶拍盖和溢流立管。便盆下面露出 S 形陶瓷弯道，低处 U 形段留着青色水封。</desc>
+<defs>
+  <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#fffdf5"/><stop offset=".36" stop-color="#eae6da"/><stop offset=".74" stop-color="#dad8cb"/><stop offset="1" stop-color="#b2b9ae"/>
+  </linearGradient>
+  <linearGradient id="top-porcelain" x1="0" y1="0" x2=".72" y2="1">
+    <stop stop-color="#fffdf4"/><stop offset=".61" stop-color="#f0ebde"/><stop offset="1" stop-color="#d6d8cb"/>
+  </linearGradient>
+  <linearGradient id="bowl-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#e9e8db"/><stop offset=".46" stop-color="#cdd6cb"/><stop offset="1" stop-color="#8fa8a0"/>
+  </linearGradient>
+  <linearGradient id="tank-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#e5e8dd"/><stop offset=".54" stop-color="#bbcbc1"/><stop offset="1" stop-color="#9eaea5"/>
+  </linearGradient>
+  <linearGradient id="tank-water" x1="0" y1="0" x2=".69" y2="1">
+    <stop stop-color="#92c9c1"/><stop offset=".53" stop-color="#65aeb4"/><stop offset="1" stop-color="#4b899c"/>
+  </linearGradient>
+  <linearGradient id="water-surface" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#b9ddd4"/><stop offset=".47" stop-color="#84bfb9"/><stop offset="1" stop-color="#66a5aa"/>
+  </linearGradient>
+  <linearGradient id="water-plug" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#79b8b7"/><stop offset=".45" stop-color="#5ba8ab"/><stop offset="1" stop-color="#4a879c"/>
+  </linearGradient>
+  <linearGradient id="tube-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#f6ebd6"/><stop offset=".58" stop-color="#d6c7af"/><stop offset="1" stop-color="#b3b9a7"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#eccf91"/><stop offset=".53" stop-color="#c6955b"/><stop offset="1" stop-color="#96754e"/>
+  </linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#f4f1de"/><stop offset=".42" stop-color="#b6c1b6"/><stop offset=".75" stop-color="#ebeddb"/><stop offset="1" stop-color="#87948e"/>
+  </linearGradient>
+  <radialGradient id="float-ball" cx=".34" cy=".28" r=".79">
+    <stop stop-color="#e8e2ab"/><stop offset=".42" stop-color="#bcba78"/><stop offset="1" stop-color="#838758"/>
+  </radialGradient>
+  <radialGradient id="contact">
+    <stop stop-color="#4d5651" stop-opacity=".31"/><stop offset=".56" stop-color="#655d50" stop-opacity=".17"/><stop offset="1" stop-color="#655d50" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glow">
+    <stop stop-color="#fffdf6" stop-opacity=".86"/><stop offset="1" stop-color="#f7f2e5" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="braid" patternUnits="userSpaceOnUse" width="6" height="5">
+    <path d="M-2 1l5 4m1-4 5 4M-2 1l5-4m1 4 5-4" stroke="#c1c8b7" stroke-width=".6"/>
+  </pattern>
+  <clipPath id="tank-cut">
+    <path d="M237 103q2-11 14-11l174 5q12 1 12 14l-4 103q-.7 10-12 11l-167-4q-11-1-12-13z"/>
+  </clipPath>
+  <clipPath id="seal-water">
+    <path d="M470 308H573v54H470z"/>
+  </clipPath>
+  <path id="trap" d="M548 281c-13 15-15 31-31 42-14 9-32 7-42-7-10-13-11-27-20-43-8-14-19-22-32-21-13 1-22 12-25 26-4 16-1 35-4 51-3 15-13 21-17 35v15"/>
+</defs>
+<ellipse cx="456" cy="207" rx="354" ry="202" fill="url(#glow)"/>
+<ellipse cx="459" cy="380" rx="302" ry="40" fill="url(#contact)" transform="rotate(-4 459 380)"/>
+<ellipse cx="482" cy="389" rx="199" ry="24" fill="url(#contact)"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M269 262c-11 4-11 4-13 8-18 23-43 38-70 35l-24-5" fill="none" stroke="#818e85" stroke-width="8.8"/>
+  <path d="M269 262c-11 4-11 4-13 8-18 23-43 38-70 35l-24-5" fill="none" stroke="url(#braid)" stroke-width="6.1"/>
+  <path d="M268 263c-11 4-11 4-13 8-18 23-43 37-68 34l-24-5" fill="none" stroke="#f4f1df" stroke-width=".66" opacity=".66"/>
+  <ellipse cx="164" cy="299" rx="14" ry="17" fill="url(#metal)" stroke="#8d9a8d" stroke-width="1.1"/>
+  <ellipse cx="165" cy="298" rx="8" ry="10" fill="#bcc7b8" stroke="#f3f0dc" stroke-width="1"/>
+  <path d="M162 294l13 2 8-8 7 5-6 13-21-4z" fill="url(#metal)" stroke="#849086" stroke-width="1.2"/>
+  <path d="M185 290l7-10m-11 4 15 4" stroke="#88968a" stroke-width="3.2"/>
+  <path d="M183 282l12 4" stroke="#e8ebe0" stroke-width="1.25"/>
+  <path d="M272 234v24" fill="none" stroke="#91a096" stroke-width="6.7"/>
+  <path d="M271 236v21" fill="none" stroke="#f1f0df" stroke-width="1.2"/>
+  <path d="M263 255l8-7 10 7-1 13-9 4-10-9z" fill="url(#metal)" stroke="#999c8c" stroke-width=".98"/>
+  <path d="M307 324c1-39 18-79 53-103l72-17 70 15 86 31-19 70-42 26-8 25-21 14-129 10-42-7q-20-4-20-24z" fill="url(#porcelain)" stroke="#98a69a" stroke-width="1.4"/>
+  <path d="M320 358l58 4 165-12-19 22-24 12-130 12-38-9q-11-4-12-11z" fill="#c8cabe" stroke="#aab3a6" stroke-width=".9"/>
+  <path d="M330 378l40 7 127-9 22-10" fill="none" stroke="#f4efdc" stroke-width="1.28" opacity=".81"/>
+  <path d="M333 324c18-41 14-65 56-80l84-8 102 31-29 51-34 25-2 23-24 11-114 10-30-9q-12-4-12-19z" fill="#a5b6ac" stroke="#8ea195" stroke-width="1"/>
+  <path d="M337 341c20-43 32-70 62-87 14-7 34-3 56-1l105 23-21 47-30 23-4 16-22 10-115 10-30-10z" fill="#d2d9ca" stroke="#b7c1b0" stroke-width="1.1"/>
+  <path d="M437 211c41-9 122-23 184-5 44 12 76 28 74 48-3 36-45 82-104 95-30 8-65 3-89-19-23-21-39-43-74-59z" fill="url(#porcelain)" stroke="#9ca99c" stroke-width="1.4"/>
+  <path d="M519 313c35 25 97 15 142-10 10-7 18-14 23-21-16 26-51 60-89 67-35 7-66 4-90-16z" fill="#a9bab0" opacity=".45"/>
+  <path d="M514 309c35 23 104 15 146-8" fill="none" stroke="#edf1df" stroke-width="1.9" opacity=".62"/>
+  <path d="M446 237c15 44 44 77 90 91 56 14 115-16 140-60l-9-13-191-29z" fill="url(#bowl-wall)" stroke="#b2c2b6" stroke-width=".9"/>
+  <path d="M456 251c17-9 35-12 56-12l135 17-11 20-18 16-26 11-45 4-41-16-30-30z" fill="#abc7bb"/>
+  <g transform="rotate(-9 561 235)">
+    <ellipse cx="561" cy="235" rx="141" ry="51" fill="url(#top-porcelain)" stroke="#a8b6a8" stroke-width="1.5"/>
+    <ellipse cx="563" cy="235" rx="127" ry="43" fill="#f9f5e8" stroke="#dadccf" stroke-width=".94"/>
+    <ellipse cx="563" cy="235" rx="114" ry="35" fill="url(#bowl-wall)" stroke="#a8b9ae" stroke-width="1.27"/>
+    <path d="M455 233c9 24 56 40 106 41 50 1 103-13 116-36-15 17-65 28-116 27-45 0-89-12-106-32z" fill="#b1c6b9" opacity=".7"/>
+    <ellipse cx="560" cy="249" rx="76" ry="18" fill="url(#water-surface)" stroke="#82adab" stroke-width="1.1"/>
+    <ellipse cx="560" cy="248" rx="52" ry="8.8" fill="#a8d4cb" opacity=".47"/>
+    <path d="M506 248c24 8 77 12 107 0m-87 4c15 4 41 6 62 0" fill="none" stroke="#d4ebe0" stroke-width="1.15" opacity=".85"/>
+    <path d="M432 235c10-26 72-44 138-44 43 0 80 6 105 16" fill="none" stroke="#fffdf1" stroke-width="2.15" opacity=".78"/>
+    <path d="M440 251c30 25 95 36 154 29 38-4 66-15 85-28" fill="none" stroke="#b8c5b6" stroke-width="1.2"/>
+  </g>
+  <path d="M524 260c11 8 22 14 32 18l-11 20-39-12-20-20z" fill="#94b7ae" opacity=".26"/>
+  <use href="#trap" fill="none" stroke="#a8a996" stroke-width="33"/>
+  <use href="#trap" fill="none" stroke="url(#tube-wall)" stroke-width="28"/>
+  <use href="#trap" fill="none" stroke="#6c9c9e" stroke-opacity=".63" stroke-width="20"/>
+  <use href="#trap" fill="none" stroke="#e4e9dc" stroke-width="14.5"/>
+  <use href="#trap" fill="none" stroke="url(#water-plug)" stroke-width="14.5" clip-path="url(#seal-water)"/>
+  <path d="M476 307h10m41 0h11" stroke="#c8e9dd" stroke-width="1.5"/>
+  <path d="M481 318c9 11 24 14 35 6" fill="none" stroke="#b2e0d4" stroke-width="1.9" opacity=".79"/>
+  <path d="M394 317c2-9 2-26 5-38 2-10 8-19 14-22m40 5c11 8 14 27 20 41M538 297l10-15" fill="none" stroke="#fff8e7" stroke-width="1.25" opacity=".8"/>
+  <ellipse cx="376" cy="375" rx="14" ry="8.5" fill="#c2cbba" stroke="#97a79b" stroke-width="1"/>
+  <ellipse cx="376" cy="377" rx="10.5" ry="5" fill="#647f77" stroke="#8da79c" stroke-width=".88"/>
+  <path d="M408 201l29 9v25l-28 9-18-12v-20z" fill="#9daea1" stroke="#89998a" stroke-width="1.1"/>
+  <path d="M420 188l60 13 10 17-59 9-28-15z" fill="url(#top-porcelain)" stroke="#bac4b3" stroke-width=".94"/>
+  <path d="M218 83l66-36 164 7 23 13-57 40z" fill="url(#top-porcelain)" stroke="#a6b1a2" stroke-width="1.2"/>
+  <path d="M432 81l39-15-5 137q-2 13-17 22l-25 14z" fill="url(#porcelain)" stroke="#a2aea0" stroke-width="1.25"/>
+  <path d="M446 94l22-13-4 115q-2 12-14 19l-18 10z" fill="#b8c1b2" opacity=".5"/>
+  <path d="M216 85q0-12 14-13l195 9q18 0 19 16l-2 123q-1 17-15 18l-187-4q-19-1-21-20z" fill="url(#porcelain)" stroke="#9aa99b" stroke-width="1.5"/>
+  <path d="M229 98q3-13 16-14l181 6q13 0 15 16l-4 108q-2 12-14 14l-174-4q-12-2-14-18z" fill="url(#tube-wall)" stroke="#babfae" stroke-width="1.15"/>
+  <path d="M237 103q2-11 14-11l174 5q12 1 12 14l-4 103q-.7 10-12 11l-167-4q-11-1-12-13z" fill="url(#tank-wall)" stroke="#9fb2a4" stroke-width="1.2"/>
+  <g clip-path="url(#tank-cut)">
+    <path d="M248 102l174 6v101l-167-4z" fill="#d0dcd1"/>
+    <path d="M239 100l11 8 6 98-13 12zM422 112l13-8-3 114-11-9z" fill="#a1b7ad" opacity=".64"/>
+    <path d="M243 149l24-13 158 4 13 13-19 20-161-5z" fill="url(#water-surface)" opacity=".78"/>
+    <path d="M242 151l195 4-3 72-185-3z" fill="url(#tank-water)" opacity=".76"/>
+    <path d="M245 151l188 4m-179 1 160 4" fill="none" stroke="#cee5da" stroke-width="1.35" opacity=".82"/>
+    <path d="M257 177c8-2 23-2 31 1m67 15c16-3 36-2 53 .6" fill="none" stroke="#a5d3cc" stroke-width="1.28" opacity=".69"/>
+    <path d="M265 211v-83" fill="none" stroke="#5c746c" stroke-width="10"/>
+    <path d="M265 211v-83" fill="none" stroke="url(#metal)" stroke-width="7"/>
+    <path d="M265 209v-82" fill="none" stroke="#e4e9d8" stroke-width="1.2"/>
+    <path d="M253 124q1-4 5-4h17q6 0 6 6v12h-27z" fill="url(#metal)" stroke="#839587" stroke-width="1.1"/>
+    <circle cx="273" cy="133" r="4.2" fill="#637f73" stroke="#c3c6ac" stroke-width=".81"/>
+    <path d="M274 135l16 12 49 5" fill="none" stroke="#786b4b" stroke-width="5.1"/>
+    <path d="M274 135l16 12 49 5" fill="none" stroke="url(#brass)" stroke-width="3.2"/>
+    <path d="M276 136l15 10 42 4" fill="none" stroke="#eed2a0" stroke-width=".95"/>
+    <ellipse cx="348" cy="152" rx="20" ry="18.8" fill="url(#float-ball)" stroke="#8f966c" stroke-width="1.2"/>
+    <path d="M336 143c5-5 11-6 18-3m-18 22c8 4 15 4 21 1" fill="none" stroke="#dfe0a8" stroke-width="1.15" opacity=".7"/>
+    <path d="M336 153c8 3 15 3 24 0" fill="none" stroke="#9b9f70" stroke-width=".83" opacity=".72"/>
+    <path d="M390 134l13 1v76l-13 10-9-2v-11l9-7z" fill="url(#metal)" stroke="#8a9d8d" stroke-width="1.2"/>
+    <path d="M393 136v65l-9 9" fill="none" stroke="#f4f0d9" stroke-width="1.6"/>
+    <ellipse cx="396.5" cy="135" rx="6.7" ry="3.8" fill="#5f8f88" stroke="#d0ded0" stroke-width="1.08"/>
+    <ellipse cx="396.5" cy="135" rx="3.7" ry="1.55" fill="#3c6c6a"/>
+    <path d="M350 217q14-14 30-6l6 6-12 7-21-2z" fill="#5f6e66" stroke="#586e64" stroke-width="1"/>
+    <circle cx="375" cy="217" r="4.5" fill="#b67b61" stroke="#e1c5a0" stroke-width=".7"/>
+    <path d="M378 204v-45" fill="none" stroke="#7f8b79" stroke-width="1" stroke-dasharray="2.6 2.6"/>
+    <path d="M378 159v-36l-15-9" fill="none" stroke="#b0b9a1" stroke-width="2"/>
+  </g>
+  <path d="M238 102q2-10 12-10l174 6q12 0 12 13l-4 103q-.7 8-11 10l-168-4q-10-1-11-12z" fill="#f0eee2" opacity=".11"/>
+  <path d="M251 101l172 5q7 0 7 7l-4 91m-175 5 168 4" fill="none" stroke="#fef9e8" stroke-width="1.16" opacity=".69"/>
+  <path d="M216 84l65-38 165 5 25 15-43 21z" fill="url(#top-porcelain)" stroke="#aeb9aa" stroke-width="1.15"/>
+  <path d="M223 82l60-31 162 5 14 9-34 15z" fill="#f5f4e7"/>
+  <path d="M234 77l52-24 154 5" fill="none" stroke="#fffdf1" stroke-width="1.25"/>
+  <ellipse cx="352" cy="62" rx="26" ry="8.1" fill="url(#metal)" stroke="#98a69b" stroke-width="1.08" transform="rotate(-5 352 62)"/>
+  <ellipse cx="352" cy="61.5" rx="20.5" ry="5.7" fill="#e8ebda" stroke="#b6c4b6" stroke-width=".78" transform="rotate(-5 352 62)"/>
+  <path d="M352 56.5l-2 10" stroke="#8fa497" stroke-width=".85"/>
+  <path d="M337 61.5h9m9-.4h10" stroke="#fdf9ee" stroke-width="1.12"/>
+</g>
+</svg>
