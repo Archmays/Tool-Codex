@@ -1,4 +1,4 @@
-import { pencilMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { evMaterialIds, pencilMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -29,4 +29,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '去掉前墙的中国家庭剖面屋：展示电表、强电箱和墙内红蓝黄绿暗线规律',
   entry: './structure-explorer/house-wiring.html',
   materialIds: wiringMaterialIds,
+}, {
+  id: 'ev-circuit',
+  title: '电动汽车里面有什么电路？',
+  summary: '拉透车壳看电池包、橙色高压线、小电瓶和动能回收。',
+  action: '探索电动汽车',
+  preview: './structure-explorer/ev-circuit-preview.svg',
+  alt: '半透明纯电动汽车剖视：展示底盘电池包、橙色高压线束、电控逆变器与前舱 12V 小电瓶',
+  entry: './structure-explorer/ev-circuit.html',
+  materialIds: ['copper', ...evMaterialIds],
 }];

@@ -1,6 +1,7 @@
 export const pencilMaterialIds = ["wood", "graphite", "clay", "lacquer", "glue", "paper-fiber", "rubber"] as const;
 export const wiringMaterialIds = ["copper", "pvc-insulation", "breaker-mechanism", "earth-ground"] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds] as const;
+export const evMaterialIds = ["lithium-cell", "silicon-carbide", "neodymium-magnet"] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -183,7 +184,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "为什么电线里常用铜芯？",
       answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
     },
-    usedInExhibits: ['house-wiring'],
+    usedInExhibits: ['house-wiring', 'ev-circuit'],
     scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
   },
   "pvc-insulation": {
@@ -248,5 +249,68 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['house-wiring'],
     scienceNote: "不同建筑的故障回路可能经过保护导体或大地。模型中的接地极简化了建筑保护系统。",
+  },
+  "lithium-cell": {
+    id: "lithium-cell",
+    shortName: "锂离子电芯",
+    name: "锂离子电芯",
+    category: "正极锂化合物 + 石墨负极 + 电解液",
+    swatchColor: "#4a7c9b",
+    traits: ["能反复存入和释放能量", "锂离子在两极间移动", "多节串联可提高电压"],
+    sourceHeadline: "电芯的正极用含锂材料，负极常用石墨。石墨也在铅笔芯里。在电芯里，它能让锂离子待在层与层之间。",
+    originSteps: [
+      { iconId: "mine", stage: "原料", title: "制备正负极材料", detail: "把含锂原料制成正极材料，为负极准备经处理的电池级石墨。" },
+      { iconId: "coat", stage: "准备", title: "涂出两种电极片", detail: "将不同的电极材料分别涂到金属薄箔上，再烘干、压平，制成薄薄的正负极片。" },
+      { iconId: "electrodes", stage: "加工", title: "把两极隔开", detail: "隔膜夹在正负极之间，防止两极直接接触。隔膜的微小孔道让电解液里的锂离子通过。" },
+      { iconId: "cell-case", stage: "成形", title: "装壳密封并检测", detail: "将电极和隔膜装进壳体，注入电解液，密封后进行首次充电和检测。" },
+    ],
+    whyThisMaterial: {
+      question: "充电时，锂离子搬到哪里？",
+      answer: "充电时，锂离子从正极移向负极。用车时，它们移回正极，电子沿外面的电路让设备工作。",
+    },
+    usedInExhibits: ['ev-circuit'],
+    scienceNote: "电芯的正、负极有多种材料路线。图鉴举例使用石墨负极。电芯只能在模型里拆开观察。",
+  },
+  "silicon-carbide": {
+    id: "silicon-carbide",
+    shortName: "功率芯片",
+    name: "功率半导体芯片（如碳化硅开关）",
+    category: "高纯硅 / 碳化硅晶圆封装",
+    swatchColor: "#5c6b73",
+    traits: ["能快速接通和断开电流", "能受控地转换电能", "工作时需要散热"],
+    sourceHeadline: "功率芯片像受电脑控制的电子开关。车内的逆变器让一组开关按顺序快速动作，把电池直流电变成可调的三相交流电。",
+    originSteps: [
+      { iconId: "crystal", stage: "原料", title: "生长晶体", detail: "制作碳化硅芯片时，先得到高纯度的碳化硅晶体。" },
+      { iconId: "wafer", stage: "准备", title: "切成晶圆", detail: "把晶体切成薄圆片，表面磨得很平，再做出适合制造器件的薄层。" },
+      { iconId: "chip", stage: "加工", title: "在晶圆上做开关", detail: "通过光刻等工序在晶圆上制成许多个微小的功率开关，再逐个检测。" },
+      { iconId: "stamp", stage: "成形", title: "分切并封装", detail: "把晶圆分切成芯片，接好电路端子并装在便于散热的基板上。" },
+    ],
+    whyThisMaterial: {
+      question: "开关怎么控制电机快慢？",
+      answer: "逆变器有时每秒切换上万次。电脑调整各组开关通电的时长与先后，电机线圈便得到需要的电流和频率。",
+    },
+    usedInExhibits: ['ev-circuit'],
+    scienceNote: "功率开关也可以用硅制造。不同车型的逆变器开关频率和散热方式各有不同。",
+  },
+  "neodymium-magnet": {
+    id: "neodymium-magnet",
+    shortName: "稀土永磁体",
+    name: "稀土永磁体（钕铁硼磁铁）",
+    category: "稀土金属合金烧结磁体",
+    swatchColor: "#8b6f5c",
+    traits: ["体积小也有较强磁性", "能长期保有磁性", "常用在永磁电机转子上"],
+    sourceHeadline: "常见永磁驱动电机的转子装有强磁铁。外圈线圈依次通电，变化的磁场带着转子转动。",
+    originSteps: [
+      { iconId: "mine", stage: "原料", title: "取得稀土金属", detail: "提取含钕的原料，并准备铁、硼等材料。" },
+      { iconId: "mix", stage: "准备", title: "制成合金细粉", detail: "将材料熔合，再把合金加工成细小粉末。" },
+      { iconId: "press", stage: "加工", title: "排列、压实和烧结", detail: "用磁场帮助粉末排列，再压成形并高温烧结，让颗粒结合在一起。" },
+      { iconId: "magnet", stage: "成形", title: "整形并充磁", detail: "按转子需要加工形状，通常还要加防护层，最后用强磁场使磁体获得所需的磁性。" },
+    ],
+    whyThisMaterial: {
+      question: "下坡时轮子还在向前滚，电机怎么能发电？",
+      answer: "车轮带着转子继续转动，磁铁让线圈里的磁场不断变化，线圈便能发电。这个过程会给车轮一个减缓转动的力。",
+    },
+    usedInExhibits: ['ev-circuit'],
+    scienceNote: "回收能量时车轮和电机无须倒转。有些电动汽车使用不含永磁体的电机，也可以动能回收。",
   },
 };

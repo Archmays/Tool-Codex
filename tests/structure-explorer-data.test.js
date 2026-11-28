@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exhibits } from '../games/structure-explorer/data/exhibits.ts';
-import { materialIds, materials, pencilMaterialIds, wiringMaterialIds } from '../games/structure-explorer/data/materials.ts';
+import { evMaterialIds, materialIds, materials, pencilMaterialIds, wiringMaterialIds } from '../games/structure-explorer/data/materials.ts';
 import { pencilParts } from '../games/structure-explorer/data/pencil-parts.ts';
 
-test('all eleven materials have complete, ordered provenance and reciprocal exhibit references', () => {
+test('all fourteen materials have complete, ordered provenance and reciprocal exhibit references', () => {
   assert.deepEqual(Object.keys(materials), materialIds);
-  assert.equal(materialIds.length, 11);
-  assert.deepEqual(exhibits.map(exhibit => exhibit.id), ['pencil', 'house-wiring']);
+  assert.equal(materialIds.length, 14);
+  assert.deepEqual(exhibits.map(exhibit => exhibit.id), ['pencil', 'house-wiring', 'ev-circuit']);
   assert.deepEqual(pencilMaterialIds, ['wood', 'graphite', 'clay', 'lacquer', 'glue', 'paper-fiber', 'rubber']);
   assert.deepEqual(wiringMaterialIds, ['copper', 'pvc-insulation', 'breaker-mechanism', 'earth-ground']);
-  assert.deepEqual(exhibits.map(exhibit => exhibit.materialIds), [pencilMaterialIds, wiringMaterialIds]);
+  assert.deepEqual(evMaterialIds, ['lithium-cell', 'silicon-carbide', 'neodymium-magnet']);
+  assert.deepEqual(exhibits.map(exhibit => exhibit.materialIds), [pencilMaterialIds, wiringMaterialIds, ['copper', ...evMaterialIds]]);
+  assert.deepEqual(materials.copper.usedInExhibits, ['house-wiring', 'ev-circuit']);
   for (const exhibit of exhibits) {
     assert.equal(new Set(exhibit.materialIds).size, exhibit.materialIds.length);
     for (const id of exhibit.materialIds) assert.ok(materials[id].usedInExhibits.includes(exhibit.id));

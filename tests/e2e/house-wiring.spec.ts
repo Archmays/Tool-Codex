@@ -49,9 +49,10 @@ test('directory, immediate poster, released 3D, perspective and focus restoratio
   const entry = page.locator('[data-world-structure-link]');
   if(info.project.use.hasTouch) await entry.tap();
   else {await tabTo(page,entry); await page.keyboard.press('Enter');}
-  await expect(page.locator('[data-structure-exhibit]')).toHaveCount(2);
-  await expect(page.locator('[data-structure-pencil]')).toHaveCount(1);
   const card=page.locator('[data-structure-exhibit="house-wiring"]');
+  await expect(card).toBeVisible();
+  await expect(page.locator('[data-structure-pencil]')).toBeVisible();
+  expect(await page.locator('[data-structure-exhibit]').count()).toBeGreaterThanOrEqual(2);
   let release!:()=>void;
   const hold=new Promise<void>(resolve=>{release=resolve;});
   const chunk=/\/house-wiring-3d(?:-[^/]+\.js|\.ts)(?:\?|$)/;

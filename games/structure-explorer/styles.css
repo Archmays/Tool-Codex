@@ -50,7 +50,7 @@
 }
 .structure-catalog {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
 }
 .structure-card {
@@ -73,6 +73,9 @@
 }
 .structure-card[data-structure-exhibit="house-wiring"] img {
   background: var(--ed-sea-tint);
+}
+.structure-card[data-structure-exhibit="ev-circuit"] img {
+  background: var(--ed-sage-tint);
 }
 .structure-card > div {
   flex: 1;
@@ -100,6 +103,9 @@
 }
 .structure-card[data-structure-exhibit="house-wiring"] .structure-card-action {
   color: #295673;
+}
+.structure-card[data-structure-exhibit="ev-circuit"] .structure-card-action {
+  color: #386448;
 }
 .structure-card:hover {
   border-color: var(--ed-hairline-strong);
@@ -194,6 +200,7 @@
 .directory-material-story a {
   display: inline-flex;
   min-height: 48px;
+  margin-inline-end: 16px;
   align-items: center;
   color: #785017;
   text-decoration: underline;

@@ -18,6 +18,12 @@ const icons: Record<string, string> = {
   latch: 'M5 18h14m-12 0v-4m10 4v-4M7 14l8-6m-2-4 2 4 3-2',
   'ground-rod': 'M3 12h18m-15 3h3m7 0h3m-7-12v17l2-2',
   continuity: 'M5 12H2m17 0h3M7 12l3 3 6-7m-4-5a9 9 0 1 0 0 18',
+  electrodes: 'M4 5v14m16-14v14M8 7v10m8-10v10m-4-9v1m0 3v1m0 3v1',
+  'cell-case': 'M5 6h14v14H5zM9 6V3h6v3m-6 7h6m-3-3v6',
+  crystal: 'M6 5h12l3 6-9 10-9-10zM6 5l3 6 3 10 3-10 3-6M3 11h18',
+  wafer: 'M3 12c0-4 4-7 9-7s9 3 9 7-4 7-9 7-9-3-9-7zm4-5v10m5-12v14m5-12v10M4 10h16M4 14h16',
+  chip: 'M7 7h10v10H7zM9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4',
+  magnet: 'M5 5h5v8a2 2 0 0 0 4 0V5h5v8a7 7 0 0 1-14 0zM5 9h5m4 0h5',
 };
 
 export function materialIcon(id: string) {
