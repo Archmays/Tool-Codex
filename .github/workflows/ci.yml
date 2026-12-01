@@ -47,8 +47,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Chromium for affected browser profiles
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium and WebKit for affected browser profiles
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Verify portfolio manifest and generated documentation
         run: pnpm run portfolio:check
