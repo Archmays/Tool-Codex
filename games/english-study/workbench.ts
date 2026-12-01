@@ -51,5 +51,6 @@ bindShelfView(ctx);bindWordDialog(ctx);bindSpellingView(ctx);
     ctx.cancelFrame(); ctx.stopSpelling(); ctx.wordPlayer?.dispose(); ctx.reviewPlayer?.dispose(); ctx.abort.abort();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (ctx.dialog.open) ctx.dialog.close(); ctx.root.replaceChildren();
+    delete ctx.root.dataset.register;
   } };
 }

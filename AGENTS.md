@@ -6,6 +6,7 @@ Family-use toolbox for literacy, English, structure exploration, bead patterns, 
 
 - Reuse the existing Vite/TypeScript/Phaser/DOM-overlay/local-storage architecture (`apps/hub/`, `games/`, and `packages/` only for genuinely shared code; `apps/bead-generator/` has its own nested instructions). Do not refactor stable code or split small games into separate repos.
 - Retired games (preserve raw sources, records, and saves): 数学世界、字阵守城、字间行者、墨迹森林、词光岛.
+- Use the [visual register guide](docs/design/visual-register-guide.md) and [aesthetic benchmark bank](docs/design/aesthetic-benchmark-bank.md) for new products, exhibits, and substantial visual revisions.
 
 ## Child safety, privacy & input contract
 

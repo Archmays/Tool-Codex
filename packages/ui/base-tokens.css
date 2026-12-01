@@ -1,0 +1,32 @@
+:root {
+  --ui-font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --ui-font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --ui-font-latin-display: "Avenir Next", "Segoe UI", "Inter", system-ui, sans-serif;
+  --ui-font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --ui-text-sm: .875rem;
+  --ui-text-body: 1rem;
+  --ui-text-lg: 1.25rem;
+  --ui-text-display: clamp(1.5rem, 3vw, 2.25rem);
+  --ui-space-xs: 4px;
+  --ui-space-sm: 8px;
+  --ui-space-md: 12px;
+  --ui-space-lg: 16px;
+  --ui-space-xl: 24px;
+  --ui-radius-sm: 10px;
+  --ui-radius-md: 14px;
+  --ui-radius-lg: 20px;
+  --ui-radius-pill: 999px;
+  --ui-touch-min: 44px;
+  --ui-action-min: 48px;
+  --ui-focus-width: 3px;
+
+  --fact-wire-live: #d1342f;
+  --fact-wire-neutral: #1f6fb2;
+  --fact-wire-ground: #3d8b40;
+  --fact-wire-ground-stripe: #d6ad34;
+  --fact-hv-orange: #e86b1a;
+  --fact-rgb-r: #e0483e;
+  --fact-rgb-g: #2fa85c;
+  --fact-rgb-b: #2f7cf6;
+}

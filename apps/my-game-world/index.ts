@@ -47,6 +47,7 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
   let destroyed = false;
 
   addPageClass("my-game-world-page");
+  document.documentElement.dataset.register = "curated-hub";
   root.className = "my-game-world-mount";
   const activeProductIds = ACTIVE_CHILD_PRODUCTS.map((record) => record.id).join(" ");
   root.innerHTML = `<main class="my-game-world" data-testid="my-game-world" data-recovered="${String(state.recoveredCalmly)}" data-active-child-products="${activeProductIds}">
@@ -174,6 +175,7 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
       settings?.destroy();
       window.removeEventListener("pageshow", restoreAfterLayout);
       removePageClass("my-game-world-page");
+      delete document.documentElement.dataset.register;
       root.replaceChildren();
     },
   };

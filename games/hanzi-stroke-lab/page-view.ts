@@ -2,6 +2,7 @@
 import type {StudyContext} from './study-context';
 export function mountStudyPage(ctx:StudyContext):void {
   ctx.root.className='hsl-root';delete ctx.root.dataset.indexReady;
+  ctx.root.dataset.register='studio-paper';
   ctx.root.innerHTML=`<main class="hsl" data-testid="hanzi-stroke-lab">
     <header class="hsl-header"><div><p class="hsl-eyebrow">中文 · 查字工具</p><h1>汉字书房</h1></div><a tabindex="0" class="hsl-return" href="?world=my-game-world" data-hsl-return>返回首页 ↗</a></header>
     <section class="hsl-search" aria-label="查字">

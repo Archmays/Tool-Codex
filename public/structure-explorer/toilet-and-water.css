@@ -11,15 +11,15 @@ p { margin:8px 0 12px; text-wrap:pretty; }
 .tw-page header p,.tw-muted { color:var(--ed-muted); }
 .tw-muted { font-size:14px; }
 button,input,summary { font:inherit; color:inherit; }
-button { border:1px solid var(--ed-hairline-strong); background:var(--ed-surface); color:var(--ed-heading); border-radius:999px; min-height:44px; padding:6px 12px; cursor:pointer; }
+button { border:1px solid var(--ed-hairline-strong); background:var(--ed-surface); color:var(--ed-heading); border-radius:999px; min-height:var(--ui-touch-min); padding:6px 12px; cursor:pointer; }
 button:hover { background:var(--ed-apricot-tint); }
 button:disabled { opacity:.6; cursor:default; }
 button[aria-pressed="true"] { background:var(--ed-sage-tint); border-color:#658781; color:#274e49; }
-:focus-visible { outline:3px solid var(--ed-focus); outline-offset:3px; }
-a { display:inline-flex; align-items:center; min-height:44px; color:#3a6685; text-underline-offset:3px; }
+:focus-visible { outline:var(--ui-focus-width) solid var(--ed-focus); outline-offset:3px; }
+a { display:inline-flex; align-items:center; min-height:var(--ui-touch-min); color:var(--ed-accent); text-underline-offset:3px; }
 .tw-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 16px; padding-bottom:12px; border-bottom:1px solid var(--ed-hairline); }
-.tw-tabs button { min-height:48px; text-wrap:balance; }
-.tw-tabs button[aria-selected="true"] { color:white; background:#315955; border-color:#315955; }
+.tw-tabs button { min-height:var(--ui-action-min); text-wrap:balance; }
+.tw-tabs button[aria-selected="true"] { color:var(--ed-accent-ink); background:var(--ed-accent); border-color:var(--ed-accent); }
 .tw-layout { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(275px,1fr); align-items:start; gap:16px; min-width:0; }
 .tw-card { min-width:0; background:var(--ed-surface); border:1px solid var(--ed-hairline); border-radius:var(--ed-radius-lg); padding:14px; }
 .tw-aside { padding:16px; }
@@ -29,7 +29,7 @@ a { display:inline-flex; align-items:center; min-height:44px; color:#3a6685; tex
 .tw-options { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
 .tw-views { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:0; }
 .tw-views button,.tw-parts button { font-size:14px; }
-.tw-stage { position:relative; display:grid; width:100%; height:clamp(372px,47vh,444px); border-radius:var(--ed-radius-md); overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at 49% 40%,#faf7ef 0%,#eae6da 100%); touch-action:pan-y pinch-zoom; }
+.tw-stage { position:relative; display:grid; width:100%; height:clamp(372px,47vh,444px); border-radius:var(--ed-radius-md); overflow:hidden; isolation:isolate; background:var(--stage-bg); touch-action:pan-y pinch-zoom; }
 .tw-stage canvas { display:block; width:100%; height:100%; min-width:0; min-height:0; cursor:pointer; touch-action:pan-y pinch-zoom; }
 .stage-poster { position:absolute; inset:0; display:grid; place-items:center; z-index:1; pointer-events:none; transition:opacity 160ms ease,visibility 0s 160ms; }
 .stage-poster img { width:100%; height:100%; display:block; object-fit:contain; }
@@ -39,19 +39,19 @@ a { display:inline-flex; align-items:center; min-height:44px; color:#3a6685; tex
 .tw-readings { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:7px 12px; border-bottom:1px solid var(--ed-hairline); margin:9px 0; padding-bottom:9px; }
 .tw-readings>div { padding:4px 0 6px; }
 .tw-readings dt { color:var(--ed-muted); font-size:13px; }
-.tw-readings dd { color:#365e57; font:600 clamp(17px,2vw,23px)/1.3 var(--ed-font-display); margin:0; font-variant-numeric:tabular-nums; }
+.tw-readings dd { color:var(--ed-accent); font:600 clamp(17px,2vw,23px)/1.3 var(--ui-font-mono); margin:0; font-variant-numeric:tabular-nums; }
 .tw-actions { display:grid; gap:6px; margin:8px 0; }
-.tw-actions button { min-height:48px; }
+.tw-actions button { min-height:var(--ui-action-min); }
 .tw-materials { display:flex; gap:3px 13px; flex-wrap:wrap; }
-.tw-materials a { min-height:44px; }
+.tw-materials a { min-height:var(--ui-touch-min); }
 .tw-flow-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-.tw-flow-actions button { min-height:48px; text-wrap:balance; }
+.tw-flow-actions button { min-height:var(--ui-action-min); text-wrap:balance; }
 .tw-callout[data-alert="true"] { background:var(--ed-coral-tint); border:1px solid #d3a198; }
-.tw-readings dd[data-reading="power"] { color:#3d625d; }
+.tw-readings dd[data-reading="power"] { color:var(--ed-accent); }
 .tw-steps { display:flex; gap:6px; flex-wrap:wrap; list-style:none; padding:0; margin:10px 0 0; }
 .tw-steps li { padding:5px 8px; border-radius:9px; background:var(--ed-surface-warm); color:var(--ed-muted); font-size:13px; }
 .tw-steps li[aria-current="step"] { background:var(--ed-sage-tint); color:#30594f; font-weight:700; }
-.tw-diagram { border-radius:var(--ed-radius-md); overflow:hidden; background:#f8f3ea; margin:8px 0 0; }
+.tw-diagram { border-radius:var(--ed-radius-md); overflow:hidden; background:var(--diagram-bg); margin:8px 0 0; }
 .tw-diagram svg { display:block; width:100%; }
 .tw-diagram text { font:700 20px var(--ed-font-sans); }
 .tw-mode-head { margin-top:0; }
@@ -60,11 +60,11 @@ a { display:inline-flex; align-items:center; min-height:44px; color:#3a6685; tex
 .tw-fault .tw-fault-controls { grid-area:faults; }
 .tw-fault .tw-quiz { grid-area:quiz; }
 .tw-fault-switches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-.tw-fault-switches button { min-height:48px; border-radius:12px; text-wrap:balance; }
+.tw-fault-switches button { min-height:var(--ui-action-min); border-radius:12px; text-wrap:balance; }
 .tw-fault-switches button[aria-pressed="true"] { background:var(--ed-coral-tint); border-color:#be8e83; color:#7b423b; }
 .tw-quiz h3 { margin-top:9px; }
 .tw-rules { margin-top:16px; }
-.tw-rules summary { min-height:44px; padding:8px 0; cursor:pointer; }
+.tw-rules summary { min-height:var(--ui-touch-min); padding:8px 0; cursor:pointer; }
 @media(max-width:820px) {
   .tw-page { padding-inline:14px; }
   .tw-layout { grid-template-columns:minmax(0,1fr); gap:12px; }

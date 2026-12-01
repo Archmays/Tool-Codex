@@ -145,7 +145,7 @@
   text-underline-offset: 4px;
 }
 .structure-explorer :is(a, summary):focus-visible {
-  outline: 3px solid var(--ed-focus);
+  outline: var(--ui-focus-width) solid var(--ed-focus);
   outline-offset: 3px;
 }
 .structure-explorer:not([data-structure-view="directory"]) {

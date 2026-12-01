@@ -1,4 +1,14 @@
-:root {
+@import "./base-tokens.css";
+@import "./register-tokens.css";
+
+:root, [data-register] {
+  --ed-radius-lg: var(--ui-radius-lg);
+  --ed-radius-md: var(--ui-radius-md);
+  --ed-radius-pill: var(--ui-radius-pill);
+}
+
+/* Keep the original appearance for existing importers that have yet to declare a register. */
+:root:not([data-register]) {
   --ed-bg: #FAF8F4;
   --ed-surface: #FFFFFF;
   --ed-surface-warm: #F4EFE6;
@@ -16,10 +26,7 @@
   --ed-apricot-tint: #FCF6EC;
   --ed-coral: #C85A53;
   --ed-coral-tint: #FDF3F1;
-  --ed-font-display: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --ed-font-display: var(--ui-font-serif);
   --ed-font-sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --ed-focus: #316C91;
-  --ed-radius-lg: 20px;
-  --ed-radius-md: 14px;
-  --ed-radius-pill: 999px;
 }

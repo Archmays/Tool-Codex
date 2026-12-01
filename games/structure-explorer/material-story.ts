@@ -38,6 +38,8 @@ const icons: Record<string, string> = {
   'hollow-float': 'M6 10a6 6 0 0 1 12 0m0 0a6 6 0 0 1-12 0M2 18h20m-15 3h10M12 4V2',
   'perforated-sheet': 'M3 5h18v14H3zM7 9h.1m4.9 0h.1m4.9 0h.1M7 14h.1m4.9 0h.1m4.9 0h.1',
   'counterweight-block': 'M4 9l4-4h8l4 4v10H4zM4 10h16M9 14h6m-5 2h4',
+  'lens-polish': 'M12 3C5 8 5 16 12 21c7-5 7-13 0-18zM3 12h4m10 0h4',
+  'bayer-mosaic': 'M3 3h18v18H3zM12 3v18M3 12h18M6 6l3 3m6 0 3-3m-3 9 3 3m-12 0 3-3',
 };
 
 export function materialIcon(id: string) {

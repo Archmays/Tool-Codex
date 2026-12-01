@@ -3,6 +3,13 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 type Frame = { orthographic: boolean; width: number; height: number; zoom: number };
 type ContactShadow = { x: number; y: number; width: number; height: number; opacity: number; angle?: number };
+type StudioLighting = 'warm' | 'neutral' | 'dark-lab';
+
+const LIGHTING = {
+  warm: { key: '#fff8ef', rim: '#f2cf9e', sky: '#fffbf4', ground: '#a79279', shadow: '#77634c' },
+  neutral: { key: '#ffffff', rim: '#dbe5f0', sky: '#ffffff', ground: '#7b8794', shadow: '#3a4654' },
+  'dark-lab': { key: '#f5f9ff', rim: '#7cb4e8', sky: '#e6efff', ground: '#62788f', shadow: '#0c1118' },
+};
 
 /**
  * Demand-rendered tabletop for procedurally generated or imported exhibits.
@@ -26,7 +33,10 @@ export class StudioStage {
   #width = 1;
   #height = 1;
 
-  constructor(private readonly host: HTMLElement, onResize: () => void) {
+  constructor(private readonly host: HTMLElement, onResize: () => void, options?: { lighting?: StudioLighting }) {
+    const declaredLighting = host.closest<HTMLElement>('[data-studio-lighting]')?.dataset.studioLighting;
+    const lighting = LIGHTING[options?.lighting ??
+      (declaredLighting === 'dark-lab' || declaredLighting === 'neutral' ? declaredLighting : 'warm')];
     this.#renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.#renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.#renderer.toneMappingExposure = 1.05;
@@ -35,13 +45,13 @@ export class StudioStage {
     this.canvas = this.#renderer.domElement;
     this.#ortho.position.z = this.#perspective.position.z = 24;
 
-    const key = new THREE.DirectionalLight('#fff8ef', 2.35);
+    const key = new THREE.DirectionalLight(lighting.key, 2.35);
     key.position.set(-3, 7, 10);
-    const rim = new THREE.DirectionalLight('#f2cf9e', 1.15);
+    const rim = new THREE.DirectionalLight(lighting.rim, 1.15);
     rim.position.set(3, 4, -7);
-    this.scene.add(key, rim, new THREE.HemisphereLight('#fffbf4', '#a79279', 1.2));
+    this.scene.add(key, rim, new THREE.HemisphereLight(lighting.sky, lighting.ground, 1.2));
     this.#shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
-      color: '#77634c', map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false,
+      color: lighting.shadow, map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false,
     }));
     this.#shadow.position.z = -5;
     this.#shadow.renderOrder = -1;

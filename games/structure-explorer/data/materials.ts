@@ -6,7 +6,8 @@ export const tvMaterialIds = ['led-semiconductor', 'liquid-crystal'] as const;
 export const fridgeMaterialIds = ['refrigerant', 'polyurethane-foam'] as const;
 export const toiletMaterialIds = ['glazed-ceramic', 'buoyant-polymer'] as const;
 export const washingMaterialIds = ['stainless-steel', 'concrete-counterweight'] as const;
-export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds, ...toiletMaterialIds, ...washingMaterialIds] as const;
+export const cameraMaterialIds = ['optical-glass', 'cmos-silicon'] as const;
+export const materialIds = [...pencilMaterialIds, ...wiringMaterialIds, ...evMaterialIds, ...elevatorMaterialIds, ...tvMaterialIds, ...fridgeMaterialIds, ...toiletMaterialIds, ...washingMaterialIds, ...cameraMaterialIds] as const;
 export type MaterialId = typeof materialIds[number];
 
 export interface Material {
@@ -189,7 +190,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "为什么电线里常用铜芯？",
       answer: "铜的电阻很小，也能拉成细丝。同样长、同样粗的铜芯，比石墨更容易让电流通过。",
     },
-    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling', 'washing-machine'],
+    usedInExhibits: ['house-wiring', 'ev-circuit', 'elevator-circuit', 'tv-circuit', 'fridge-cooling', 'washing-machine', 'camera-optics'],
     scienceNote: "电线所用铜材和股数因用途而异。铜芯外还需要保护层。",
   },
   "pvc-insulation": {
@@ -315,7 +316,7 @@ export const materials: Record<MaterialId, Material> = {
       question: "下坡时轮子还在向前滚，电机怎么能发电？",
       answer: "车轮带着转子继续转动，磁铁让线圈里的磁场不断变化，线圈便能发电。这个过程会给车轮一个减缓转动的力。",
     },
-    usedInExhibits: ['ev-circuit', 'elevator-circuit', 'tv-circuit'],
+    usedInExhibits: ['ev-circuit', 'elevator-circuit', 'tv-circuit', 'camera-optics'],
     scienceNote: "回收能量时车轮和电机无须倒转。有些电动汽车使用不含永磁体的电机，也可以动能回收。",
   },
   "steel-wire-rope": {
@@ -527,5 +528,47 @@ export const materials: Record<MaterialId, Material> = {
     },
     usedInExhibits: ['washing-machine'],
     scienceNote: "配重能减小晃动，不能消除衣物单侧偏重。控制器仍可能重新匀衣或降低脱水转速。",
+  },
+  "optical-glass": {
+    id: "optical-glass",
+    shortName: "光学玻璃",
+    name: "低色散光学玻璃",
+    category: "高纯低气泡精密折射玻璃",
+    swatchColor: "#a9c6d4",
+    traits: ["透明均匀而且少有气泡", "让光线沿设计的方向折射", "增透镀膜能减少反光"],
+    sourceHeadline: "镜头常用几种光学玻璃配合，让不同颜色的光尽量聚在一起。这样照片的边缘不容易冒出彩边。",
+    originSteps: [
+      { iconId: "mix", stage: "原料", title: "配好高纯原料", detail: "光学玻璃有许多配方。工厂可以用高纯二氧化硅或其他成玻璃的原料，加入所需的氧化物来调整折射特性。" },
+      { iconId: "kiln", stage: "准备", title: "熔化澄清并缓冷", detail: "把原料熔化、混匀并减少气泡，再缓慢冷却，使玻璃在各处的光学性质尽量一致。" },
+      { iconId: "lens-polish", stage: "加工", title: "做出镜片曲面", detail: "把玻璃制成镜片坯，精密研磨并抛光。有些镜片会用精密模具成形，曲面形状仍要仔细检查。" },
+      { iconId: "coat", stage: "成形", title: "加镀膜并装入镜筒", detail: "给表面加很薄的增透层，减少原本会反射走的光。装配时让各片镜片对准光轴。" },
+    ],
+    whyThisMaterial: {
+      question: "相机镜头里面为什么常有好几片镜片？",
+      answer: "不同形状和玻璃的镜片一起调整光线，让画面中更多地方清楚，也能减轻不该出现的彩边。",
+    },
+    usedInExhibits: ['camera-optics'],
+    scienceNote: "实际摄影镜头常由多片镜片组成。展品把它简化为一片等效凸透镜来解释成像。",
+  },
+  "cmos-silicon": {
+    id: "cmos-silicon",
+    shortName: "感光硅片",
+    name: "CMOS 图像传感器硅芯片",
+    category: "单晶硅光电转换半导体芯片",
+    swatchColor: "#5e7482",
+    traits: ["有许多微小的感光点", "把收到的光变成电信号", "配合红绿蓝滤色片记录颜色"],
+    sourceHeadline: "一格感光点能把到达它的光变成积累的电荷。相机根据这些信号算出画面各处的亮度和颜色。",
+    originSteps: [
+      { iconId: "wafer", stage: "原料", title: "准备平整的单晶硅片", detail: "把高纯单晶硅切成薄圆片，并抛平表面，供工厂制作微小的感光电路。" },
+      { iconId: "chip", stage: "准备", title: "做出微小感光点", detail: "利用光刻等工序在硅片上做出一排排感光点与读取电路。每个感光点都能把光变成电荷。" },
+      { iconId: "bayer-mosaic", stage: "加工", title: "加上滤色片和微透镜", detail: "给感光点覆上红、绿或蓝滤色片，再配微透镜把光引到感光区。常见拜耳阵列每四格有两个绿、一红、一蓝。" },
+      { iconId: "electrodes", stage: "成形", title: "封装并连接读取电路", detail: "把做好的芯片封装起来，放在镜头的成像位置。读取电路把感光结果送给处理器，再合成彩色照片。" },
+    ],
+    whyThisMaterial: {
+      question: "一格感光点只盖一种滤色片，怎么得到彩色照片？",
+      answer: "处理器会参考周围红、绿、蓝感光点各自的读数，估算画面里每个位置缺少的颜色。",
+    },
+    usedInExhibits: ['camera-optics'],
+    scienceNote: "常见 CMOS 感光点记录的是一段时间里积累的电荷。展品用光点表示光带来的信号。",
   },
 };

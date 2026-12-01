@@ -10,6 +10,7 @@ const controls=`<div class="es-writing-controls" role="group" aria-label="书写
 </div>`;
 export function mountStudyPage(ctx:StudyContext):void {
   ctx.root.className = 'es-root';
+  ctx.root.dataset.register = 'crisp-language';
   ctx.root.innerHTML = `<main class="es" data-testid="english-study">
     <header class="es-header"><div><p class="es-eyebrow">ENGLISH · WORD & LETTER STUDIO</p><h1>英语书房 <span lang="en">English Study</span></h1><p>找一个词，看它在纸上慢慢写出来。</p></div><a tabindex="0" href="?world=my-game-world" data-es-return>返回首页 ↗</a></header>
     <section class="es-search" aria-labelledby="es-search-title"><h2 id="es-search-title">今天想看哪个词？</h2><form data-es-search><label for="es-input">输入英语单词或中文意思</label><div class="es-search-row"><input id="es-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如：cat dog / 猫" maxlength="120" aria-describedby="es-search-note"><button class="es-primary" type="submit">查一查</button></div></form><p id="es-search-note" role="status">可以一次查几个英语词；重复词会各占一张卡。</p><div class="es-picks"><span>翻开一页：</span><div data-es-picks role="group" aria-label="常见词"></div></div></section>

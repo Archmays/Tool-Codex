@@ -1,4 +1,4 @@
-import { elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, toiletMaterialIds, tvMaterialIds, washingMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
+import { cameraMaterialIds, elevatorMaterialIds, evMaterialIds, fridgeMaterialIds, pencilMaterialIds, toiletMaterialIds, tvMaterialIds, washingMaterialIds, wiringMaterialIds, type MaterialId } from './materials';
 
 export interface Exhibit {
   id: string;
@@ -83,4 +83,13 @@ export const exhibits: readonly Exhibit[] = [{
   alt: '半透明滚筒洗衣机正前剖视：展示不锈钢多孔内筒、提升筋、底部混凝土配重块、避震弹簧、细气压水位管与排水泵',
   entry: './structure-explorer/washing-machine.html',
   materialIds: ['copper', 'rubber', ...washingMaterialIds],
+}, {
+  id: 'camera-optics',
+  title: '相机怎样把风景变成一张照片？',
+  summary: '拉透机身看凸透镜聚焦倒影、光圈开合、快门瞬间与硅芯片，再试一次忘摘镜头盖和慢快门拖影。',
+  action: '拆开相机',
+  preview: './structure-explorer/camera-optics-preview.svg',
+  alt: '半透明微单数码相机纵剖图：展示多层光学镜片、可开合虹膜光圈、机械快门帘、CMOS 感光芯片与背面显示屏幕',
+  entry: './structure-explorer/camera-optics.html',
+  materialIds: ['copper', 'neodymium-magnet', ...cameraMaterialIds],
 }];
