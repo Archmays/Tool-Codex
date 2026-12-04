@@ -1,5 +1,10 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 
+if (process.env.CI) {
+  // Run real WebGL with software ANGLE on headless runners without a GPU.
+  test.use({ launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader"] } });
+}
+
 interface RuntimeObservation {
   readonly pageErrors: string[];
   readonly consoleErrors: string[];
@@ -62,6 +67,7 @@ const GAMES: readonly SmokeGame[] = [
     async interact(page) {
       await page.locator('[data-structure-pencil]').click();
       const demo = page.frameLocator('[data-pencil-frame]');
+      await expect(demo.locator('#three-host')).toHaveAttribute('data-three-ready', 'true', { timeout: 15_000 });
       await expect(demo.locator('canvas#pencil-3d')).toBeVisible();
       await demo.locator('#boom').click();
       await expect(demo.locator('#three-host')).toHaveAttribute('data-exploded', 'true');
@@ -92,7 +98,12 @@ for (const game of GAMES) {
     await page.goto(game.canonicalRoute ?? "/?hub=classic&from=world");
     if (!game.canonicalRoute) await page.locator(`[data-game-id="${game.id}"] button`).press("Enter");
     await expect(page.locator(game.surface)).toBeVisible();
-    await game.interact(page);
+    try {
+      await game.interact(page);
+    } catch (error) {
+      await expectRuntimeClean(runtime);
+      throw error;
+    }
     await expectNoFatalOverflow(page);
     await expectRuntimeClean(runtime);
   });
