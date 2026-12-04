@@ -13,18 +13,8 @@ This is a local-first static MARD bead-pattern generator, not a per-cell editor.
 
 ## Validation
 
-For a small localized change, run the narrow relevant test plus typecheck when TypeScript behavior is touched.
+For routine changes, run only the narrow relevant check (`npm run typecheck` or the affected test) plus a quick browser check of the changed behavior once—stop once it passes.
 
-Use the full relevant release gate when shared algorithms, palette data, export, Worker behavior, build/deployment, or release behavior changes. The canonical commands remain:
-
-```text
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm run test:e2e
-```
-
-Do not run the full list for a documentation-only or truly isolated change unless the affected contract requires it.
+Run the full suite (`npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`) only when explicitly requested by the user or doing a formal release.
 
 This is a personal project: stay on `main`, make the smallest complete change, review the final diff, and normally commit/push once after validation.

@@ -14,8 +14,8 @@ Family-use toolbox for literacy, English, structure exploration, bead patterns, 
 - Every active game and shared surface must support keyboard, mouse, and touch through the same semantic actions (dragging always needs a click/tap alternative), following `docs/input-contract.md`.
 - Prefer approved runtime assets (simple SVG/CSS for simple UI; real/generated/approved assets verified in-game for concrete objects). Hanzi changes follow `docs/hanzi-radical-battle-v2/CONTENT-RULES.md` and `hanzi-structure-quality`.
 
-## Risk-scaled routing & closure
+## Lightweight workflow & verification
 
-- **Read/retrieval & bounded corrections:** Read only affected files, run affected tests and real-browser checks on pointer/touch/keyboard/navigation changes; isolated fixes do not trigger full acceptance.
-- **New/substantial or shared/high-risk/release:** Read `.agents/skills/SKILL_INDEX.md`, run the matching Skill route and `machine-first-game-review` (plus affected-consumer, migration, privacy, and release gates for shared hub/persistence/schema/release changes). Technical PASS does not prove real-child fun or learning effectiveness.
-- Stay on current branch, normally one final commit/push after authorized writes (`Pages` publishing only confirms deployment/live commit). Use `tmp/tasks/<TASK_ID>/`, freezes, or ZIP handoffs only when the selected route requires them; delete only explicit task-created scratch paths.
+- **Routine edits & new games:** Read only the affected files, make the smallest clean change, and verify by running the directly affected test(s) plus trying the changed flow once in a browser (checking keyboard/mouse/touch and child-screen clarity).
+- **Skip ceremony:** Treat `machine-first-game-review` only as a lightweight mental checklist. Do **not** run 6-layer `DISCOVERY_MODE`/`ACCEPTANCE_MODE` ceremonies, `PASS_MACHINE` verdicts, source freezes, closure charters, baseline seals, ZIP handoffs, or unrelated full-repo regressions unless explicitly requested by the user.
+- Stay on current branch, normally one final commit/push after authorized writes; clean only task-created scratch paths.
