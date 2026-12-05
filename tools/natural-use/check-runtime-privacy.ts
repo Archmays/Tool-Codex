@@ -10,6 +10,10 @@ const denylistDefinitionFiles = new Set([
 ]);
 const collectionPatterns = [
   /navigator\.sendBeacon/i,
+  /\b(?:childName|childFullName|childSchool|schoolAddress|childPhoto|familyAddress|dateOfBirth)\b/i,
+  /\b(?:leaderboard|dailyStreak|loginStreak|dailyCheckIn|lootBox|purchaseCoins|adPlacement)\b/i,
+  /\b(?:createAccount|signUpChild|childAccount|cloudProfile|childProfileSync|stripeCheckout)\b/i,
+  /\b(?:firebase\/auth|@supabase\/supabase-js|google-analytics|googletagmanager|adsbygoogle)\b/i,
   /fetch\s*\(\s*["'`]https?:\/\//i,
   /new\s+WebSocket\s*\(/i,
   /navigator\.geolocation/i,
@@ -22,7 +26,7 @@ const collectionPatterns = [
 const matches = runtimeFiles.flatMap((path) => {
   const source = readFileSync(resolve(ROOT, path), "utf8");
   return source.split(/\r?\n/).flatMap((line, index) => {
-    if (denylistDefinitionFiles.has(path) && /geolocation|deviceId|sessionDuration|routeHistory|clickHistory/.test(line)) return [];
+    if (denylistDefinitionFiles.has(path) && /^\s*"(?:childName|deviceId)"(?:,\s*"[A-Za-z]+")+,?\s*$/.test(line)) return [];
     return collectionPatterns.some((pattern) => pattern.test(line)) ? [{ path, line: index + 1 }] : [];
   });
 });
