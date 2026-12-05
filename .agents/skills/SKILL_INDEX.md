@@ -6,7 +6,7 @@
 
 1. 先读 `AGENTS.md` 与任务直接相关的当前文档。
 2. 只加载覆盖任务所需的最小 Skill 集。
-3. 玩法、共享输入或存档的实质改动按需读 `machine-first-game-review`；汉字和儿童界面分别走对应 Skill。
+3. 汉字和儿童界面实质改动按需读对应 Skill。
 4. 只有用户明确要求真人首次/再次使用观察时，才加载 `child-first-use-observation`。
 5. 自动 PASS 只代表其声明的机器 contract，不代表真人儿童体验、偏好或学习效果。
 
@@ -14,7 +14,6 @@
 
 | Skill ID | Canonical path | Use when | Current constraint |
 | --- | --- | --- | --- |
-| `machine-first-game-review` | `.agents/skills/machine-first-game-review/SKILL.md` | 玩法、共享交互、存档或验收 | 检查实际受影响的入口和使用者 |
 | `hanzi-structure-quality` | `.agents/skills/hanzi-structure-quality/SKILL.md` | 汉字、部件、结构、读音、词义、图像或 playable manifest 变化 | 结构与跨字段一致性必须可自动验证；无固定 12 字门禁 |
 | `child-first-learning-game` | `.agents/skills/child-first-learning-game/SKILL.md` | 儿童首屏、核心循环、反馈、难度、可用性、隐私或本地记录变化 | 保护健康体验；真人观察不是日常开发门禁，不得虚构真人结论 |
 | `child-first-use-observation` | `.agents/skills/child-first-use-observation/SKILL.md` | 用户明确授权的真人首次/再次使用准备、观察、隐私与解释 | 本地最小证据；合成工具绝不冒充真人证据 |

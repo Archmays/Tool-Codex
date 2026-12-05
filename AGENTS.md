@@ -17,5 +17,5 @@ Family-use toolbox for literacy, English, structure exploration, bead patterns, 
 ## Lightweight workflow & verification
 
 - **Routine edits & new games:** Read only the affected files, make the smallest clean change, and verify by running the directly affected test(s) plus trying the changed flow once in a browser (checking keyboard/mouse/touch and child-screen clarity).
-- **Skip ceremony:** Treat `machine-first-game-review` only as a lightweight mental checklist. Do **not** run 6-layer `DISCOVERY_MODE`/`ACCEPTANCE_MODE` ceremonies, `PASS_MACHINE` verdicts, source freezes, closure charters, baseline seals, ZIP handoffs, or unrelated full-repo regressions unless explicitly requested by the user.
+- Use targeted checks for ordinary work. Formal acceptance and release checks require explicit authorization.
 - Stay on current branch, normally one final commit/push after authorized writes; clean only task-created scratch paths.

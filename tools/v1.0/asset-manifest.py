@@ -9,7 +9,7 @@ prompts={'basic-towers.png':['basic-towers.md','basic-towers-alpha.md'],'advance
 sources=[]
 for name,ps in prompts.items():
  p=R/'assets/images/v1.0/source'/name;im=Image.open(p)
- sources.append(dict(id=name,path=str(p.relative_to(R)).replace('\\','/'),width=im.width,height=im.height,mode=im.mode,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),author='ChatGPT image, directed and reviewed for this project',rights='Project-generated artwork under the image-generation service terms; not third-party game art',promptFiles=['docs/v1.0/prompts/'+x for x in ps]))
+ sources.append(dict(id=name,path=str(p.relative_to(R)).replace('\\','/'),width=im.width,height=im.height,mode=im.mode,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),author='ChatGPT image, directed and reviewed for this project',rights='Project-generated artwork under the image-generation service terms; not third-party game art',promptFiles=['archived/v1.0/prompts/'+x for x in ps]))
 records=[]
 for v in prepared:
  v['use']='Phaser current-map terrain' if v['width']==1200 else 'DOM tower/gate or Phaser creature, shared within this game'

@@ -22,8 +22,8 @@
       "author": "ChatGPT image, directed and reviewed for this project",
       "rights": "Project-generated artwork under the image-generation service terms; not third-party game art",
       "promptFiles": [
-        "docs/v1.0/prompts/basic-towers.md",
-        "docs/v1.0/prompts/basic-towers-alpha.md"
+        "archived/v1.0/prompts/basic-towers.md",
+        "archived/v1.0/prompts/basic-towers-alpha.md"
       ]
     },
     {
@@ -37,8 +37,8 @@
       "author": "ChatGPT image, directed and reviewed for this project",
       "rights": "Project-generated artwork under the image-generation service terms; not third-party game art",
       "promptFiles": [
-        "docs/v1.0/prompts/advanced-towers.md",
-        "docs/v1.0/prompts/forest-crest-fix.md"
+        "archived/v1.0/prompts/advanced-towers.md",
+        "archived/v1.0/prompts/forest-crest-fix.md"
       ]
     },
     {
@@ -52,8 +52,8 @@
       "author": "ChatGPT image, directed and reviewed for this project",
       "rights": "Project-generated artwork under the image-generation service terms; not third-party game art",
       "promptFiles": [
-        "docs/v1.0/prompts/creatures-and-gate.md",
-        "docs/v1.0/prompts/creatures-ground-fix.md"
+        "archived/v1.0/prompts/creatures-and-gate.md",
+        "archived/v1.0/prompts/creatures-ground-fix.md"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "author": "ChatGPT image, directed and reviewed for this project",
       "rights": "Project-generated artwork under the image-generation service terms; not third-party game art",
       "promptFiles": [
-        "docs/v1.0/prompts/qinglan-environment.md"
+        "archived/v1.0/prompts/qinglan-environment.md"
       ]
     },
     {
@@ -81,7 +81,7 @@
       "author": "ChatGPT image, directed and reviewed for this project",
       "rights": "Project-generated artwork under the image-generation service terms; not third-party game art",
       "promptFiles": [
-        "docs/v1.0/prompts/twin-bends-environment.md"
+        "archived/v1.0/prompts/twin-bends-environment.md"
       ]
     },
     {
@@ -95,7 +95,7 @@
       "author": "ChatGPT image, directed and reviewed for this project",
       "rights": "Project-generated artwork under the image-generation service terms; not third-party game art",
       "promptFiles": [
-        "docs/v1.0/prompts/beacon-keep-environment.md"
+        "archived/v1.0/prompts/beacon-keep-environment.md"
       ]
     }
   ],
