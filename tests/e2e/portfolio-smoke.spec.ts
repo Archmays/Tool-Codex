@@ -92,6 +92,25 @@ const GAMES: readonly SmokeGame[] = [
   },
 ];
 
+test("memory card opening has the same result via keyboard, mouse and touch", async ({ page }, testInfo) => {
+  const inputs = testInfo.project.use.hasTouch ? ["touch"] : ["keyboard", "mouse"];
+  for (const input of inputs) {
+    await page.goto("/?play=memory-card");
+    const card = page.locator("[data-card-id]").first();
+    await expect(card).toHaveAttribute("data-open", "false");
+    if (input === "touch") {
+      await card.tap();
+    } else if (input === "keyboard") {
+      await card.press("Enter");
+    } else {
+      await card.click();
+    }
+    await expect(card).toHaveAttribute("data-open", "true");
+    await expect(page.locator('[data-card-id][data-open="true"]')).toHaveCount(1);
+  }
+});
+
+
 for (const game of GAMES) {
   test(`@game:${game.id} enters, completes one primary interaction, and returns`, async ({ page }) => {
     const runtime = observeRuntime(page);
