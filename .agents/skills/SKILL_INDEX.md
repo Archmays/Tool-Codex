@@ -1,6 +1,6 @@
 # Skill Index
 
-这是 Game-Codex 的唯一项目 Skill 路由。路径按下表解析；不要在仓库内创建第二套 Skill 树。
+这是 Tool-Codex 的唯一项目 Skill 路由。路径按下表解析；不要在仓库内创建第二套 Skill 树。
 
 ## 选择顺序
 
