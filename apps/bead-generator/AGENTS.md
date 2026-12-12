@@ -2,6 +2,8 @@
 
 This is a local-first static MARD bead-pattern generator, not a per-cell editor.
 
+When conversion changes, use a local sample through the normal import and compare the pattern with its color counts. For export changes inspect the actual exported result.
+
 ## Product and data boundaries
 
 - Keep image processing in the browser. Do not add a backend, accounts, analytics, image upload, cloud persistence, or API keys.

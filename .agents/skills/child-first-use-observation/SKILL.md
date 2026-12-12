@@ -7,7 +7,9 @@ description: Guard low-interference, local first-use and second-use/re-entry obs
 
 Preserve the child's genuine first encounter. Treat technical events, observed behavior, parent interpretation, and optional child choices as separate evidence layers. Never turn one session into a claim about learning, general usability, acceptance, or promotion.
 
-## Required workflow
+Use only for authorized real observation work or its explicitly requested preparation, tooling and interpretation. Ordinary development uses simulated interaction. Never initiate or record a child session during technical QA.
+
+## Real observation workflow
 
 1. Read the initiative north star, accepted build identity, changed-only contract, parent authorization, privacy contract, and stop conditions.
 2. Name one observable first-use question and freeze every accepted item outside that question.

@@ -14,8 +14,8 @@ Family-use toolbox for literacy, English, structure exploration, bead patterns, 
 - Every active game and shared surface must support keyboard, mouse, and touch through the same semantic actions (dragging always needs a click/tap alternative), following `docs/input-contract.md`.
 - Prefer approved runtime assets (simple SVG/CSS for simple UI; real/generated/approved assets verified in-game for concrete objects). Hanzi changes follow `docs/hanzi-radical-battle-v2/CONTENT-RULES.md` and `hanzi-structure-quality`.
 
-## Lightweight workflow & verification
+## Check the changed play experience
 
-- **Routine edits & new games:** Read only the affected files, make the smallest clean change, and verify by running the directly affected test(s) plus trying the changed flow once in a browser (checking keyboard/mouse/touch and child-screen clarity).
+- **Routine edits & new games:** For changed play, try the first move, a mistake, recovery and the next decision from the child screen. Check whether the action teaches the intended idea. Exercise affected input methods together for input changes. Copy-only edits need the affected screen. Reserve child-first-use-observation for explicitly authorized real observation work.
 - Use targeted checks for ordinary work. Formal acceptance and release checks require explicit authorization.
 - Stay on current branch, normally one final commit/push after authorized writes; clean only task-created scratch paths.

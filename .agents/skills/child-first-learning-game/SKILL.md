@@ -5,6 +5,8 @@ description: Guard child-first learning-game design and implementation when a ch
 
 # Child First Learning Game
 
+Try a round without reading the parent guide. Look for the first choice a child can make, what a mistake teaches and whether the next attempt is clearer. Adjust the interaction before adding explanatory text.
+
 Keep the child's felt experience, healthy agency, and comprehension ahead of curriculum dashboards or engagement metrics. Automated evidence may establish technical contracts; never present it as observed child enjoyment, preference, or learning effect.
 
 ## Workflow
