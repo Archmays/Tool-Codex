@@ -21,18 +21,6 @@ import type {
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 const DEFAULT_LAYOUT: ImageLayout = { mode: 'contain', zoom: 1, offsetX: 0, offsetY: 0 }
-const MODE_FILE_LABEL = { balanced: 'balanced', closest: 'closest', minimal: 'minimal' } as const
-
-const heroPattern = [
-  0, 0, 1, 1, 1, 1, 0, 0,
-  0, 1, 2, 2, 2, 2, 1, 0,
-  1, 2, 3, 2, 2, 3, 2, 1,
-  1, 2, 2, 2, 2, 2, 2, 1,
-  1, 2, 4, 2, 2, 4, 2, 1,
-  0, 1, 2, 4, 4, 2, 1, 0,
-  0, 0, 1, 2, 2, 1, 0, 0,
-  0, 0, 0, 1, 1, 0, 0, 0,
-]
 
 function nextPaint() {
   return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
@@ -79,10 +67,6 @@ function App() {
     () => source ? calculateGridDimensions(source.width, source.height, gridWidth) : { width: gridWidth, height: gridWidth },
     [gridWidth, source],
   )
-
-  useEffect(() => {
-    sourceRef.current = source
-  }, [source])
 
   useEffect(() => () => {
     taskIdRef.current = null
@@ -200,10 +184,7 @@ function App() {
           }
           return
         }
-        worker.terminate()
-        workerRef.current = null
-        taskIdRef.current = null
-        setIsGenerating(false)
+        cancelGeneration(false)
         if (message.type === 'error') {
           setActionError(`${message.message} 请降低图纸宽度或换一张图片后重试。${hasPreviousResult ? ' 上次完整结果仍保留。' : ''}`)
           return
@@ -215,26 +196,20 @@ function App() {
       }
       worker.onerror = () => {
         if (taskIdRef.current !== taskId) return
-        worker.terminate()
-        workerRef.current = null
-        taskIdRef.current = null
-        setIsGenerating(false)
+        cancelGeneration(false)
         setActionError(`生成 Worker 启动失败。请刷新页面后重试；若仍失败，请降低图纸宽度。${hasPreviousResult ? ' 上次完整结果仍保留。' : ''}`)
       }
       worker.postMessage({ type: 'generate', taskId, grid: sampledGrid, settings }, [sampledGrid.data.buffer])
     } catch (error) {
       if (taskIdRef.current !== taskId) return
-      workerRef.current?.terminate()
-      workerRef.current = null
-      taskIdRef.current = null
-      setIsGenerating(false)
+      cancelGeneration(false)
       const recoveryNote = hasPreviousResult ? ' 上次完整结果仍保留。' : ''
       setActionError(error instanceof Error ? `${error.message} 请降低图片或图纸尺寸后重试。${recoveryNote}` : `图片处理失败，请换一张图片后重试。${recoveryNote}`)
     }
   }
 
   const exportBaseName = (current: GenerationResult) =>
-    `mard-${MODE_FILE_LABEL[current.mode]}-${current.width}x${current.height}-${timestampForFilename()}`
+    `mard-${current.mode}-${current.width}x${current.height}-${timestampForFilename()}`
 
   const withExportError = async (kind: string, action: (signal: AbortSignal) => Promise<void>) => {
     if (!result || exportTaskRef.current) return
@@ -280,37 +255,15 @@ function App() {
       </header>
 
       <main id="top">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <span className="local-stamp">LOCAL / 本机处理</span>
-            <p className="eyebrow">图片 → 真实 MARD 色号 → 可打印图纸</p>
-            <h1 id="hero-title">把一张图片，<br /><span>排成每颗都认得的豆。</span></h1>
-            <p className="hero-intro">不是像素滤镜，也不是逐格编辑器。区域采样、感知色差和受限调色板优化，在浏览器里直接生成可铺、可统计、可打印的 MARD 图纸。</p>
-            <a className="hero-action" href="#workflow">选择图片开始 <span aria-hidden="true">↓</span></a>
-            <ul className="hero-facts" aria-label="产品要点">
-              <li><strong>221 / 291</strong><span>完整可追溯色板</span></li>
-              <li><strong>3 种</strong><span>确定性生成策略</span></li>
-              <li><strong>0 上传</strong><span>原图不离开设备</span></li>
-            </ul>
-          </div>
-          <div className="hero-board" aria-label="拼豆图纸示意">
-            <div className="board-label"><span>样张 00</span><span>8 × 8</span></div>
-            <div className="hero-mosaic">
-              {heroPattern.map((color, index) => <i key={index} className={`hero-bead bead-${color}`} />)}
-            </div>
-            <div className="board-caption"><span>每格 = 1 颗</span><strong>A14 · B7 · C8 · H7</strong></div>
-          </div>
-        </section>
-
+        <h1 id="hero-title">MARD 拼豆图纸生成器</h1>
         <section className="workflow" id="workflow" aria-label="三步生成流程">
-          <div className="workflow-line" aria-hidden="true" />
           <section className="step-card upload-card">
-            <StepTitle number="01" title="上传与图片范围" description="选择图片，拖动位置，再决定适应或填满。" />
+            <StepTitle number="01" title="选图与构图" description="选一张图片，拖动或点方向键调整位置。" />
             <ImageWorkspace source={source} layout={layout} outputWidth={grid.width} outputHeight={grid.height} error={fileError} onFile={handleFile} onLayout={setLayout} />
           </section>
 
           <section className="step-card settings-card">
-            <StepTitle number="02" title="生成设置" description="选择相似度、颜色数量与铺豆规模。" />
+            <StepTitle number="02" title="生成设置" description="选色板、豆子尺寸和图纸宽度。" />
             <SettingsPanel
               settings={settings}
               gridWidth={grid.width}

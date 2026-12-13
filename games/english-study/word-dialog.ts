@@ -9,7 +9,6 @@ function openWord(word: string, opener: HTMLElement): void {
     ctx.selectedWord = displayWord(word); ctx.wordOpener = opener; ctx.reviewMode = false; ctx.standaloneReview = false; ctx.spellStep = 0; ctx.announcedState = '';
     const key = lookupKey(ctx.selectedWord);
     const entry = WORD_BY_KEY.get(key);
-    const shelfHost = opener.closest('[data-es-recent]') ? '[data-es-recent]' : opener.closest('[data-es-favorites]') ? '[data-es-favorites]' : '';
     ctx.setText('#es-dialog-title', ctx.selectedWord);
     const brief = entry?.source === 'curated' ? entry.zh : entry?.zh.split(/[\n,，;；]/)[0].trim();
     ctx.setText('[data-es-zh]', brief ? brief.length > 36 ? `${brief.slice(0, 36)}…` : brief : '这个词还没有收录中文意思。');
@@ -28,7 +27,7 @@ function openWord(word: string, opener: HTMLElement): void {
     ctx.refreshZoom();
     ctx.renderSpelling();
     ctx.el('[data-es-word-pane]').removeAttribute('hidden'); ctx.el('[data-es-review-pane]').setAttribute('hidden', '');
-    if (entry) { ctx.shelf.visit(key); ctx.renderShelf(); if (shelfHost) ctx.wordOpener = [...ctx.el(shelfHost).querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === displayWord(key)) ?? ctx.input; }
+    if (entry) { ctx.shelf.visit(key); ctx.renderShelf(); }
     ctx.updateFavorite();
     if (!ctx.dialog.open) ctx.dialog.showModal();
     ctx.syncUi();

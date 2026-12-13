@@ -15,3 +15,9 @@
 @media(max-width:499px){.hsl{padding:14px max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.hsl-header{gap:10px;margin-bottom:14px}.hsl h1{font-size:25px}.hsl-return{font-size:14px}.hsl-results{gap:10px}.hsl-result{padding:10px;border-radius:12px}.hsl-card-heading h2{font-size:24px}.hsl-pinyin{font-size:17px}.hsl-card-actions button{font-size:13px}.hsl-card-note{font-size:12px}.hsl-glyph{padding:4px}.hsl-group-controls{gap:7px}.hsl-group-controls button{font-size:14px}.hsl-group-controls label{margin-left:auto}.hsl-entry-row{gap:6px}.hsl-entry-row button{font-size:13px;padding:7px 9px}.hsl-detail{padding:16px}.hsl-detail .hsl-section-heading{position:sticky;top:-16px;background:var(--ed-surface);z-index:1;padding:8px 0}.hsl-detail h2{font-size:21px}.hsl-detail .hsl-glyph{max-width:240px}.hsl-controls{gap:6px}.hsl-controls button{padding:7px 10px}.hsl-search-row button{padding:7px 13px}}
 @media(max-width:319px){.hsl-results{grid-template-columns:1fr}.hsl-entry-row{gap:4px}}
 @media(prefers-reduced-motion:reduce){.hsl *{scroll-behavior:auto!important;transition:none!important}}
+
+.hsl-starters { margin:24px 0; }
+.hsl-starters [data-common] { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:12px; margin-top:16px; }
+.hsl-starters button { aspect-ratio:1; padding:0; font:clamp(32px,4vw,56px)/1 "KaiTi","STKaiti",serif; color:var(--ed-accent);
+  background:linear-gradient(transparent 49.5%,#b5534026 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.5%,#b5534026 50%,transparent 50.5%),var(--ed-surface); }
+@media(max-width:720px){.hsl-starters [data-common]{grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px}.hsl-starters button{font-size:42px}}

@@ -13,7 +13,7 @@ function openDetail(card:Card,push=false):void {
     ctx.text('[data-detail-note]',card.node.querySelector('[data-card-note]')!.textContent||'');
     const row=ctx.index[card.char];ctx.text('[data-meta]',`U+${card.char.codePointAt(0)!.toString(16).toUpperCase()} · ${row?.[3]?`对应简体：${row[3]}`:row?.[4]?`对应繁体：${row[4]}`:'保留输入字形'}`);
     ctx.text('[data-reading-note]',row?.[0]?`${row[2]==='kTGHZ2013'?'通用规范汉字字典 2013':row[2]==='kXHC1983'?'现代汉语词典 1983':'Unihan 普通话'}收录读音；未做语境判断，读音表可能不完整。`:'暂无可核实的独立读音。');
-    ctx.el('[data-detail-hand]').hidden=card!==ctx.preview;ctx.populateDetail(card);ctx.updateShelf();ctx.shelf.visit(card.char);ctx.updateShelf();
+    ctx.el('[data-detail-hand]').hidden=card!==ctx.preview;ctx.populateDetail(card);ctx.shelf.visit(card.char);ctx.updateShelf();
     ctx.dialog.showModal();ctx.dialog.scrollTop=0;ctx.el('[data-close-detail]').focus();if(push)ctx.historyWrite(true);
   }
 function populateDetail(card:Card):void {

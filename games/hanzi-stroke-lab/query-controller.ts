@@ -11,7 +11,12 @@ function historyWrite(push:boolean):void {
 function buildQuery(value:string):void {
     ctx.pauseAll();ctx.exitQueue();ctx.closeDetail(false,false);ctx.revision++;
     for(const c of ctx.cards){c.alive=false;c.renderer?.destroy();}ctx.cards=[];ctx.el('[data-results]').replaceChildren();ctx.query=value;ctx.input.value=value;
-    const result=parseQuery(value);ctx.text('#hsl-query-note',result.message);
+    const result=parseQuery(value);
+    const starters = ctx.el('.hsl-starters');
+    if (result.valid) ctx.el('#hsl-shelf').prepend(starters);
+    else ctx.el('#hsl-shelf').before(starters);
+    starters.hidden = false;
+    ctx.text('#hsl-query-note',value ? result.message : '可以一次查一组字，最多 48 个字符。');
     if(result.valid&&!Object.keys(ctx.index).length){ctx.text('#hsl-query-note','字库尚未载入，请稍后再试。');ctx.el('[data-group-controls]').hidden=true;return;}
     ctx.cards=result.chars.map(ctx.makeCard);ctx.el('[data-results]').append(...ctx.cards.map(c=>c.node));ctx.el('[data-group-controls]').hidden=!ctx.cards.length;ctx.selectCard();ctx.updateShelf();
   }

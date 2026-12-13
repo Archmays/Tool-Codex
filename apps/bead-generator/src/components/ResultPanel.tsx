@@ -32,8 +32,9 @@ const MODE_LABELS = {
 function OriginalThumbnail({ source }: { source: LoadedImage }) {
   const canvas = useMemo(() => {
     const target = document.createElement('canvas')
-    target.width = 720
-    target.height = Math.max(1, Math.round(720 * source.height / source.width))
+    const scale = 720 / Math.max(source.width, source.height)
+    target.width = Math.max(1, Math.round(source.width * scale))
+    target.height = Math.max(1, Math.round(source.height * scale))
     const context = target.getContext('2d')
     if (context) {
       context.imageSmoothingEnabled = true
@@ -83,36 +84,18 @@ export function ResultPanel({
   return (
     <div className="result-panel" data-testid="result-panel">
       <div className="result-summary">
-        <div>
-          <span>图纸</span>
-          <strong>{result.width} × {result.height}</strong>
-          <small>颗</small>
-        </div>
-        <div>
-          <span>拼豆总数</span>
-          <strong>{result.beadCount.toLocaleString('zh-CN')}</strong>
-          <small>非空格</small>
-        </div>
-        <div data-testid="color-count">
-          <span>实际颜色</span>
-          <strong>{result.colorCount}</strong>
-          <small>{result.autoSelectedK ? `自动目标 ${result.autoSelectedK}` : `MARD ${result.paletteId}`}</small>
-        </div>
-        <div>
-          <span>预计成品</span>
-          <strong>{physicalWidth} × {physicalHeight}</strong>
-          <small>cm · {beadSize.toFixed(1)} mm 豆</small>
-        </div>
-        <div>
-          <span>平均 ΔE00</span>
-          <strong>{result.metrics.mean.toFixed(2)}</strong>
-          <small>屏幕近似色匹配误差</small>
-        </div>
-        <div>
-          <span>P95 ΔE00</span>
-          <strong>{result.metrics.p95.toFixed(2)}</strong>
-          <small>95% 格子的误差不高于此值</small>
-        </div>
+        {[
+          ['图纸', result.width + ' × ' + result.height, '颗'],
+          ['拼豆总数', result.beadCount.toLocaleString('zh-CN'), '非空格'],
+          ['实际颜色', result.colorCount, result.autoSelectedK ? '自动目标 ' + result.autoSelectedK : 'MARD ' + result.paletteId],
+          ['预计成品', physicalWidth + ' × ' + physicalHeight, 'cm · ' + beadSize.toFixed(1) + ' mm 豆'],
+          ['平均 ΔE00', result.metrics.mean.toFixed(2), '屏幕近似色匹配误差'],
+          ['P95 ΔE00', result.metrics.p95.toFixed(2), '95% 格子的误差不高于此值'],
+        ].map(([label, value, note]) => (
+          <div key={label} data-testid={label === '实际颜色' ? 'color-count' : undefined}>
+            <span>{label}</span><strong>{value}</strong><small>{note}</small>
+          </div>
+        ))}
       </div>
 
       <div className="result-meta-line">

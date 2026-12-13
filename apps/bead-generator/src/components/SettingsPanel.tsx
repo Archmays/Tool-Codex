@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { BackgroundMode, GenerationSettings } from '../types'
 
 interface SettingsPanelProps {
@@ -24,6 +25,29 @@ const modeOptions = [
   { id: 'minimal' as const, title: '最少颜色拼豆', caption: '用真实 MARD 色号压缩用色' },
 ]
 
+function Choices<T extends string | number>({ title, name, values, selected, onSelect, label }: {
+  title: string
+  name: string
+  values: readonly T[]
+  selected: T
+  onSelect: (value: T) => void
+  label: (value: T) => string
+}) {
+  return (
+    <fieldset className="field-group" data-testid={name === 'color-limit' ? name : undefined}>
+      <legend>{title}</legend>
+      <div className={values.length === 2 ? 'segmented-control' : 'chip-options'}>
+        {values.map(value => (
+          <label key={value}>
+            <input type="radio" name={name} value={value} checked={selected === value} onChange={() => onSelect(value)} />
+            <span>{label(value)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 export function SettingsPanel({
   settings,
   gridWidth,
@@ -41,6 +65,11 @@ export function SettingsPanel({
   onGenerate,
   onCancel,
 }: SettingsPanelProps) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const chooseWidth = (value: number) => {
+    setDraft(null)
+    onGridWidth(value)
+  }
   const physicalWidth = (gridWidth * beadSize / 10).toFixed(1)
   const physicalHeight = (gridHeight * beadSize / 10).toFixed(1)
 
@@ -68,35 +97,11 @@ export function SettingsPanel({
       </fieldset>
 
       <div className="settings-grid">
-        <fieldset className="field-group">
-          <legend>MARD 色板</legend>
-          <div className="segmented-control">
-            {(['221', '291'] as const).map((paletteId) => (
-              <label key={paletteId}>
-                <input
-                  type="radio"
-                  name="palette"
-                  value={paletteId}
-                  checked={settings.paletteId === paletteId}
-                  onChange={() => onSettings({ ...settings, paletteId })}
-                />
-                <span>{paletteId} 色{paletteId === '221' ? ' · 基础' : ' · 完整'}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="field-group">
-          <legend>拼豆尺寸</legend>
-          <div className="segmented-control">
-            {[5, 2.6].map((size) => (
-              <label key={size}>
-                <input type="radio" name="bead-size" checked={beadSize === size} onChange={() => onBeadSize(size)} />
-                <span>{size.toFixed(1)} mm</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Choices title="MARD 色板" name="palette" values={['221','291'] as const} selected={settings.paletteId}
+          label={id => id === '221' ? '221 色 · 基础' : '291 色 · 完整'}
+          onSelect={paletteId => onSettings({ ...settings, paletteId })} />
+        <Choices title="拼豆尺寸" name="bead-size" values={[5,2.6]} selected={beadSize}
+          label={size => size.toFixed(1) + ' mm'} onSelect={onBeadSize} />
       </div>
 
       <fieldset className="field-group">
@@ -108,7 +113,8 @@ export function SettingsPanel({
                 type="button"
                 className={gridWidth === width ? 'is-active' : ''}
                 key={width}
-                onClick={() => onGridWidth(width)}
+                aria-pressed={gridWidth === width && draft === null}
+                onClick={() => chooseWidth(width)}
               >
                 {width}
               </button>
@@ -120,14 +126,24 @@ export function SettingsPanel({
               type="number"
               min="10"
               max="200"
-              value={gridWidth}
-              onChange={(event) => onGridWidth(Math.max(10, Math.min(200, Number(event.currentTarget.value) || 10)))}
+              value={draft ?? gridWidth}
+              inputMode="numeric"
+              aria-invalid={draft !== null}
+              aria-describedby="width-help"
+              onChange={({ currentTarget: input }) => {
+                if (input.value && input.validity.valid) chooseWidth(input.valueAsNumber)
+                else setDraft(input.value)
+              }}
+              onKeyDown={event => { if (event.key === 'Escape') setDraft(null) }}
               aria-label="自定义图纸宽度，10 到 200 颗"
             />
             <span>颗</span>
           </label>
         </div>
-        <p className="field-help">预计 {gridWidth} × {gridHeight} 格 · {physicalWidth} × {physicalHeight} cm</p>
+        <p id="width-help" className="field-help" role="status">
+          {draft !== null ? '请输入 10 到 200 的整数，或点选上方宽度。' :
+            <>预计 {gridWidth} × {gridHeight} 格 · {physicalWidth} × {physicalHeight} cm</>}
+        </p>
       </fieldset>
 
       <label className="select-field">
@@ -141,22 +157,9 @@ export function SettingsPanel({
       </label>
 
       {settings.mode === 'minimal' && (
-        <fieldset className="field-group color-limit" data-testid="color-limit">
-          <legend>最大颜色数</legend>
-          <div className="chip-options">
-            {(['auto', 4, 6, 8, 12, 16, 24] as const).map((limit) => (
-              <label key={limit}>
-                <input
-                  type="radio"
-                  name="color-limit"
-                  checked={settings.maxColors === limit}
-                  onChange={() => onSettings({ ...settings, maxColors: limit })}
-                />
-                <span>{limit === 'auto' ? '自动' : limit}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Choices title="最大颜色数" name="color-limit" values={['auto',4,6,8,12,16,24] as const}
+          selected={settings.maxColors} label={limit => limit === 'auto' ? '自动' : String(limit)}
+          onSelect={maxColors => onSettings({ ...settings, maxColors })} />
       )}
 
       <div className="generation-zone">
@@ -175,7 +178,7 @@ export function SettingsPanel({
           <button
             type="button"
             className="generate-button"
-            disabled={!canGenerate}
+            disabled={!canGenerate || draft !== null}
             onClick={onGenerate}
             data-testid="generate-button"
           >

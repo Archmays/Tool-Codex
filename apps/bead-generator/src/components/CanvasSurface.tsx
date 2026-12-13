@@ -1,33 +1,23 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 interface CanvasSurfaceProps {
-  source: HTMLCanvasElement | null
+  source: HTMLCanvasElement
   label: string
-  className?: string
+  className: string
   scale?: number
 }
 
-export function CanvasSurface({ source, label, className = '', scale = 1 }: CanvasSurfaceProps) {
-  const ref = useRef<HTMLCanvasElement>(null)
+// Each preview owns its rendered canvas. Zoom changes CSS size only.
+export function CanvasSurface({ source, label, className, scale = 1 }: CanvasSurfaceProps) {
+  const host = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    source.className = className
+    source.setAttribute('role', 'img')
+    source.setAttribute('aria-label', label)
+    source.style.width = source.width * scale + 'px'
+    source.style.height = source.height * scale + 'px'
+    if (source.parentElement !== host.current) host.current?.replaceChildren(source)
+  }, [source, label, className, scale])
 
-  useEffect(() => {
-    const canvas = ref.current
-    if (!canvas || !source) return
-    canvas.width = source.width
-    canvas.height = source.height
-    const context = canvas.getContext('2d')
-    if (!context) return
-    context.clearRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(source, 0, 0)
-  }, [source])
-
-  return (
-    <canvas
-      ref={ref}
-      className={className}
-      role="img"
-      aria-label={label}
-      style={source ? { width: `${source.width * scale}px`, height: `${source.height * scale}px` } : undefined}
-    />
-  )
+  return <div ref={host} style={{ display: 'contents' }} />
 }

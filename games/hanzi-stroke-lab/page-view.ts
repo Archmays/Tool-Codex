@@ -7,7 +7,7 @@ export function mountStudyPage(ctx:StudyContext):void {
     <header class="hsl-header"><div><p class="hsl-eyebrow">中文 · 查字工具</p><h1>汉字书房</h1></div><a tabindex="0" class="hsl-return" href="?world=my-game-world" data-hsl-return>返回首页 ↗</a></header>
     <section class="hsl-search" aria-label="查字">
       <form data-search><label class="hsl-label" for="hsl-input">输入或粘贴汉字</label><div class="hsl-search-row"><input id="hsl-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如：天天向上" aria-describedby="hsl-query-note"><button class="hsl-primary" type="submit">查询</button></div></form>
-      <div class="hsl-entry-row"><button data-pane="hand" aria-expanded="false" aria-controls="hsl-hand">手写找字</button><button data-pane="query">回到查字</button><button data-shelf-toggle aria-expanded="false" aria-controls="hsl-shelf">常用 · 最近 · 收藏</button></div>
+      <div class="hsl-entry-row"><button data-pane="hand" aria-expanded="false" aria-controls="hsl-hand">手写找字</button><button data-pane="query">重新输入</button><button data-shelf-toggle aria-expanded="false" aria-controls="hsl-shelf">最近与收藏</button></div>
       <p id="hsl-query-note" class="hsl-note" role="status">一次最多 48 个字符，重复字也会保留。</p>
     </section>
     <section id="hsl-hand" class="hsl-card hsl-hand" hidden aria-labelledby="hsl-hand-title">
@@ -19,7 +19,8 @@ export function mountStudyPage(ctx:StudyContext):void {
       <details><summary>键盘画笔</summary><p id="hsl-pen-help">方向键移动，空格落笔／抬笔，Esc 取消并退出；Tab 可离开。Shift＋方向键大步移动。</p><button data-pen>进入键盘画笔</button></details>
       <details><summary>没有找到想要的字？</summary><p>候选是近似匹配，可撤销、清空再写。模型不覆盖所有汉字。</p><button data-retry-hand>重新载入识别</button></details></div></div>
     </section>
-    <section id="hsl-shelf" class="hsl-card hsl-shelf" hidden aria-label="本地字架"><h2>常用字</h2><div class="hsl-char-list" data-common role="group" aria-label="常用字"></div><div class="hsl-section-heading"><h2>最近查看</h2><button data-clear-recent>清空最近</button></div><div class="hsl-char-list" data-recent role="group" aria-label="最近查看"></div><div class="hsl-section-heading"><h2>收藏的字</h2><button data-clear-favorites>清空收藏</button></div><div class="hsl-char-list" data-favorites role="group" aria-label="收藏的字"></div></section>
+    <section class="hsl-starters" hidden><h2>点一个字，看它怎么写</h2><div class="hsl-char-list" data-common role="group" aria-label="常用字"></div></section>
+    <section id="hsl-shelf" class="hsl-card hsl-shelf" hidden aria-label="本地字架"><div class="hsl-section-heading"><h2>最近查看</h2><button data-clear-recent>清空最近</button></div><div class="hsl-char-list" data-recent role="group" aria-label="最近查看"></div><div class="hsl-section-heading"><h2>收藏的字</h2><button data-clear-favorites>清空收藏</button></div><div class="hsl-char-list" data-favorites role="group" aria-label="收藏的字"></div></section>
     <p class="hsl-note" data-storage-status role="status"></p>
     <section aria-label="这组字"><div class="hsl-group-controls" data-group-controls hidden><button class="hsl-primary" data-group-play>依次播放这组字</button><button data-group-restart>全组重播</button><label>速度<select data-group-speed aria-label="整组播放速度"><option value="0.5">0.5 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select></label></div>
       <p class="hsl-note" data-group-status role="status"></p><div class="hsl-results" data-results role="group" aria-label="查询结果；方向键换卡，Enter 查看详情"></div>
