@@ -1,4 +1,5 @@
-import { bindInputLifecycle, ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench } from './bench';
+import { bindInputLifecycle, rovingGroup } from '../../packages/ui/input';
 import { computePackVoltage, createEvCircuit, evaluateEvQuiz, readEvCircuit, type DriveMode, type EvQuizAnswerId, type EvQuizQuestionId } from './ev-circuit-model';
 import type { createEvCircuit3D, EvView } from './ev-circuit-3d';
 import { evParts } from './data/ev-circuit-parts';
@@ -19,8 +20,7 @@ const questions: {title:string; options:[EvQuizAnswerId,string][]}[] = [
 ];
 const root = document.querySelector<HTMLElement>('.ev-page')!;
 const poster = root.querySelector<HTMLElement>('.stage-poster')!;
-const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-const $$ = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
+const { $, $$, text, pressed } = benchElements(root);
 const button = (name: string, value: string | number, text: string) => `<button type="button" data-${name}="${value}" aria-pressed="false">${text}</button>`;
 
 root.innerHTML = `
@@ -115,7 +115,16 @@ scenePanel.innerHTML = `
 </div>`;
 $('#overview-scene').append(scenePanel);
 const host=$('#ev-stage');
-host.append(poster);
+const bench = setupBench(host, poster, evParts, views, [
+  ['lowBattery', '小电瓶', 163, 229, 'low-voltage'],
+  ['battery', '大电池', 511, 204, 'battery'],
+  ['headlights', '前灯', 95, 230, 'low-voltage'],
+  ['port', '充电口', 763, 215, 'overview'],
+], (id, level, view) => {
+  selectedPart = id;
+  shellReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let circuit=createEvCircuit();
@@ -123,7 +132,6 @@ let mode: Mode=1;
 let cameraView: EvView='overview';
 let shellReveal=65;
 let selectedPart: string|null=null;
-let partOpener: HTMLElement|null=null;
 let diagram: Diagram='series';
 let seriesCells: SeriesSize=104;
 let path: PathId='ac';
@@ -132,18 +140,6 @@ const answers: Partial<Record<EvQuizQuestionId,EvQuizAnswerId>>={};
 let scene: ReturnType<typeof createEvCircuit3D>|undefined;
 let disposed=false;
 
-function text(selector: string,value: string) {
-  const node=$(selector);
-  if(node.textContent!==value) node.textContent=value;
-}
-function pressed(selector: string,test:(element:HTMLElement)=>boolean) {
-  $$(selector).forEach(element=>element.setAttribute('aria-pressed',String(test(element))));
-}
-function part(id:string,opener:HTMLElement) {
-  if(!Object.hasOwn(evParts,id)) return;
-  selectedPart=id;
-  partOpener=opener;
-}
 function picture(label:string,height:number,content:string) {
   return `<svg viewBox="0 0 720 ${height}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
 }
@@ -294,6 +290,7 @@ function renderSafety(reading: ReturnType<typeof readEvCircuit>) {
   quizKeys.forEach(group=>group.refresh());
 }
 function render() {
+  bench.sync(selectedPart, shellReveal, mode);
   const reading=readEvCircuit(circuit);
   root.dataset.mode=String(mode);
   $<HTMLInputElement>('#shell-reveal').value=String(shellReveal);
@@ -351,7 +348,7 @@ root.addEventListener('click',event=>{
   const data=target.dataset;
   if(data.mode) { changeMode(Number(data.mode) as Mode); return; }
   if(data.cameraView) cameraView=data.cameraView as EvView;
-  else if(data.part) part(data.part,target);
+  else if(data.part) bench.pick(data.part, target, true);
   else if(data.driveMode) changeDrive(data.driveMode as DriveMode);
   else if(data.diagram) diagram=data.diagram as Diagram;
   else if(data.seriesSize) seriesCells=Number(data.seriesSize) as SeriesSize;
@@ -363,13 +360,13 @@ root.addEventListener('click',event=>{
   else if(target.id==='quick-drive') changeDrive(circuit.driveMode==='drive'?'park':'drive');
   else if(target.id==='fault-lv') {
     circuit={...circuit,lvBatteryOk:false,hvFaultActive:false};
-    part('lowBattery',target);
+    bench.pick('lowBattery',target);
   } else if(target.id==='fault-hv') {
     circuit={...circuit,lvBatteryOk:true,hvFaultActive:true};
-    part('contactor',target);
+    bench.pick('contactor',target);
   } else if(target.id==='restore-ev') {
     circuit={...circuit,lvBatteryOk:true,hvFaultActive:false,driveMode:'park'};
-    part('contactor',target);
+    bench.pick('contactor',target);
   } else return;
   render();
   if(target.id==='restore-ev') $('#fault-lv').focus({preventScroll:true});
@@ -381,21 +378,9 @@ root.addEventListener('input',event=>{
   else return;
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true)) return;
-  if(event.key==='Escape'&&selectedPart) {
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  } else if(event.target===host&&['ArrowLeft','ArrowRight','Home'].includes(event.key)) {
-    const ids=Object.keys(views) as EvView[];
-    cameraView=event.key==='Home'?'overview':ids[(ids.indexOf(cameraView)+(event.key==='ArrowRight'?1:3))%ids.length];
-  } else return;
-  event.preventDefault();
-  render();
-});
 
-const modeKeys=rovingGroup($('.ev-tabs'),{items:'[data-mode]',columns:()=>innerWidth<=480?2:4});
+
+const modeKeys=rovingGroup($('.ev-tabs'),{items:'[data-mode]',columns:()=>innerWidth<=540?2:4});
 const quizKeys=[$('[data-question]').parentElement!, ...$$('[data-quiz-panel] .ev-options')].map(
   element=>rovingGroup(element,{items:'button'})
 );
@@ -404,17 +389,12 @@ function fromParent(event:MessageEvent) {
   if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='exhibit-cancel-input') scene?.cancel();
 }
 window.addEventListener('message',fromParent);
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 window.addEventListener('pagehide',event=>{
   if(event.persisted) {scene?.cancel();return;}
   disposed=true;
   cleanupInputs();
   modeKeys.destroy();
   quizKeys.forEach(group=>group.destroy());
-  resize.disconnect();
   window.removeEventListener('message',fromParent);
   scene?.dispose();
 });
@@ -427,9 +407,9 @@ Object.defineProperty(window,'evCircuitDemo',{value:Object.freeze({
 changeMode(1);
 void import('./ev-circuit-3d').then(({createEvCircuit3D})=>{
   if(disposed) return;
-  scene=createEvCircuit3D(host,id=>{part(id,host);render();});
+  scene=createEvCircuit3D(host,id=>{bench.pick(id,host);render();});
   scene.setActive(mode!==3);
   render();
 }).catch(()=>{
-  if(!disposed) $('#no-webgl').hidden=false;
+  if(!disposed) bench.fallback();
 });

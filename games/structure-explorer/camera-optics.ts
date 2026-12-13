@@ -1,4 +1,5 @@
-import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench, revealLabel } from './bench';
+import { rovingGroup } from '../../packages/ui/input';
 import { cameraMaterialLabels, cameraParts } from './data/camera-optics-parts';
 import {
   applyCameraAction, CAMERA_QUIZ_QUESTIONS, checkCameraQuizAnswer, createCameraState, deriveCameraSnapshot,
@@ -29,8 +30,7 @@ const safety = '绝不能透过相机镜头或放大镜看太阳，也别把镜�
 
 const root = document.querySelector<HTMLElement>('.cam-page')!;
 const poster = root.querySelector<HTMLElement>('.stage-poster')!;
-const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-const $$ = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+const { $, $$, setText, pressed } = benchElements(root);
 const choice = (key:string,value:string|number,name:string) =>
   `<button type="button" data-${key}="${value}" aria-pressed="false">${name}</button>`;
 const command = (action:string,name:string) => `<button type="button" data-action="${action}">${name}</button>`;
@@ -126,12 +126,21 @@ scenePanel.innerHTML = `
 <div class="cam-options cam-views" role="group" aria-label="切换视角">${Object.entries(views).map(([id,label])=>choice('view',id,label)).join('')}</div>
 <div class="cam-stage" id="camera-stage" tabindex="0" role="group" aria-label="微单相机三维剖面。点部件或用下方按钮查看。方向键切换视角。"></div>
 <p class="cam-note" id="no-webgl" role="status" hidden>三维暂时打不开，还能用按钮、照片和原理图做实验。</p>
-<div class="cam-options cam-shell" role="group" aria-label="外壳透视">${[0,30,65,100].map(value=>choice('reveal',value,`${value}%`)).join('')}</div>
+<div class="cam-options cam-shell" role="group" aria-label="外壳透视">${[0,30,65,100].map(value=>choice('reveal',value,revealLabel(value))).join('')}</div>
 <div class="cam-options cam-parts" role="group" aria-label="查看相机部件">${Object.entries(cameraParts).map(([id,part])=>choice('part',id,part.label)).join('')}</div>`;
 
 $('#overview-slot').append(scenePanel);
 const host = $('#camera-stage');
-host.append(poster);
+const bench = setupBench(host, poster, cameraParts, views, [
+  ['convex-lens-group', '凸透镜', 348, 193, 'lens-cutaway'],
+  ['shutter-and-cmos', '感光芯片', 659, 193, 'sensor-closeup'],
+  ['aperture-iris', '光圈', 563, 205, 'lens-cutaway'],
+  ['screen-and-processor', '机背屏幕', 692, 290, 'back-screen'],
+], (id, level, view) => {
+  selectedPart = id;
+  shellReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let camera = createCameraState();
@@ -139,7 +148,6 @@ let mode: Mode = 1;
 let cameraView: CameraView = 'overview';
 let shellReveal = 65;
 let selectedPart: CameraPartId | null = null;
-let partOpener: HTMLElement | null = null;
 let diagram: Diagram = 'lens';
 let question: Question = 1;
 let currentFault: keyof typeof faults | null = null;
@@ -307,12 +315,6 @@ function bayerDiagram() {
     ${caption(111,371,'一红、两绿、一蓝',ink)}${caption(359,371,'把光变成电信号',ink)}${caption(600,371,'合成彩色像素',ink)}`);
 }
 
-function setText(node:HTMLElement,value:string) {
-  if(node.textContent!==value) node.textContent=value;
-}
-function pressed(selector:string,active:(node:HTMLElement)=>boolean) {
-  for(const node of $$(selector)) node.setAttribute('aria-pressed',String(active(node)));
-}
 function describe(s:CameraSnapshot) {
   if(s.exposureStatus==='cap-dark') return '镜头盖挡住了光。摘下盖子，芯片才会收到画面。';
   if(s.exposureStatus==='shutter-stuck') return '快门帘没有打开，光照不到芯片。让快门恢复，再试拍一次。';
@@ -337,6 +339,7 @@ function renderQuiz() {
   setText(feedback,`${result.correct?'答对了。':'再想一想。'}${result.message}`);
 }
 function render() {
+  bench.sync(selectedPart, shellReveal, mode);
   const s=deriveCameraSnapshot(camera);
   const destination=mode===2?'#cam-panel-2':mode===4?'#cam-panel-4':'';
   if(destination){
@@ -413,10 +416,6 @@ function changeMode(next:Mode) {
   render();
 }
 function update(action:CameraAction){camera=applyCameraAction(camera,action);}
-function selectPart(id:CameraPartId,opener:HTMLElement){
-  selectedPart=id;
-  partOpener=opener;
-}
 
 root.addEventListener('input',event=>{
   if(!(event.target instanceof HTMLInputElement))return;
@@ -435,7 +434,7 @@ root.addEventListener('click',event=>{
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
   if(data.view) cameraView=data.view as CameraView;
   else if(data.reveal) shellReveal=Number(data.reveal);
-  else if(data.part) selectPart(data.part as CameraPartId,target);
+  else if(data.part) bench.pick(data.part as CameraPartId, target, true);
   else if(data.aperture) update({type:'set-aperture',fStop:Number(data.aperture) as CameraAperture});
   else if(data.shutter) update({type:'set-shutter',denominator:Number(data.shutter) as CameraShutter});
   else if(data.toggle){
@@ -460,40 +459,18 @@ root.addEventListener('click',event=>{
   } else return;
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true))return;
-  if(event.key==='Escape'&&selectedPart){
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  } else if(event.target===host&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
-    const items=Object.keys(views) as CameraView[];
-    if(event.key==='Home') cameraView='overview';
-    else if(event.key==='End') shellReveal=100;
-    else{
-      const offset=event.key==='ArrowRight'?1:items.length-1;
-      cameraView=items[(items.indexOf(cameraView)+offset)%items.length];
-    }
-  } else return;
-  event.preventDefault();
-  render();
-});
+
 const roving=[
-  rovingGroup($('.cam-tabs'),{items:'button',columns:()=>innerWidth<=480?2:4}),
-  rovingGroup($('.cam-views'),{items:'button',columns:()=>innerWidth<=480?2:4}),
+  rovingGroup($('.cam-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.cam-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.cam-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.cam-shell,.cam-parts,.cam-numeric,#diagram-choices,#question-choices,[data-quiz-panel] .cam-options')
     .map(group=>rovingGroup(group,{items:'button'})),
 ];
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 window.addEventListener('pagehide',event=>{
   scene?.setActive(false);
   if(event.persisted)return;
   disposed=true;
-  resize.disconnect();
   roving.forEach(group=>group.destroy());
   scene?.destroy();
 });
@@ -511,11 +488,11 @@ void import('./camera-optics-3d').then(({mountCamera3d})=>{
   if(disposed)return;
   scene=mountCamera3d(host,id=>{
     if(mode!==1)return;
-    selectPart(id,host);
+    bench.pick(id,host);
     render();
   },paintPhoto);
   scene.setActive(mode!==3);
   render();
 }).catch(()=>{
-  if(!disposed) $('#no-webgl').hidden=false;
+  if(!disposed) bench.fallback();
 });

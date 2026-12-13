@@ -3,9 +3,9 @@
   background: var(--ed-bg);
 }
 .structure-explorer {
-  max-width: 1120px;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 40px 32px 56px;
+  padding: 20px 24px 48px;
   color: var(--ed-ink);
   font-family: var(--ed-font-sans);
   line-height: 1.6;
@@ -42,7 +42,7 @@
   text-underline-offset: 4px;
 }
 .structure-intro {
-  padding: 26px 0 18px;
+  padding: 18px 0 16px;
 }
 .structure-intro h2 {
   margin: 0;
@@ -149,7 +149,7 @@
   outline-offset: 3px;
 }
 .structure-explorer:not([data-structure-view="directory"]) {
-  padding-top: 12px;
+  padding-top: 3px;
 }
 .structure-explorer:not([data-structure-view="directory"]) .structure-header {
   padding-bottom: 6px;
@@ -157,7 +157,7 @@
 .structure-explorer:not([data-structure-view="directory"]) .structure-header h1 {
   font-size: clamp(22px, 3vw, 30px);
 }
-.structure-exhibit { margin-top: 10px; }
+.structure-exhibit { margin-top: 0; }
 .structure-exhibit iframe {
   display: block;
   width: 100%;
@@ -167,7 +167,7 @@
 }
 .structure-footer {
   border-top: 1px solid var(--ed-hairline);
-  padding-top: 12px;
+  padding-top: 3px;
 }
 .structure-materials {
   margin-top: 38px;
@@ -238,9 +238,9 @@
 }
 @media (min-width: 1000px) {
   .structure-catalog { gap: 14px 22px; }
-  .structure-card img { height: 110px; }
+  .structure-card img { height: clamp(132px, 17vh, 175px); }
   .structure-card > div { padding: 10px 16px; }
-  .structure-card h2 { font-size: 22px; line-height: 1.25; }
+  .structure-card h2 { font-size: 19px; line-height: 1.4; }
   .structure-card p { margin: 4px 0 5px; font-size: 14px; line-height: 1.45; }
   .structure-card-action { min-height: 26px; font-size: 14px; }
 }

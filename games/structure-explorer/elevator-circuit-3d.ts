@@ -1,5 +1,6 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
-import { StudioStage } from './studio-stage';
+import { StudioStage, manageScene } from './studio-stage';
 import { carX, createElevatorGeometry, floorY, machineY, type ElevatorPartId, type Point } from './elevator-circuit-geometry';
 
 export type { ElevatorPartId } from './elevator-circuit-geometry';
@@ -54,7 +55,7 @@ const beadCount = 75;
 const beadSize = new THREE.Vector3(0, 1, 0);
 
 export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPartId) => void) {
-  const studio = new StudioStage(host, resize);
+  const studio = new StudioStage(host, () => life.resize());
   const scene = createElevatorGeometry();
   const { root, jaws, carDoors, hallDoors, hallDoorFaces, facade, shaftMaterial, cabinLamp, panelLamp, brakeLamp, curtain, powerRoute, weakRoute, driveRail } = scene;
   const canvas = studio.canvas;
@@ -90,34 +91,20 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
   root.add(outline);
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const ray = new THREE.Raycaster();
   const target = new THREE.Vector3();
-  const pointer = new THREE.Vector2();
   const drawPose = new THREE.Object3D();
   const position = new THREE.Vector3();
   const direction = new THREE.Vector3();
   const powerColor = new THREE.Color('#ffac79');
   const signalColor = new THREE.Color('#9de4d7');
 
-  const events = new AbortController();
-  const listenerOptions = { signal: events.signal };
   let state: ElevatorSceneState | undefined;
   let currentView = viewAt('overview', 1);
   let fromView = currentView;
   let reveal = 65, revealFrom = 65, revealStart = 0, viewStart = 0, doorsStart = 0, phase = 0, previousTime = 0;
   let carDoorOpen = 0, carDoorFrom = 0, carDoorTo = 0;
   const landOpen = [0, 0, 0, 0], landFrom = [...landOpen], landTo = [...landOpen];
-  let visible = true, active = true, contextLost = false, destroyed = false, blurred = false;
-  let pressed: { id: number; x: number; y: number } | undefined;
-  let renderer: THREE.WebGLRenderer | undefined;
-  facade.onAfterRender = current => { renderer = current; };
-  root.traverse(object => {
-    if (object instanceof THREE.Mesh && object.visible) object.onAfterRender = current => { renderer = current; };
-  });
-
-  function shouldDraw() {
-    return Boolean(state && active && !contextLost && !destroyed && !document.hidden && ((visible && !blurred) || !host.dataset.threeReady) && host.clientWidth && host.clientHeight);
-  }
+  function shouldDraw() { return state && life.drawable(); }
 
   function renderBeads(reading: ElevatorSceneState, now: number) {
     const rolling = reading.moving;
@@ -214,36 +201,23 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
     }
     outline.visible = Boolean(reading.selectedPart && (reveal > 14 || reading.cameraView === 'machine'));
 
-    root.rotation.set(currentView.pitch, currentView.yaw, 0);
+    root.rotation.set(currentView.pitch + orbit.pitch, currentView.yaw + orbit.yaw, 0);
     root.position.copy(target.set(...currentView.target).applyQuaternion(root.quaternion)).negate();
     const aspect = Math.max(.3, host.clientWidth / host.clientHeight);
     const height = Math.max(currentView.height, currentView.width / aspect);
-    studio.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, outline);
     studio.contact({ x: -.24, y: -4.75, width: 6.5, height: 1.39, opacity: reading.cameraView === 'overview' ? .80 : 0, angle: -.05 });
 
     const flowing = renderBeads(reading, now);
     studio.render();
-    host.dataset.threeReady = 'true';
-    if (renderer) {
-      const { calls, triangles, frame } = renderer.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(frame);
-    }
 
-    if (!reducedMotion.matches && !blurred && visible && (flowing || doorsStart || viewStart || revealStart)) studio.requestFrame(draw);
-  }
-
-  function resize() {
-    if (!shouldDraw()) return;
-    studio.resize();
-    draw();
+    if (!reducedMotion.matches && life.live() && (flowing || doorsStart || viewStart || revealStart)) studio.requestFrame(draw);
   }
 
   function update(next: ElevatorSceneState) {
-    if (destroyed) return;
+    if (life.disposed) return;
     const changed = performance.now();
-    const animate = Boolean(state && !reducedMotion.matches && active && visible);
+    const animate = Boolean(state && !reducedMotion.matches && life.live());
     if (next.shaftReveal !== state?.shaftReveal) {
       revealFrom = reveal;
       revealStart = animate ? changed : 0;
@@ -251,7 +225,7 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
     if (next.cameraView !== state?.cameraView) {
       fromView = currentView;
       viewStart = animate ? changed : 0;
-      pressed = undefined;
+      orbit.reset();
     }
     const openCar = next.doorsOpen || !next.effectiveCarDoorClosed;
     const atLanding = Math.abs(Math.round(next.carFloor) - next.carFloor) < .005;
@@ -269,101 +243,22 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
     if (shouldDraw()) studio.requestFrame(draw);
   }
 
-  function stop() {
-    pressed = undefined;
-    previousTime = 0;
-    studio.cancelFrame();
-  }
-
-  function freeze() {
-    blurred = true;
-    stop();
-  }
-
-  function resume() {
-    blurred = false;
-    if (shouldDraw()) studio.requestFrame(draw);
-  }
-
-  function pick(event: PointerEvent) {
-    if (!pressed || event.pointerId !== pressed.id) return;
-    const { x, y } = pressed;
-    pressed = undefined;
-    if (Math.hypot(event.clientX - x, event.clientY - y) > 9) return;
-    const bounds = canvas.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
-    pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
-    ray.setFromCamera(pointer, studio.camera);
+  const orbit = orbitControls(host, studio, draw, ray => {
     const hit = ray.intersectObjects([...pickHitBoxes.values()], false)[0]?.object;
     for (const [id, candidate] of pickHitBoxes) {
       if (candidate === hit && (reveal > 14 || state?.cameraView === 'machine')) onSelect(id);
     }
-  }
-
-  const intersection = new IntersectionObserver(records => {
-    visible = Boolean(records.at(-1)?.isIntersecting);
-    if (visible && shouldDraw()) studio.requestFrame(draw);
-    else stop();
   });
-  intersection.observe(host);
-
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !active || contextLost) return;
-    pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
-  }, listenerOptions);
-  canvas.addEventListener('pointermove', event => {
-    if (pressed && event.pointerId === pressed.id && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 9) pressed = undefined;
-  }, listenerOptions);
-  canvas.addEventListener('pointerup', pick, listenerOptions);
-  canvas.addEventListener('pointercancel', () => { pressed = undefined; }, listenerOptions);
-  canvas.addEventListener('lostpointercapture', () => { pressed = undefined; }, listenerOptions);
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    contextLost = true;
-    delete host.dataset.threeReady;
-    stop();
-  }, listenerOptions);
-  canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    studio.restoreEnvironment();
-    resize();
-  }, listenerOptions);
-  window.addEventListener('scroll', () => { pressed = undefined; }, { ...listenerOptions, passive: true });
-  window.addEventListener('blur', freeze, listenerOptions);
-  window.addEventListener('focus', resume, listenerOptions);
-  window.addEventListener('pagehide', event => { if (event.persisted) freeze(); else destroy(); }, listenerOptions);
-  window.addEventListener('pageshow', event => { if (event.persisted) resume(); }, listenerOptions);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze(); else resume(); }, listenerOptions);
-  reducedMotion.addEventListener('change', () => {
-    viewStart = revealStart = doorsStart = 0;
-    if (shouldDraw()) studio.requestFrame(draw);
-  }, listenerOptions);
-
-  function destroy() {
-    if (destroyed) return;
-    destroyed = true;
-    stop();
-    events.abort();
-    intersection.disconnect();
-    delete host.dataset.threeReady;
-    delete host.dataset.renderFrame;
-    delete host.dataset.drawCalls;
-    delete host.dataset.triangles;
-    // One may be detached from the mesh after switching motion preferences.
-    const detached = beads.geometry === arrowsGeometry ? beadGeometry : arrowsGeometry;
-    detached.dispose();
-    studio.dispose();
-  }
-
-  studio.resize();
-  return {
-    update,
-    destroy,
-    setActive(next: boolean) {
-      active = next;
-      if (next) resize();
-      else stop();
+  const life = manageScene(host, studio, {
+    draw, motion: reducedMotion,
+    pause() { orbit.cancel(); previousTime = 0; },
+    settle() { viewStart = revealStart = doorsStart = 0; },
+    cleanup() {
+      // One may be detached from the mesh after switching motion preferences.
+      const detached = beads.geometry === arrowsGeometry ? beadGeometry : arrowsGeometry;
+      detached.dispose();
+      orbit.dispose();
     },
-  };
+  });
+  return { update, destroy: life.destroy, setActive: life.setActive };
 }

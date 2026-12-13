@@ -1,5 +1,6 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
-import { StudioStage } from './studio-stage';
+import { StudioStage, manageScene } from './studio-stage';
 import { createFridgeGeometry, type FridgePartId, type Point } from './fridge-cooling-geometry';
 
 export type { FridgePartId } from './fridge-cooling-geometry';
@@ -47,7 +48,7 @@ const particleCount = 74;
 const doorAngle = 14 * Math.PI / 180;
 
 export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) => void) {
-  const stage = new StudioStage(host, resize);
+  const stage = new StudioStage(host, () => life.resize());
   const model = createFridgeGeometry();
   const { root, shell, housingMaterial, doorPaint, fridgeDoor, wall, innerLiner, compressor, soup, pipes, parts, temperatures } = model;
   const canvas = stage.canvas;
@@ -92,7 +93,6 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
   root.add(outline);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
   const pose = new THREE.Object3D(), targetPoint = new THREE.Vector3(), tangent = new THREE.Vector3();
   const tint = new THREE.Color();
   const hot = new THREE.Color('#ec825f'), coolAir = new THREE.Color('#75b1bc'), warmAir = new THREE.Color('#ce815b');
@@ -103,17 +103,7 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
   let current = views.overview, sourceView = current;
   let viewStart = 0, shellStart = 0, doorStart = 0, last = 0, elapsed = 0;
   let reveal = 65, sourceReveal = 65, door = 0, sourceDoor = 0;
-  let active = true, visible = true, blurred = false, contextLost = false, disposed = false;
-  let track: { id: number; x: number; y: number } | undefined;
-  let renderer: THREE.WebGLRenderer | undefined;
-  shell.onAfterRender = ref => { renderer = ref; };
-  compressor.onAfterRender = ref => { renderer = ref; };
-  for (const pipe of pipes) pipe.mesh.onAfterRender = ref => { renderer = ref; };
-
-  function drawable() {
-    return Boolean(state && active && !disposed && !document.hidden && !contextLost &&
-      ((visible && !blurred) || !host.dataset.threeReady) && host.clientWidth && host.clientHeight);
-  }
+  function drawable() { return state && life.drawable(); }
 
   function moveRefrigerant(now: number, running: boolean, heat: number) {
     const animated = running && !reduced.matches;
@@ -128,7 +118,7 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
       const pipe = pipes[section];
       const t = (distance - lengths[section]) / pipe.length;
       pipe.curve.getPointAt(t, pose.position);
-      const rear = Math.cos(current.yaw) < 0;
+      const rear = Math.cos(current.yaw + orbit.yaw) < 0;
       pose.position.z += rear ? -.036 : .035;
       const size = section === 3 ? .022 : .043;
       pose.scale.setScalar(size * (animated ? 1 : 2.10));
@@ -159,11 +149,11 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
       ambient.setMatrixAt(count, pose.matrix);
       ambient.setColorAt(count++, color);
     }
-    if (!reading.doorClosed && Math.cos(current.yaw) > .15) {
+    if (!reading.doorClosed && Math.cos(current.yaw + orbit.yaw) > .15) {
       for (const y of [2.83, 3.154, 3.46]) arrow([-1.415, y, 1.49], [.72, 0, -.9], .119, warmAir);
       for (const y of [1.29, 1.60, 1.87]) arrow([-1.43, y, 1.64], [-.53, -.24, .88], .103, coolAir);
     }
-    if (!reading.rearClear && Math.cos(current.yaw) < -.3) {
+    if (!reading.rearClear && Math.cos(current.yaw + orbit.yaw) < -.3) {
       for (const x of [-.82, 0, .82]) {
         for (const y of [3.93, 5.23]) arrow([x, y, -1.24], [.04, .94, -.12], .108, hot);
       }
@@ -217,39 +207,27 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
       outline.scale.set(...shown.size).multiplyScalar(1.07);
     }
 
-    root.rotation.set(current.pitch, current.yaw, 0);
+    root.rotation.set(current.pitch + orbit.pitch, current.yaw + orbit.yaw, 0);
     root.position.copy(targetPoint.set(...current.center).applyQuaternion(root.quaternion)).negate();
     const aspect = Math.max(.3, host.clientWidth / host.clientHeight);
     const height = Math.max(current.height, current.width / aspect);
-    stage.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, outline);
     const close = reading.cameraView === 'compressor-closeup';
     stage.contact({ x: .07, y: close ? -.86 : -3.08, width: 4.8, height: 1.12, opacity: close ? .33 : .75, angle: .086 });
     const flowing = moveRefrigerant(now, reading.plugged && reading.compressorRunning, heat);
     showAir(reading);
     stage.render();
-    host.dataset.threeReady = 'true';
-    if (renderer) {
-      const { calls, triangles, frame } = renderer.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(frame);
-    }
-    if (!reduced.matches && visible && !blurred && (viewStart || shellStart || doorStart || flowing)) stage.requestFrame(draw);
+    if (!reduced.matches && life.live() && (viewStart || shellStart || doorStart || flowing)) stage.requestFrame(draw);
   }
 
-  function resize() {
-    if (!drawable()) return;
-    stage.resize();
-    draw();
-  }
   function update(next: FridgeSceneState) {
-    if (disposed) return;
-    const animate = Boolean(state && next.plugged && visible && active && !reduced.matches);
+    if (life.disposed) return;
+    const animate = Boolean(state && next.plugged && life.live() && !reduced.matches);
     const now = performance.now();
     if (state?.cameraView !== next.cameraView) {
       sourceView = current;
       viewStart = animate ? now : 0;
-      track = undefined;
+      orbit.reset();
     }
     if (state?.shellReveal !== next.shellReveal) {
       sourceReveal = reveal;
@@ -267,96 +245,23 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
     if (drawable()) stage.requestFrame(draw);
   }
 
-  function pause() {
-    track = undefined;
-    last = 0;
-    stage.cancelFrame();
-  }
-
-  const events = new AbortController();
-  const options = { signal: events.signal };
-  const intersection = new IntersectionObserver(records => {
-    visible = Boolean(records.at(-1)?.isIntersecting);
-    if (visible && drawable()) stage.requestFrame(draw);
-    else pause();
-  });
-  intersection.observe(host);
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !active || contextLost) return;
-    track = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
-  }, options);
-  canvas.addEventListener('pointermove', event => {
-    if (track?.id === event.pointerId && Math.hypot(event.clientX - track.x, event.clientY - track.y) > 8) track = undefined;
-  }, options);
-  canvas.addEventListener('pointerup', event => {
-    if (track?.id !== event.pointerId) return;
-    const { x, y } = track;
-    track = undefined;
-    if (Math.hypot(event.clientX - x, event.clientY - y) > 8) return;
-    const r = canvas.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) return;
-    pointer.set((event.clientX - r.left) / r.width * 2 - 1, 1 - (event.clientY - r.top) / r.height * 2);
-    ray.setFromCamera(pointer, stage.camera);
-    const rear = Math.cos(current.yaw) < -.15;
+  const orbit = orbitControls(host, stage, draw, ray => {
+    const rear = Math.cos(current.yaw + orbit.yaw) < -.15;
     const hit = ray.intersectObjects(pickBoxes, false).find(result => {
       const part = result.object.userData.id;
       if (reveal < 22) return part === 'foam-and-gasket';
       return rear || part !== 'condenser-grid';
     });
     if (hit) onSelect(hit.object.userData.id as FridgePartId);
-  }, options);
-  canvas.addEventListener('pointercancel', () => { track = undefined; }, options);
-  canvas.addEventListener('lostpointercapture', () => { track = undefined; }, options);
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    contextLost = true;
-    pause();
-    delete host.dataset.threeReady;
-  }, options);
-  canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    stage.restoreEnvironment();
-    resize();
-  }, options);
-  function freeze() { blurred = true; pause(); }
-  function resume() {
-    blurred = false;
-    if (drawable()) stage.requestFrame(draw);
-  }
-  window.addEventListener('blur', freeze, options);
-  window.addEventListener('focus', resume, options);
-  window.addEventListener('pagehide', event => { if (event.persisted) freeze(); else destroy(); }, options);
-  window.addEventListener('pageshow', event => { if (event.persisted) resume(); }, options);
-  window.addEventListener('scroll', () => { track = undefined; }, { ...options, passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze(); else resume(); }, options);
-  reduced.addEventListener('change', () => {
-    viewStart = shellStart = doorStart = 0;
-    if (drawable()) stage.requestFrame(draw);
-  }, options);
-
-  function destroy() {
-    if (disposed) return;
-    disposed = true;
-    pause();
-    events.abort();
-    intersection.disconnect();
-    delete host.dataset.threeReady;
-    delete host.dataset.drawCalls;
-    delete host.dataset.triangles;
-    delete host.dataset.renderFrame;
-    if (beads.geometry === arrowGeometry) dotsGeometry.dispose();
-    stage.dispose();
-  }
-
-  stage.resize();
-  return {
-    update,
-    destroy,
-    setActive(next: boolean) {
-      active = next;
-      if (next) resize();
-      else pause();
+  });
+  const life = manageScene(host, stage, {
+    draw, motion: reduced,
+    pause() { orbit.cancel(); last = 0; },
+    settle() { viewStart = shellStart = doorStart = 0; },
+    cleanup() {
+      if (beads.geometry === arrowGeometry) dotsGeometry.dispose();
+      orbit.dispose();
     },
-  };
+  });
+  return { update, destroy: life.destroy, setActive: life.setActive };
 }

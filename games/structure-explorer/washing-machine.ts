@@ -1,4 +1,5 @@
-import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench, revealLabel } from './bench';
+import { rovingGroup } from '../../packages/ui/input';
 import { washingMaterialLabels, washingParts } from './data/washing-machine-parts';
 import {
   applyWashingAction, checkWashingQuizAnswer, createWashingState, deriveWashingSnapshot, WASHING_QUIZ_QUESTIONS,
@@ -30,8 +31,7 @@ const safety = '运行中、内筒还在转或里面有水时，别硬扳门把�
 
 const root = document.querySelector<HTMLElement>('.wm-page')!;
 const poster = root.querySelector<HTMLElement>('.stage-poster')!;
-const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-const $$ = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+const { $, $$, setText, pressed } = benchElements(root);
 const choice = (key: string, value: string | number, name: string) =>
   `<button type="button" data-${key}="${value}" aria-pressed="false">${name}</button>`;
 const command = (action: string, name: string) =>
@@ -111,11 +111,20 @@ scenePanel.innerHTML = `
 <div class="wm-options wm-views" role="group" aria-label="切换视角">${Object.entries(views).map(([id,label])=>choice('camera-view',id,label)).join('')}</div>
 <div class="wm-stage" id="washing-stage" tabindex="0" role="group" aria-label="滚筒洗衣机三维剖面。点部件或用下方按钮查看。方向键切换视角。"></div>
 <p class="wm-note" id="no-webgl" role="status" hidden>三维暂时打不开，还能用按钮和原理图做实验。</p>
-<div class="wm-options wm-shell" role="group" aria-label="外壳透视">${[0,30,65,100].map(value=>choice('reveal',value,`${value}%`)).join('')}</div>
+<div class="wm-options wm-shell" role="group" aria-label="外壳透视">${[0,30,65,100].map(value=>choice('reveal',value,revealLabel(value))).join('')}</div>
 <div class="wm-options wm-parts" role="group" aria-label="查看洗衣机部件">${Object.entries(washingParts).map(([id,part])=>choice('part',id,part.label)).join('')}</div>`;
 $('#overview-slot').append(scenePanel);
 const host = $('#washing-stage');
-host.append(poster);
+const bench = setupBench(host, poster, washingParts, views, [
+  ['counterweight-and-springs', '减震弹簧', 311, 169, 'overview'],
+  ['air-tube-and-valve', '气压管', 612, 180, 'air-tube-side'],
+  ['drum-and-lifters', '内筒', 410, 236, 'drum-closeup'],
+  ['door-lock-and-pump', '排水泵', 525, 357, 'base-pump'],
+], (id, level, view) => {
+  selectedPart = id;
+  shellReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let machine = createWashingState();
@@ -123,7 +132,6 @@ let mode: Mode = 1;
 let cameraView: WashingView = 'overview';
 let shellReveal = 65;
 let selectedPart: WashingPartId | null = null;
-let partOpener: HTMLElement | null = null;
 let diagram: Diagram = 'pressure';
 let question: Question = 1;
 let displayedPart: WashingPartId | undefined;
@@ -132,13 +140,7 @@ let scene: ReturnType<typeof mountWashing3d> | undefined;
 let disposed = false;
 const slots = {1:'#overview-slot', 2:'#flow-slot', 4:'#fault-slot'} as const;
 
-function setText(element: HTMLElement, value: string) {
-  if (element.textContent !== value) element.textContent = value;
-}
 
-function pressed(selector: string, active: (node: HTMLElement) => boolean) {
-  for (const node of $$(selector)) node.setAttribute('aria-pressed', String(active(node)));
-}
 
 function svg(label: string, height: number, content: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${height}" role="img" aria-label="${label}">${content}</svg>`;
@@ -242,6 +244,7 @@ function renderQuiz() {
 }
 
 function render() {
+  bench.sync(selectedPart, shellReveal, mode);
   const s = deriveWashingSnapshot(machine);
   const report = {
     stage: stages[s.stage], water: `${s.waterLevelPct.toFixed(0)}%`, pressure: `${s.airTubePressureKpa.toFixed(2)} kPa`,
@@ -305,10 +308,6 @@ function changeMode(next: Mode) {
 function update(action: WashingAction) {
   machine = applyWashingAction(machine, action);
 }
-function selectPart(id: WashingPartId, opener: HTMLElement) {
-  selectedPart = id;
-  partOpener = opener;
-}
 
 root.addEventListener('click', event=>{
   if (!(event.target instanceof Element)) return;
@@ -321,7 +320,7 @@ root.addEventListener('click', event=>{
   }
   if (data.cameraView) cameraView = data.cameraView as WashingView;
   else if (data.reveal) shellReveal = Number(data.reveal);
-  else if (data.part) selectPart(data.part as WashingPartId, target);
+  else if (data.part) bench.pick(data.part as WashingPartId, target, true);
   else if (data.temperature && deriveWashingSnapshot(machine).washTempC !== Number(data.temperature)) update({type:'toggle',field:'warmWash'});
   else if (data.diagram) diagram = data.diagram as Diagram;
   else if (data.question) question = Number(data.question) as Question;
@@ -353,40 +352,18 @@ root.addEventListener('click', event=>{
   } else return;
   render();
 });
-root.addEventListener('keydown', event=>{
-  if (ignoreGameKey(event,root,true)) return;
-  if (event.key === 'Escape' && selectedPart) {
-    selectedPart = null;
-    partOpener?.focus({preventScroll:true});
-    partOpener = null;
-  } else if (event.target === host && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
-    const options = Object.keys(views) as WashingView[];
-    if (event.key === 'Home') cameraView = 'overview';
-    else if (event.key === 'End') shellReveal = 100;
-    else {
-      const offset = event.key === 'ArrowRight' ? 1 : options.length - 1;
-      cameraView = options[(options.indexOf(cameraView)+offset)%options.length];
-    }
-  } else return;
-  event.preventDefault();
-  render();
-});
+
 const roving = [
-  rovingGroup($('.wm-tabs'), {items:'button', columns:()=>innerWidth <= 480 ? 2 : 4}),
-  rovingGroup($('.wm-views'), {items:'button', columns:()=>innerWidth <= 480 ? 2 : 4}),
+  rovingGroup($('.wm-tabs'), {items:'button', columns:()=>innerWidth <= 540 ? 2 : 4}),
+  rovingGroup($('.wm-views'), {items:'button', columns:()=>4}),
   rovingGroup($('.wm-fault-switches'), {items:'button', columns:()=>2}),
   ...$$('.wm-shell,.wm-parts,.wm-flow-actions,#temperature-choices,#diagram-choices,#question-choices,[data-quiz-panel] .wm-options')
     .map(group=>rovingGroup(group,{items:'button'})),
 ];
-const resize = new ResizeObserver(()=>{
-  if (window.parent !== window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)}, location.origin);
-});
-resize.observe(root);
 window.addEventListener('pagehide', event=>{
   scene?.setActive(false);
   if (event.persisted) return;
   disposed = true;
-  resize.disconnect();
   roving.forEach(group=>group.destroy());
   scene?.destroy();
 });
@@ -407,11 +384,11 @@ void import('./washing-machine-3d').then(({mountWashing3d})=>{
   if (disposed) return;
   scene = mountWashing3d(host, id=>{
     if (mode !== 1) return;
-    selectPart(id,host);
+    bench.pick(id,host);
     render();
   });
   scene.setActive(mode !== 3);
   render();
 }).catch(()=>{
-  if (!disposed) $('#no-webgl').hidden = false;
+  if (!disposed) bench.fallback();
 });

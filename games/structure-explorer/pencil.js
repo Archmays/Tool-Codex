@@ -110,18 +110,19 @@ const microIllustration = `
 $('.page').innerHTML = `
 <header><h1>没有墨水，铅笔怎样留下黑线？</h1><p class="intro">拆开铅笔，找找它的材料从哪来，再动手写一写、擦一擦。</p></header>
 <nav class="tabs" aria-label="选择演示"><button class="selected" data-mode="0" aria-pressed="true">1 拆开看</button><button data-mode="1" tabindex="-1" aria-pressed="false">2 材料从哪来</button><button data-mode="2" tabindex="-1" aria-pressed="false">3 比一比</button><button data-mode="3" tabindex="-1" aria-pressed="false">4 擦一擦</button></nav>
-<p id="question" class="question">真正写字的是哪部分？外面的木壳又帮了什么忙？</p>
+<p id="question" class="question">点“拆开铅笔”，找找从笔尖一直通到笔尾的笔芯。</p>
 <div id="exploration-grid" class="grid"><section aria-label="铅笔探索台"><div class="card iso-plate">
-<div class="figure-head"><span id="scene-title">结构观察台</span><button id="expand-view">扩大查看</button></div>
+<div class="figure-head"><span id="scene-title">结构观察台</span><button id="expand-view">大图观察</button></div>
 <div id="view-buttons" data-for="0" class="control-row" role="group" aria-label="观察视图">${Object.entries(views).map(([id, name]) => `<button data-view="${id}" aria-pressed="${id === 'assembled'}">${name}</button>`).join('')}</div>
 <div id="stage-home"><div id="stage" class="iso-stage" tabindex="0" role="group" aria-label="铅笔操作区。书写和擦除模式左右键移动，起点键回到起点，终点键到终点。结构中选择旋转或平移后拖动，滚轮或双指缩放。方向键旋转，加减键缩放，起点键复位，终点键拆开。"><div id="structure"><div id="three-host"><div id="part-labels" aria-hidden="true"></div></div><div class="drag-mode-controls" role="group" aria-label="拖动方式"><span>拖动方式</span><button id="drag-rotate" aria-pressed="true">旋转</button><button id="drag-pan" aria-pressed="false">平移</button><button id="toggle-labels" aria-pressed="false">显示标签</button></div><p id="cut-caption" class="cut-caption" hidden></p><p id="three-error" role="status" hidden>三维画面暂时不可用，请重新载入页面。</p></div>
 <div id="contact" hidden><svg id="paper-scene" viewBox="0 0 760 430" role="img" aria-label="铅笔或橡皮沿纸面移动，保留笔迹与橡皮屑。"><defs><pattern id="paper-texture" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M1 5l6 -1m4 6l5 -2" stroke="#bcb9aa" opacity=".17" stroke-width=".7"/></pattern></defs><path d="M48 58H712V367H48Z" fill="#fdfcf7" stroke="#c5c8ba" stroke-width="2"/><path d="M48 58H712V367H48Z" fill="url(#paper-texture)"/><g id="marks"></g><g id="crumbs"></g>${paperTools}</svg></div></div></div>
-<div class="control-row explode-controls" data-for="0"><button id="boom">BOOM！拆开</button><button id="return-parts" hidden>返回原位观察</button><label for="explode-slider">拆开程度 <input id="explode-slider" type="range" min="0" max="100" value="0"><output for="explode-slider" id="explode-readout">0%</output></label></div>
-<p id="model-help" data-for="0" class="small">选择旋转或平移，再拖动 · 滚轮或双指缩放</p><div class="figure-foot"><span id="hint">拖动观察，点 BOOM 看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
+<div id="lens-home"><div id="lens-tools"><button id="zoom-out">缩小</button><output id="zoom-readout">1×</output><button id="zoom-in">放大</button><button id="view-reset">视图复位</button></div></div>
+<div class="control-row explode-controls" data-for="0"><button id="boom">拆开铅笔</button><button id="return-parts" hidden>返回原位观察</button><label for="explode-slider">拆开程度 <input id="explode-slider" type="range" min="0" max="100" value="0"><output for="explode-slider" id="explode-readout">0%</output></label></div>
+<p id="model-help" data-for="0" class="small">选择旋转或平移，再拖动 · 滚轮或双指缩放</p><div class="figure-foot"><span id="hint">拖动观察，点“拆开铅笔”看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
 <div class="controls"><div id="part-tray" data-for="0" class="part-tray" role="group" aria-label="选择一个部件观察">
 ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id === 'all' ? 0 : -1}" aria-pressed="${id === 'all'}">${id === 'all' ? '' : swatch(materials[pencilParts[id].materialIds[0]].swatchColor)}<span>${label}</span></button>`).join('')}
 </div>
-<div id="view-tools-home"><div id="observation-tools"><details><summary>键盘与辅助观察</summary><p class="small">图中方向键旋转，加减键缩放，起点键复位，终点键拆开，回车或空格开合，退出键取消高亮或关闭大图。也可使用下方控件。</p><div class="view-tools" role="group" aria-label="观察视图"><button id="zoom-in">放大</button><button id="zoom-out">缩小</button><button id="pan-left">向左</button><button id="pan-right">向右</button><button id="pan-up">向上</button><button id="pan-down">向下</button><button id="view-reset">视图复位</button><output id="zoom-readout">1×</output></div><div class="control-row" data-for="0"><button id="turn-left">向左转</button><button id="turn-right">向右转</button><button id="turn-up">向上转</button><button id="turn-down">向下转</button></div></details></div></div>
+<div id="view-tools-home"><div id="observation-tools"><details><summary>更多方向控制和快捷键</summary><p class="small">图中方向键旋转，加减键缩放，起点键复位，终点键拆开，回车或空格开合，退出键取消高亮或关闭大图。也可使用下方控件。</p><div class="view-tools" role="group" aria-label="观察视图"><button id="pan-left">向左</button><button id="pan-right">向右</button><button id="pan-up">向上</button><button id="pan-down">向下</button></div><div class="control-row" data-for="0"><button id="turn-left">向左转</button><button id="turn-right">向右转</button><button id="turn-up">向上转</button><button id="turn-down">向下转</button></div></details></div></div>
 <div data-for="2" hidden><div class="control-row"><label for="pressure">写字力度 <select id="pressure"><option value="0">轻轻写</option><option value="1" selected>平常力度</option><option value="2">稍重一点</option></select></label><label for="grade">笔芯 <select id="grade"><option>2H</option><option selected>HB</option><option>2B</option></select></label><label for="paper">纸面 <select id="paper"><option value="smooth">较光滑</option><option value="ordinary" selected>普通纸</option><option value="rough">较粗糙</option></select></label></div><section class="ratio-window" aria-labelledby="ratio-title"><h2 id="ratio-title">材料配比小窗</h2><p class="small">定性比例示意，各品牌配方可能不同。</p><div id="free-ratio"></div></section><p class="small">自由试写：换笔后，已经画好的线会保留。前后移动会再画一遍。</p></div>
 <div data-for="3" hidden><button id="seed">先画一条线</button></div><div class="control-row"><label id="position-label" for="position">移动工具 <input id="position" type="range" min="0" max="100" value="0"></label><button id="auto" aria-pressed="false">自动演示</button><button id="reset">换一张纸</button></div></div>
 <p id="caption" class="caption">笔芯留下笔迹。木壳让细细的笔芯更方便握住，也受到保护。</p><p id="status" class="status" aria-live="polite">先猜一猜，再打开看看。</p>
@@ -287,7 +288,7 @@ function structureChanged(s) {
   $('#zoom-readout').textContent = `${zoom.toFixed(1).replace('.0', '')}×`;
   $('#zoom-in').disabled = zoom >= 8;
   $('#zoom-out').disabled = zoom <= .6;
-  $('#boom').textContent = s.exploded ? '合起来' : 'BOOM！拆开';
+  $('#boom').textContent = s.exploded ? '合起来' : '拆开铅笔';
   $('#return-parts').hidden = !s.inspecting;
   $$('#view-buttons [data-view]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.view === view)));
   const detailed = ['exploded', 'cross', 'longitudinal'].includes(view);
@@ -402,7 +403,7 @@ function setMode(n) {
     el.classList.toggle('selected', i === mode);
   });
   $$('[data-for]').forEach(el => el.hidden = Number(el.dataset.for) !== mode);
-  $('#question').textContent = ['真正写字的是哪部分？外面的木壳又帮了什么忙？', '点一个源头，看看材料怎样来到铅笔旁。', '换一支笔，痕迹为什么不同？怎样比才公平？', '擦过以后，黑色去了哪里？'][mode];
+  $('#question').textContent = ['点“拆开铅笔”，找找从笔尖一直通到笔尾的笔芯。', '点一个源头，看看材料怎样来到铅笔旁。', '换一支笔，痕迹为什么不同？怎样比才公平？', '擦过以后，黑色去了哪里？'][mode];
   if (mode === ORIGINS) { renderMaterial(selectedMaterial); return; }
   $('#scene-title').textContent = mode === STRUCTURE ? '结构观察台' : mode === WRITING ? '自由试写台' : '擦除观察台';
   $('#caption').textContent = mode === STRUCTURE ? '笔芯留下笔迹。木壳保护笔芯，也方便握笔。'
@@ -468,7 +469,7 @@ function expand(opener) {
   inspectorOpener = opener;
   suspend();
   $('#inspector-stage').append(stage);
-  $('#inspector-tools').append(viewTools);
+  $('#inspector-tools').append($('#lens-tools'),viewTools);
   $('#inspector-tools').prepend($('#return-parts'));
   dialog.showModal();
   if (window.parent !== window) window.parent.postMessage({ type: 'pencil-inspector', open: true }, location.origin);
@@ -484,7 +485,7 @@ $('#expand-view').addEventListener('click', event => expand(event.currentTarget)
 function closeInspector() { dialog.close(); }
 $('#return-parts').addEventListener('click',closeInspector);
 $('#close-inspector').addEventListener('click',closeInspector);
-dialog.addEventListener('close',()=>{suspend();structure.returnParts();$('#stage-home').append(stage);$('#view-tools-home').append(viewTools);viewTools.querySelector('details').open=inspectorDetailsOpen;$('#boom').after($('#return-parts'));$('#inspector-title').textContent='靠近观察';$('#inspector-description').textContent='';if(window.parent!==window)window.parent.postMessage({type:'pencil-inspector',open:false},location.origin);(inspectorOpener.isConnected?inspectorOpener:$('#expand-view')).focus();});
+dialog.addEventListener('close',()=>{suspend();structure.returnParts();$('#stage-home').append(stage);$('#lens-home').append($('#lens-tools'));$('#view-tools-home').append(viewTools);viewTools.querySelector('details').open=inspectorDetailsOpen;$('#boom').after($('#return-parts'));$('#inspector-title').textContent='靠近观察';$('#inspector-description').textContent='';if(window.parent!==window)window.parent.postMessage({type:'pencil-inspector',open:false},location.origin);(inspectorOpener.isConnected?inspectorOpener:$('#expand-view')).focus();});
 dialog.addEventListener('keydown', event => {
   if (event.key !== 'Tab') return;
   const stops = [...dialog.querySelectorAll('button:not(:disabled), summary, [tabindex="0"]')].filter(node => {

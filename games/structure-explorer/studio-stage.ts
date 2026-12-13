@@ -113,7 +113,14 @@ export class StudioStage {
   }
 
   render(): void {
-    if (!this.#disposed) this.#renderer.render(this.scene, this.#camera);
+    if (this.#disposed) return;
+    this.#renderer.render(this.scene, this.#camera);
+    const { calls, triangles, frame } = this.#renderer.info.render;
+    const data = this.host.dataset;
+    data.threeReady = 'true';
+    data.drawCalls = String(calls);
+    data.triangles = String(triangles);
+    data.renderFrame = String(frame);
   }
 
   requestFrame(run: FrameRequestCallback): void {
@@ -166,4 +173,75 @@ function shadowTexture(): THREE.CanvasTexture | null {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(canvas);
+}
+
+export function manageScene(host: HTMLElement, stage: StudioStage, hooks: {
+  draw: () => void;
+  motion: MediaQueryList;
+  pause: () => void;
+  settle: () => void;
+  cleanup: () => void;
+}) {
+  let active = true, visible = true, blurred = false, lost = false, disposed = false;
+  const events = new AbortController(), options = { signal: events.signal };
+  const live = () => active && visible && !blurred && !lost && !disposed && !document.hidden;
+  const drawable = () => (live() || (!host.dataset.threeReady && !lost && active && !disposed && !document.hidden))
+    && host.clientWidth > 0 && host.clientHeight > 0;
+  function resize() {
+    if (!drawable()) return;
+    stage.resize();
+    hooks.draw();
+  }
+  function stop() {
+    hooks.pause();
+    stage.cancelFrame();
+  }
+  function freeze() { blurred = true; stop(); }
+  function resume() { blurred = false; resize(); }
+  const observer = new IntersectionObserver(records => {
+    visible = Boolean(records.at(-1)?.isIntersecting);
+    if (visible) resize();
+    else stop();
+  });
+  observer.observe(host);
+  stage.canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    lost = true;
+    delete host.dataset.threeReady;
+    stop();
+  }, options);
+  stage.canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    stage.restoreEnvironment();
+    resize();
+  }, options);
+  window.addEventListener('blur', freeze, options);
+  window.addEventListener('focus', resume, options);
+  window.addEventListener('pagehide', event => { if (event.persisted) freeze(); else destroy(); }, options);
+  window.addEventListener('pageshow', event => { if (event.persisted) resume(); }, options);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze(); else resume(); }, options);
+  hooks.motion.addEventListener('change', () => {
+    hooks.settle();
+    if (drawable()) stage.requestFrame(hooks.draw);
+  }, options);
+  function destroy() {
+    if (disposed) return;
+    disposed = true;
+    stop();
+    events.abort();
+    observer.disconnect();
+    for (const key of ['threeReady','drawCalls','triangles','renderFrame']) delete host.dataset[key];
+    hooks.cleanup();
+    stage.dispose();
+  }
+  stage.resize();
+  return {
+    live, drawable, resize, destroy,
+    get disposed() { return disposed; },
+    setActive(next: boolean) {
+      active = next;
+      if (next) resize();
+      else stop();
+    },
+  };
 }

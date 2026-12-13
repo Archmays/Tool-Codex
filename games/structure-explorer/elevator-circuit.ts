@@ -1,4 +1,5 @@
-import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench } from './bench';
+import { rovingGroup } from '../../packages/ui/input';
 import { elevatorParts } from './data/elevator-circuit-parts';
 import {
   createElevatorState, evaluateElevatorQuiz, readElevatorState, stepElevator,
@@ -25,8 +26,7 @@ const questions = [
 ];
 const root = document.querySelector<HTMLElement>('.lift-page')!;
 const poster = root.querySelector<HTMLElement>('.stage-poster')!;
-const $ = <T extends HTMLElement = HTMLElement>(selector:string) => root.querySelector<T>(selector)!;
-const $$ = (selector:string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+const { $, $$, setText, text, pressed } = benchElements(root);
 const button = (name:string,value:string|number,label:string) => `<button type="button" data-${name}="${value}" aria-pressed="false">${label}</button>`;
 const dispatch = (prefix:string) => `<div class="lift-options lift-floors" role="group" aria-label="选择楼层">${floors.map(floor=>button('floor',floor,`${prefix}${floor}F`)).join('')}</div>`;
 const readings = () => `<dl class="lift-readings">
@@ -135,7 +135,16 @@ scenePanel.innerHTML = `
 </div>`;
 $('#overview-slot').append(scenePanel);
 const host = $('#lift-stage');
-host.append(poster);
+const bench = setupBench(host, poster, elevatorParts, views, [
+  ['controller', '控制柜', 474, 84, 'machine'],
+  ['machine', '曳引机', 537, 109, 'machine'],
+  ['travelCable', '随行电缆', 461, 291, 'car'],
+  ['counterweight', '对重块', 596, 281, 'overview'],
+], (id, level, view) => {
+  selectedPart = id;
+  shaftReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let circuit = createElevatorState();
@@ -145,7 +154,6 @@ let shaftReveal = 65;
 let diagram: 'chain'|'brake' = 'chain';
 let brakePowered = false;
 let selectedPart: ElevatorPartId|null = null;
-let partOpener: HTMLElement|null = null;
 let question: ElevatorQuizQuestionId = 1;
 const answers: Partial<Record<ElevatorQuizQuestionId,string>> = {};
 let scene: ReturnType<typeof mountElevator3d>|undefined;
@@ -161,18 +169,6 @@ let releaseUntil = 0;
 let arrivalDoorOpen = false;
 let displayedChain = '';
 
-function setText(node:HTMLElement,value:string) {
-  if(node.textContent!==value) node.textContent=value;
-}
-function text(selector:string,value:string) {
-  setText($(selector),value);
-}
-function pressed(selector:string,isPressed:(node:HTMLElement)=>boolean) {
-  for(const node of $$(selector)){
-    const value=String(isPressed(node));
-    if(node.getAttribute('aria-pressed')!==value) node.setAttribute('aria-pressed',value);
-  }
-}
 function picture(label:string,height:number,content:string) {
   return `<svg viewBox="0 0 720 ${height}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
 }
@@ -368,10 +364,6 @@ function setFloor(floor:Floor) {
     arriveIfReady();
   }
 }
-function recordPart(id:ElevatorPartId,opener:HTMLElement) {
-  selectedPart=id;
-  partOpener=opener;
-}
 function renderQuiz() {
   pressed('[data-question]',node=>Number(node.dataset.question)===question);
   for(const node of $$('[data-quiz-panel]')) node.hidden=Number(node.dataset.quizPanel)!==question;
@@ -388,6 +380,7 @@ function renderQuiz() {
   setText(feedback,`${result.correct?'答对了。':'再想一想。'}${result.message}`);
 }
 function render() {
+  bench.sync(selectedPart, shaftReveal, mode);
   $<HTMLInputElement>('#shaft-reveal').value=String(shaftReveal);
   text('#shaft-value',`${shaftReveal}%`);
   text('#shaft-snap',shaftReveal===100?'恢复外墙':'全透看线');
@@ -447,11 +440,11 @@ function simulateFault(id:string,target:HTMLElement) {
     circuit={...circuit,mainsPowerOn:false,carDoorClosed:true,arrived:false};
     arrivalDoorOpen=false;
     cameraView='overview';
-    recordPart('brake',target);
+    bench.pick('brake',target);
   }else if(id==='fault-curtain'){
     circuit={...circuit,lightCurtainBlocked:true};
     cameraView='car';
-    recordPart('curtain',target);
+    bench.pick('curtain',target);
   }else if(id==='fault-load'){
     circuit={...circuit,loadKg:920};
     cameraView='car';
@@ -475,7 +468,7 @@ root.addEventListener('click',event=>{
   const data=target.dataset;
   if(data.mode){ changeMode(Number(data.mode) as Mode); return; }
   if(data.cameraView) cameraView=data.cameraView as View;
-  else if(data.part) recordPart(data.part as ElevatorPartId,target);
+  else if(data.part) bench.pick(data.part as ElevatorPartId, target, true);
   else if(data.floor) setFloor(Number(data.floor) as Floor);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
   else if(data.lock || target.id==='governor') toggleLock((data.lock??'governor') as SafetyLockId);
@@ -491,34 +484,16 @@ $<HTMLInputElement>('#shaft-reveal').addEventListener('input',event=>{
   shaftReveal=(event.currentTarget as HTMLInputElement).valueAsNumber;
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true)) return;
-  if(event.key==='Escape'&&selectedPart){
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  }else if(event.target===host&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
-    const options=Object.keys(views) as View[];
-    if(event.key==='Home') cameraView='overview';
-    else if(event.key==='End') shaftReveal=100;
-    else cameraView=options[(options.indexOf(cameraView)+(event.key==='ArrowRight'?1:3))%4];
-  }else return;
-  event.preventDefault();
-  render();
-});
+
 
 const roving = [
-  rovingGroup($('.lift-tabs'),{items:'button',columns:()=>innerWidth<=480?2:4}),
+  rovingGroup($('.lift-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
   ...$$('.lift-floors').map(group=>rovingGroup(group,{items:'button',columns:()=>4})),
-  rovingGroup($('.lift-views'),{items:'button',columns:()=>innerWidth<=480?2:4}),
+  rovingGroup($('.lift-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.lift-lab-locks'),{items:'button',columns:()=>3}),
   ...$$('.lift-parts,#diagram-choices,#brake-choices,#question-choices,[data-quiz-panel] .lift-options')
     .map(group=>rovingGroup(group,{items:'button'})),
 ];
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 function pause(){
   cancelAnimationFrame(frame);
   frame=0;
@@ -534,7 +509,6 @@ window.addEventListener('pagehide',event=>{
   scene?.setActive(false);
   if(event.persisted) return;
   disposed=true;
-  resize.disconnect();
   document.removeEventListener('visibilitychange',resume);
   reduceMotion.removeEventListener('change',resume);
   roving.forEach(group=>group.destroy());
@@ -560,11 +534,11 @@ void import('./elevator-circuit-3d').then(({mountElevator3d})=>{
   if(disposed) return;
   scene=mountElevator3d(host,id=>{
     if(mode!==1) return;
-    recordPart(id,host);
+    bench.pick(id,host);
     render();
   });
   scene.setActive(mode!==3);
   render();
 }).catch(()=>{
-  if(!disposed) $('#no-webgl').hidden=false;
+  if(!disposed) bench.fallback();
 });

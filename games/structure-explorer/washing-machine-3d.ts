@@ -1,5 +1,6 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
-import { StudioStage } from './studio-stage';
+import { StudioStage, manageScene } from './studio-stage';
 import { createWashingGeometry, drumCenterY, type Point, type WashingPartId } from './washing-machine-geometry';
 import type { WashingStage } from './washing-machine-model';
 
@@ -60,7 +61,7 @@ function rotationDirection(direction: WashingSceneState['drumDirection']) {
 }
 
 export function mountWashing3d(host: HTMLElement, onSelect: (part: WashingPartId) => void) {
-  const stage = new StudioStage(host, resize);
+  const stage = new StudioStage(host, () => life.resize());
   const model = createWashingGeometry();
   const { root, exterior, enamel, controlMesh, outerShell, glass, lock, tubAssembly, drum, drumSkin, garments, washWater, pushedAir, pulse, inlet, drain, clog, parts } = model;
   const canvas = stage.canvas;
@@ -99,21 +100,12 @@ export function mountWashing3d(host: HTMLElement, onSelect: (part: WashingPartId
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const pose = new THREE.Object3D(), target = new THREE.Vector3(), tangent = new THREE.Vector3();
-  const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
   const turquoise = new THREE.Color('#83c3ca'), blue = new THREE.Color('#579da9'), whiteBlue = new THREE.Color('#bbdcd8');
   let reading: WashingSceneState | undefined;
   let current = angles.overview, previousView = current;
   let reveal = 65, previousReveal = 65, angle = 0, time = 0;
   let revealStart = 0, viewStart = 0, last = 0;
-  let active = true, visible = true, blurred = false, disposed = false, contextLost = false;
-  let pressed: { id: number; x: number; y: number } | undefined;
-  let renderer: THREE.WebGLRenderer | undefined;
-  for (const mesh of [exterior, controlMesh, outerShell, lock, drumSkin]) mesh.onAfterRender = ref => { renderer = ref; };
-
-  function canDraw() {
-    return Boolean(reading && !disposed && !contextLost && active && !document.hidden &&
-      ((visible && !blurred) || !host.dataset.threeReady) && host.clientWidth && host.clientHeight);
-  }
+  function canDraw() { return reading && life.drawable(); }
 
   function placeClothes(state: WashingSceneState, rotation: -1 | 0 | 1, spin: boolean) {
     const pressedAgainstWall = spin || state.stage === 'imbalance-limit';
@@ -256,38 +248,26 @@ export function mountWashing3d(host: HTMLElement, onSelect: (part: WashingPartId
       outline.position.set(...selected.at);
       outline.scale.set(...selected.size).multiplyScalar(1.071);
     }
-    root.rotation.set(current.pitch, current.yaw, 0);
+    root.rotation.set(current.pitch + orbit.pitch, current.yaw + orbit.yaw, 0);
     root.position.copy(target.set(...current.center).applyQuaternion(root.quaternion)).negate();
     const aspect = Math.max(.30, host.clientWidth / host.clientHeight);
     const height = Math.max(current.height, current.width / aspect);
-    stage.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, outline);
     stage.contact({ x: -.05, y: -current.center[1] + .015, width: 5.03, height: 1.1, opacity: state.cameraView === 'overview' ? .79 : .30, angle: -.085 });
 
     waterFlow(feed, pump, spin, animate);
     stage.render();
-    host.dataset.threeReady = 'true';
-    if (renderer) {
-      const { calls, triangles, frame } = renderer.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(frame);
-    }
-    if (!reduceMotion.matches && !blurred && visible && (animate || viewStart || revealStart)) stage.requestFrame(draw);
+    if (!reduceMotion.matches && life.live() && (animate || viewStart || revealStart)) stage.requestFrame(draw);
   }
 
-  function resize() {
-    if (!canDraw()) return;
-    stage.resize();
-    draw();
-  }
   function update(state: WashingSceneState) {
-    if (disposed) return;
+    if (life.disposed) return;
     const now = performance.now();
-    const transition = Boolean(reading && visible && active && !reduceMotion.matches && state.powerPlugged !== false);
+    const transition = Boolean(reading && life.live() && !reduceMotion.matches && state.powerPlugged !== false);
     if (reading?.cameraView !== state.cameraView) {
       previousView = current;
       viewStart = transition ? now : 0;
-      pressed = undefined;
+      orbit.reset();
     }
     if (reading?.shellReveal !== state.shellReveal) {
       previousReveal = reveal;
@@ -298,88 +278,18 @@ export function mountWashing3d(host: HTMLElement, onSelect: (part: WashingPartId
     if (canDraw()) stage.requestFrame(draw);
   }
 
-  function pause() {
-    pressed = undefined;
-    last = 0;
-    stage.cancelFrame();
-  }
-  const events = new AbortController(), options = { signal: events.signal };
-  const visibility = new IntersectionObserver(records => {
-    visible = Boolean(records.at(-1)?.isIntersecting);
-    if (visible && canDraw()) stage.requestFrame(draw);
-    else pause();
-  });
-  visibility.observe(host);
-
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !active || contextLost) return;
-    pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
-  }, options);
-  canvas.addEventListener('pointermove', event => {
-    if (pressed?.id === event.pointerId && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) pressed = undefined;
-  }, options);
-  canvas.addEventListener('pointerup', event => {
-    if (pressed?.id !== event.pointerId) return;
-    const { x, y } = pressed;
-    pressed = undefined;
-    const box = canvas.getBoundingClientRect();
-    if (Math.hypot(event.clientX - x, event.clientY - y) > 8 || event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return;
-    pointer.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
-    ray.setFromCamera(pointer, stage.camera);
+  const orbit = orbitControls(host, stage, draw, ray => {
     const hit = ray.intersectObjects(hitBoxes, false).find(result => reveal > 24 || result.object.userData.part === 'drum-and-lifters');
     if (hit) onSelect(hit.object.userData.part as WashingPartId);
-  }, options);
-  canvas.addEventListener('pointercancel', () => { pressed = undefined; }, options);
-  canvas.addEventListener('lostpointercapture', () => { pressed = undefined; }, options);
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    contextLost = true;
-    delete host.dataset.threeReady;
-    pause();
-  }, options);
-  canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    stage.restoreEnvironment();
-    resize();
-  }, options);
-  function freeze() { blurred = true; pause(); }
-  function resume() {
-    blurred = false;
-    if (canDraw()) stage.requestFrame(draw);
-  }
-  window.addEventListener('blur', freeze, options);
-  window.addEventListener('focus', resume, options);
-  window.addEventListener('scroll', () => { pressed = undefined; }, { ...options, passive: true });
-  window.addEventListener('pagehide', event => { if (event.persisted) freeze(); else destroy(); }, options);
-  window.addEventListener('pageshow', event => { if (event.persisted) resume(); }, options);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze(); else resume(); }, options);
-  reduceMotion.addEventListener('change', () => {
-    viewStart = revealStart = 0;
-    if (canDraw()) stage.requestFrame(draw);
-  }, options);
-
-  function destroy() {
-    if (disposed) return;
-    disposed = true;
-    events.abort();
-    pause();
-    visibility.disconnect();
-    delete host.dataset.threeReady;
-    delete host.dataset.drawCalls;
-    delete host.dataset.triangles;
-    delete host.dataset.renderFrame;
-    (drops.geometry === dropGeometry ? arrowGeometry : dropGeometry).dispose();
-    stage.dispose();
-  }
-
-  stage.resize();
-  return {
-    update, destroy,
-    setActive(next: boolean) {
-      active = next;
-      if (next) resize();
-      else pause();
+  });
+  const life = manageScene(host, stage, {
+    draw, motion: reduceMotion,
+    pause() { orbit.cancel(); last = 0; },
+    settle() { viewStart = revealStart = 0; },
+    cleanup() {
+      (drops.geometry === dropGeometry ? arrowGeometry : dropGeometry).dispose();
+      orbit.dispose();
     },
-  };
+  });
+  return { update, destroy: life.destroy, setActive: life.setActive };
 }

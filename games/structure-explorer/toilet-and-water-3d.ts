@@ -1,5 +1,6 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
-import { StudioStage } from './studio-stage';
+import { StudioStage, manageScene } from './studio-stage';
 import { createToiletGeometry, tankFloor, tankHeight, pivotHeight, type Point, type ToiletPartId } from './toilet-and-water-geometry';
 import type { ToiletPhase } from './toilet-and-water-model';
 
@@ -51,7 +52,7 @@ const maxDrops = 83;
 const UP = new THREE.Vector3(0, 1, 0);
 
 export function mountToilet3d(host: HTMLElement, onSelect: (part: ToiletPartId) => void) {
-  const stage = new StudioStage(host, resize);
+  const stage = new StudioStage(host, () => life.resize());
   const model = createToiletGeometry();
   const { root, shell, lid, capPaint, water, tankWater, surface, waterline, bowl, ripples, floatArm, flapper, valve, trap,
     seal, filledTrap, trapOuter, flushOuter, collar, clog, feed, passage, overflow, parts, porcelain } = model;
@@ -91,25 +92,12 @@ export function mountToilet3d(host: HTMLElement, onSelect: (part: ToiletPartId) 
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const center = new THREE.Vector3(), pose = new THREE.Object3D(), tangent = new THREE.Vector3();
-  const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
   const lightBlue = new THREE.Color('#86c7c9'), lightTeal = new THREE.Color('#5fabad'), lastWater = new THREE.Color('#93c8c0');
   let state: ToiletSceneState | undefined;
   let current = views.overview, sourceView = current;
   let viewStart = 0, revealStart = 0, elapsed = 0, oldFrame = 0;
   let reveal = 65, oldReveal = 65;
-  let visible = true, active = true, contextLost = false, disposed = false, blurred = false;
-  let pick: { id: number; x: number; y: number } | undefined;
-  let renderer: THREE.WebGLRenderer | undefined;
-  shell.onAfterRender = ref => { renderer = ref; };
-  trapOuter.onAfterRender = ref => { renderer = ref; };
-  bowl.onAfterRender = ref => { renderer = ref; };
-  tankWater.onAfterRender = ref => { renderer = ref; };
-  valve.traverse(object => { if (object instanceof THREE.Mesh) object.onAfterRender = ref => { renderer = ref; }; });
-
-  function canDraw() {
-    return Boolean(state && active && !disposed && !document.hidden && !contextLost &&
-      ((visible && !blurred) || !host.dataset.threeReady) && host.clientWidth && host.clientHeight);
-  }
+  function canDraw() { return state && life.drawable(); }
 
   function paintFlow(reading: ToiletSceneState, now: number) {
     const working = reading.flowActive && reveal >= 21;
@@ -210,39 +198,26 @@ export function mountToilet3d(host: HTMLElement, onSelect: (part: ToiletPartId) 
       outline.scale.set(...selected.size).multiplyScalar(1.07);
     }
 
-    root.rotation.set(current.pitch, current.yaw, 0);
+    root.rotation.set(current.pitch + orbit.pitch, current.yaw + orbit.yaw, 0);
     root.position.copy(center.set(...current.center).applyQuaternion(root.quaternion)).negate();
     const aspect = Math.max(.30, host.clientWidth / host.clientHeight);
     const height = Math.max(current.height, current.width / aspect);
-    stage.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, outline);
     stage.contact({ x: -.09, y: -current.center[1] + .003, width: 5.10, height: 1.14, opacity: reading.cameraView === 'tank-closeup' ? 0 : .76, angle: -.08 });
 
     const flowing = paintFlow(reading, now);
     stage.render();
-    host.dataset.threeReady = 'true';
-    if (renderer) {
-      const { calls, triangles, frame } = renderer.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(frame);
-    }
-    if (!reduced.matches && visible && !blurred && (flowing || viewStart || revealStart)) stage.requestFrame(draw);
-  }
-
-  function resize() {
-    if (!canDraw()) return;
-    stage.resize();
-    draw();
+    if (!reduced.matches && life.live() && (flowing || viewStart || revealStart)) stage.requestFrame(draw);
   }
 
   function update(next: ToiletSceneState) {
-    if (disposed) return;
-    const animate = Boolean(state && visible && active && !reduced.matches);
+    if (life.disposed) return;
+    const animate = Boolean(state && life.live() && !reduced.matches);
     const now = performance.now();
     if (state?.cameraView !== next.cameraView) {
       sourceView = current;
       viewStart = animate ? now : 0;
-      pick = undefined;
+      orbit.reset();
     }
     if (state?.shellReveal !== next.shellReveal) {
       oldReveal = reveal;
@@ -253,91 +228,19 @@ export function mountToilet3d(host: HTMLElement, onSelect: (part: ToiletPartId) 
     if (canDraw()) stage.requestFrame(draw);
   }
 
-  function pause() {
-    pick = undefined;
-    oldFrame = 0;
-    stage.cancelFrame();
-  }
-
-  const events = new AbortController();
-  const listeners = { signal: events.signal };
-  const intersection = new IntersectionObserver(records => {
-    visible = Boolean(records.at(-1)?.isIntersecting);
-    if (visible && canDraw()) stage.requestFrame(draw);
-    else pause();
-  });
-  intersection.observe(host);
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !active || contextLost) return;
-    pick = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
-  }, listeners);
-  canvas.addEventListener('pointermove', event => {
-    if (pick?.id === event.pointerId && Math.hypot(event.clientX - pick.x, event.clientY - pick.y) > 8) pick = undefined;
-  }, listeners);
-  canvas.addEventListener('pointerup', event => {
-    if (pick?.id !== event.pointerId) return;
-    const { x, y } = pick;
-    pick = undefined;
-    if (reveal < 26 || Math.hypot(event.clientX - x, event.clientY - y) > 8) return;
-    const view = canvas.getBoundingClientRect();
-    if (event.clientX < view.left || event.clientX > view.right || event.clientY < view.top || event.clientY > view.bottom) return;
-    pointer.set((event.clientX - view.left) / view.width * 2 - 1, 1 - (event.clientY - view.top) / view.height * 2);
-    ray.setFromCamera(pointer, stage.camera);
+  const orbit = orbitControls(host, stage, draw, ray => {
+    if (reveal < 26) return;
     const hit = ray.intersectObjects(picks, false)[0]?.object;
     if (hit) onSelect(hit.userData.id as ToiletPartId);
-  }, listeners);
-  canvas.addEventListener('pointercancel', () => { pick = undefined; }, listeners);
-  canvas.addEventListener('lostpointercapture', () => { pick = undefined; }, listeners);
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    contextLost = true;
-    delete host.dataset.threeReady;
-    pause();
-  }, listeners);
-  canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    stage.restoreEnvironment();
-    resize();
-  }, listeners);
-  function freeze() { blurred = true; pause(); }
-  function resume() {
-    blurred = false;
-    if (canDraw()) stage.requestFrame(draw);
-  }
-  window.addEventListener('blur', freeze, listeners);
-  window.addEventListener('focus', resume, listeners);
-  window.addEventListener('pagehide', event => { if (event.persisted) freeze(); else destroy(); }, listeners);
-  window.addEventListener('pageshow', event => { if (event.persisted) resume(); }, listeners);
-  window.addEventListener('scroll', () => { pick = undefined; }, { ...listeners, passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze(); else resume(); }, listeners);
-  reduced.addEventListener('change', () => {
-    viewStart = revealStart = 0;
-    if (canDraw()) stage.requestFrame(draw);
-  }, listeners);
-
-  function destroy() {
-    if (disposed) return;
-    disposed = true;
-    events.abort();
-    pause();
-    intersection.disconnect();
-    delete host.dataset.threeReady;
-    delete host.dataset.drawCalls;
-    delete host.dataset.triangles;
-    delete host.dataset.renderFrame;
-    (droplets.geometry === dropletGeometry ? arrowGeometry : dropletGeometry).dispose();
-    stage.dispose();
-  }
-
-  stage.resize();
-  return {
-    update,
-    destroy,
-    setActive(next: boolean) {
-      active = next;
-      if (next) resize();
-      else pause();
+  });
+  const life = manageScene(host, stage, {
+    draw, motion: reduced,
+    pause() { orbit.cancel(); oldFrame = 0; },
+    settle() { viewStart = revealStart = 0; },
+    cleanup() {
+      (droplets.geometry === dropletGeometry ? arrowGeometry : dropletGeometry).dispose();
+      orbit.dispose();
     },
-  };
+  });
+  return { update, destroy: life.destroy, setActive: life.setActive };
 }

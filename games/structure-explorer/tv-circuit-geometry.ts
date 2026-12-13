@@ -1,3 +1,4 @@
+import { meshBatch } from './geometry-batch';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { TvScreenState } from './tv-circuit-model';
@@ -11,33 +12,12 @@ const green = '#568377', teal = '#37776f', ivory = '#e8dbc3', steel = '#667b7b';
 const redZone = '#9b6e4e', lowZone = '#70835c', ceramic = '#d4c6a2';
 
 function batch<M extends THREE.Material>(parent: THREE.Group, material: M) {
-  const pieces: THREE.BufferGeometry[] = [];
-  function shape(geometry: THREE.BufferGeometry, color: string, at: Point, angles: Point = [0, 0, 0]) {
-    const rgb = new THREE.Color(color);
-    const count = geometry.getAttribute('position').count;
-    const tint = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) tint.set([rgb.r, rgb.g, rgb.b], i * 3);
-    if (!geometry.index) geometry.setIndex(Array.from({ length: count }, (_, index) => index));
-    geometry.rotateX(angles[0]).rotateY(angles[1]).rotateZ(angles[2]).translate(...at);
-    geometry.deleteAttribute('uv');
-    geometry.setAttribute('color', new THREE.BufferAttribute(tint, 3));
-    pieces.push(geometry);
-  }
-  function box(color: string, at: Point, size: Point, angles?: Point) {
-    shape(new THREE.BoxGeometry(...size), color, at, angles);
-  }
+  const { shape, box, finish } = meshBatch(parent, material);
   function axis(color: string, at: Point, radius: number, depth: number, segments = 14) {
     shape(new THREE.CylinderGeometry(radius, radius, depth, segments), color, at, [Math.PI / 2, 0, 0]);
   }
   function ring(color: string, at: Point, radius: number, tube: number, radial = 5, circles = 20) {
     shape(new THREE.TorusGeometry(radius, tube, radial, circles), color, at);
-  }
-  function finish() {
-    const geometry = mergeGeometries(pieces);
-    pieces.forEach(part => part.dispose());
-    const mesh = new THREE.Mesh(geometry, material);
-    parent.add(mesh);
-    return mesh;
   }
   return { shape, box, axis, ring, finish };
 }

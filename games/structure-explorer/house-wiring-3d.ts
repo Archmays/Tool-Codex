@@ -1,3 +1,4 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
 import { StudioStage } from './studio-stage';
 import { breakerIds, createHouseWiringGeometry, type WireRoute } from './house-wiring-geometry';
@@ -100,23 +101,16 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
   const tint = new THREE.Color();
   const axis = new THREE.Vector3();
   const aim = new THREE.Vector3();
-  const ray = new THREE.Raycaster();
   let snapshot: WiringSceneState | null = null;
   let view = { ...views.overview } as { target: readonly [number, number, number]; pitch: number; yaw: number; width: number; height: number };
   let nextView = view;
   let reveal = 65;
   let lastReveal = 65;
   let wallChangeAt = 0, viewChangeAt = 0, leakUntil = 0, resumeTimer = 0;
-  let panPitch = 0, panYaw = 0, lastFrame = 0, fanPhase = 0;
+  let lastFrame = 0, fanPhase = 0;
   let lastMotionFrame = 0;
   let active = true, paused = false, disposed = false, contextLost = false, visible = true;
   let readingWatts = -1;
-  let gesture: { id: number; x: number; y: number; pitch: number; yaw: number; moved: boolean } | null = null;
-  let rendererRef: THREE.WebGLRenderer | null = null;
-  stage.scene.traverse(node => {
-    if (node instanceof THREE.Mesh) node.onAfterRender = renderer => { rendererRef = renderer; };
-  });
-
   function powered(id: string) {
     return snapshot?.powered[id] === true;
   }
@@ -242,10 +236,10 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
     const interp = (key: 'pitch' | 'yaw' | 'width' | 'height') => THREE.MathUtils.lerp(view[key], nextView[key], viewBlend);
     const aspect = Math.max(.3, host.clientWidth / Math.max(1, host.clientHeight));
     const height = Math.max(interp('height'), interp('width') / aspect);
-    root.rotation.set(interp('pitch') + panPitch, interp('yaw') + panYaw, .015);
+    root.rotation.set(interp('pitch') + orbit.pitch, interp('yaw') + orbit.yaw, .015);
     aim.set(...view.target).lerp(pose.position.set(...nextView.target), viewBlend).applyQuaternion(root.quaternion);
     root.position.copy(aim).multiplyScalar(-1);
-    stage.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, marker);
     stage.contact({ x: 0, y: snapshot.cameraView === 'breakers' ? 0 : -height * .235, width: height * aspect * 1.05, height: height * .36, opacity: snapshot.cameraView === 'overview' ? .62 : 0, angle: .035 });
     if (!motion.matches && !paused) {
       const dt = lastFrame ? Math.min(60, now - lastFrame) : 0;
@@ -256,13 +250,6 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
     lastFrame = now;
     const flowing = current(now);
     stage.render();
-    if (rendererRef) {
-      const { calls, triangles, frame } = rendererRef.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(frame);
-    }
-    host.dataset.threeReady = 'true';
     if (viewBlend === 1) { view = nextView; viewChangeAt = 0; }
     if (wallBlend === 1) { lastReveal = reveal; wallChangeAt = 0; }
     if (!paused && visible && !motion.matches && (viewChangeAt || wallChangeAt || flowing || powered('fan'))) {
@@ -293,7 +280,7 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
       }
       nextView = views[next.cameraView];
       viewChangeAt = motion.matches || !snapshot ? 0 : now;
-      panPitch = panYaw = 0;
+      orbit.reset();
     }
     if (snapshot?.wallReveal !== next.wallReveal) {
       lastReveal = reveal;
@@ -303,17 +290,6 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
     snapshot = next;
     operationalDetails();
     draw(now);
-  }
-
-  function release(rollback: boolean) {
-    if (!gesture) return;
-    const previous = gesture;
-    gesture = null;
-    if (canvas.hasPointerCapture(previous.id)) canvas.releasePointerCapture(previous.id);
-    if (rollback && previous.moved) {
-      panPitch = previous.pitch;
-      panYaw = previous.yaw;
-    }
   }
 
   function resume() {
@@ -328,40 +304,12 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
     stage.cancelFrame();
     paused = true;
     lastFrame = 0;
-    release(true);
+    orbit.cancel();
   }
 
   function cancel() {
     suspend();
     resumeTimer = window.setTimeout(resume, 180);
-  }
-
-  function pointerDown(event: PointerEvent) {
-    if (!active || contextLost || event.button !== 0 || gesture) return;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, pitch: panPitch, yaw: panYaw, moved: false };
-    canvas.setPointerCapture(event.pointerId);
-    resume();
-  }
-
-  function pointerMove(event: PointerEvent) {
-    if (!gesture || gesture.id !== event.pointerId) return;
-    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
-    if (!gesture.moved && Math.hypot(dx, dy) < 6) return;
-    gesture.moved = true;
-    panYaw = THREE.MathUtils.clamp(gesture.yaw + dx * .004, -.34, .34);
-    panPitch = THREE.MathUtils.clamp(gesture.pitch + dy * .003, -.15, .27);
-    stage.requestFrame(draw);
-  }
-
-  function pointerUp(event: PointerEvent) {
-    if (!gesture || gesture.id !== event.pointerId) return;
-    const moved = gesture.moved;
-    release(false);
-    if (moved) { draw(); return; }
-    const rect = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height), stage.camera);
-    const hit = ray.intersectObjects(hitMeshes, false)[0];
-    if (hit) onPick(hit.object.userData.id);
   }
 
   function hide() { if (document.hidden) suspend(); else resume(); }
@@ -387,11 +335,10 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
   observer.observe(host);
   const io = new AbortController();
   const signal = { signal: io.signal };
-  canvas.addEventListener('pointerdown', pointerDown, signal);
-  canvas.addEventListener('pointermove', pointerMove, signal);
-  canvas.addEventListener('pointerup', pointerUp, signal);
-  canvas.addEventListener('pointercancel', cancel, signal);
-  canvas.addEventListener('lostpointercapture', event => { if (gesture?.id === event.pointerId) cancel(); }, signal);
+  const orbit = orbitControls(host, stage, draw, ray => {
+    const hit = ray.intersectObjects(hitMeshes, false)[0];
+    if (hit) onPick(hit.object.userData.id);
+  });
   canvas.addEventListener('webglcontextlost', contextLostEvent, signal);
   canvas.addEventListener('webglcontextrestored', contextRestored, signal);
   window.addEventListener('scroll', cancel, { ...signal, passive: true });
@@ -413,6 +360,7 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
     io.abort();
     observer.disconnect();
     delete host.dataset.threeReady;
+    orbit.dispose();
     stage.dispose();
   }
 

@@ -1,3 +1,4 @@
+import { meshBatch } from './geometry-batch';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -19,32 +20,12 @@ const slate = '#55636a', deep = '#303d45', pale = '#a6b3b0', nickel = '#c0c5b6';
 const brass = '#ad835c', copper = '#b17d53', warm = '#b08a69', gray = '#7b8c85';
 
 function batch<M extends THREE.Material>(parent: THREE.Group, material: M) {
-  const pieces: THREE.BufferGeometry[] = [];
-  function shape(geometry: THREE.BufferGeometry, color: string, at: Point = [0, 0, 0], angles: Point = [0, 0, 0]) {
-    if (!geometry.index) geometry.setIndex(Array.from({ length: geometry.getAttribute('position').count }, (_, index) => index));
-    const tone = new THREE.Color(color), length = geometry.getAttribute('position').count;
-    const tint = new Float32Array(length * 3);
-    for (let i = 0; i < length; i++) tint.set([tone.r, tone.g, tone.b], i * 3);
-    geometry.rotateX(angles[0]).rotateY(angles[1]).rotateZ(angles[2]).translate(...at);
-    geometry.deleteAttribute('uv');
-    geometry.setAttribute('color', new THREE.BufferAttribute(tint, 3));
-    pieces.push(geometry);
-  }
-  function box(color: string, at: Point, size: Point, angles?: Point) {
-    shape(new THREE.BoxGeometry(...size), color, at, angles);
-  }
+  const { shape, box, finish: mesh } = meshBatch(parent, material);
   function cylinder(color: string, at: Point, r: number, depth: number, segments = 18, angles?: Point) {
     shape(new THREE.CylinderGeometry(r, r, depth, segments), color, at, angles);
   }
   function ring(color: string, at: Point, radius: number, lip: number, radial = 5, segments = 32) {
     shape(new THREE.TorusGeometry(radius, lip, radial, segments), color, at, [0, -Math.PI / 2, 0]);
-  }
-  function mesh() {
-    const geometry = mergeGeometries(pieces);
-    pieces.forEach(part => part.dispose());
-    const drawable = new THREE.Mesh(geometry, material);
-    parent.add(drawable);
-    return drawable;
   }
   return { shape, box, cylinder, ring, mesh };
 }

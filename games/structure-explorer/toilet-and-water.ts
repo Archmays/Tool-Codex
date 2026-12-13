@@ -1,4 +1,5 @@
-import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench, revealLabel } from './bench';
+import { rovingGroup } from '../../packages/ui/input';
 import { toiletMaterialLabels, toiletParts } from './data/toilet-and-water-parts';
 import {
   applyToiletAction, checkToiletQuizAnswer, createToiletState, deriveToiletSnapshot, TOILET_QUIZ_QUESTIONS,
@@ -24,8 +25,7 @@ const captions:Record<ToiletPhase,string>={
 const safety='湿巾和小玩具会卡住弯管，别扔进马桶。真实马桶的角阀和沉重的瓷盖请大人处理，你可以在模型里观察。';
 const root=document.querySelector<HTMLElement>('.tw-page')!;
 const poster=root.querySelector<HTMLElement>('.stage-poster')!;
-const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
-const $$=(selector:string)=>Array.from(root.querySelectorAll<HTMLElement>(selector));
+const { $, $$, setText, text, pressed } = benchElements(root);
 const button=(key:string,value:string|number,label:string)=>`<button type="button" data-${key}="${value}" aria-pressed="false">${label}</button>`;
 const panel=(id:Mode,className:string)=>`<section id="tw-panel-${id}" role="tabpanel" aria-labelledby="tw-tab-${id}" class="${className}"${id===1?'':' hidden'}>`;
 const readings=()=>`<dl class="tw-readings" aria-live="polite">
@@ -95,11 +95,20 @@ scenePanel.innerHTML=`
 <div class="tw-options tw-views" role="group" aria-label="切换视角">${Object.entries(views).map(([id,label])=>button('camera-view',id,label)).join('')}</div>
 <div class="tw-stage" id="toilet-stage" tabindex="0" role="group" aria-label="马桶水路三维剖面。点击部件或用下方按钮查看。方向键切换视角。"></div>
 <p class="tw-note" id="no-webgl" role="status" hidden>三维暂时打不开，还能用按钮和原理图做实验。</p>
-<div class="tw-options tw-shell" role="group" aria-label="瓷体透视">${[0,30,65,100].map(value=>button('reveal',value,`${value}%`)).join('')}</div>
+<div class="tw-options tw-shell" role="group" aria-label="瓷体透视">${[0,30,65,100].map(value=>button('reveal',value,revealLabel(value))).join('')}</div>
 <div class="tw-options tw-parts" role="group" aria-label="查看马桶部件">${Object.entries(toiletParts).map(([id,part])=>button('part',id,part.label)).join('')}</div>`;
 $('#overview-slot').append(scenePanel);
 const host=$('#toilet-stage');
-host.append(poster);
+const bench = setupBench(host, poster, toiletParts, views, [
+  ['float-valve', '浮球', 346, 152, 'tank-closeup'],
+  ['flapper-and-overflow', '排水拍盖', 374, 216, 'tank-closeup'],
+  ['siphon-bend', '虹吸弯道', 422, 249, 'bowl-siphon'],
+  ['odor-water-seal', '防臭水封', 498, 321, 'bowl-siphon'],
+], (id, level, view) => {
+  selectedPart = id;
+  shellReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let circuit=createToiletState();
@@ -107,7 +116,6 @@ let mode:Mode=1;
 let cameraView:View='overview';
 let shellReveal=65;
 let selectedPart:ToiletPartId|null=null;
-let partOpener:HTMLElement|null=null;
 let diagram:'lever'|'siphon'='lever';
 let question:Question=1;
 let displayedPart:ToiletPartId|undefined;
@@ -116,11 +124,6 @@ let scene:ReturnType<typeof mountToilet3d>|undefined;
 let disposed=false;
 const slots={1:'#overview-slot',2:'#flow-slot',4:'#fault-slot'} as const;
 
-function setText(node:HTMLElement,value:string) { if(node.textContent!==value) node.textContent=value; }
-function text(selector:string,value:string) { setText($(selector),value); }
-function pressed(selector:string,active:(node:HTMLElement)=>boolean) {
-  for(const node of $$(selector)) node.setAttribute('aria-pressed',String(active(node)));
-}
 function svg(label:string,height:number,content:string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${height}" role="img" aria-label="${label}">${content}</svg>`;
 }
@@ -208,6 +211,7 @@ function renderQuiz(){
   setText(feedback,`${result.correct?'答对了。':'再想一想。'}${result.message}`);
 }
 function render(){
+  bench.sync(selectedPart, shellReveal, mode);
   const s=deriveToiletSnapshot(circuit);
   const report={
     tank:`${s.tankWaterL.toFixed(1)} L`,
@@ -276,7 +280,6 @@ function changeMode(next:Mode){
   render();
 }
 function update(action:ToiletAction){ circuit=applyToiletAction(circuit,action); }
-function selectPart(id:ToiletPartId,opener:HTMLElement){ selectedPart=id;partOpener=opener; }
 root.addEventListener('click',event=>{
   if(!(event.target instanceof Element)) return;
   const target=event.target.closest<HTMLButtonElement>('button');
@@ -285,7 +288,7 @@ root.addEventListener('click',event=>{
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
   if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.reveal) shellReveal=Number(data.reveal);
-  else if(data.part) selectPart(data.part as ToiletPartId,target);
+  else if(data.part) bench.pick(data.part as ToiletPartId, target, true);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
   else if(data.question) question=Number(data.question) as Question;
   else if(data.answer) answers[question]=data.answer;
@@ -304,37 +307,18 @@ root.addEventListener('click',event=>{
   }else return;
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true)) return;
-  if(event.key==='Escape'&&selectedPart){
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  }else if(event.target===host&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
-    const items=Object.keys(views) as View[];
-    if(event.key==='Home') cameraView='overview';
-    else if(event.key==='End') shellReveal=100;
-    else cameraView=items[(items.indexOf(cameraView)+(event.key==='ArrowRight'?1:3))%items.length];
-  }else return;
-  event.preventDefault();
-  render();
-});
+
 const roving=[
-  rovingGroup($('.tw-tabs'),{items:'button',columns:()=>innerWidth<=480?2:4}),
-  rovingGroup($('.tw-views'),{items:'button',columns:()=>innerWidth<=480?2:4}),
+  rovingGroup($('.tw-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.tw-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.tw-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.tw-shell,.tw-parts,.tw-flow-actions,#diagram-choices,#question-choices,[data-quiz-panel] .tw-options')
     .map(group=>rovingGroup(group,{items:'button'})),
 ];
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 window.addEventListener('pagehide',event=>{
   scene?.setActive(false);
   if(event.persisted) return;
   disposed=true;
-  resize.disconnect();
   roving.forEach(group=>group.destroy());
   scene?.destroy();
 });
@@ -352,9 +336,9 @@ void import('./toilet-and-water-3d').then(({mountToilet3d})=>{
   if(disposed) return;
   scene=mountToilet3d(host,id=>{
     if(mode!==1) return;
-    selectPart(id,host);
+    bench.pick(id,host);
     render();
   });
   scene.setActive(mode!==3);
   render();
-}).catch(()=>{if(!disposed) $('#no-webgl').hidden=false;});
+}).catch(()=>{if(!disposed) bench.fallback();});

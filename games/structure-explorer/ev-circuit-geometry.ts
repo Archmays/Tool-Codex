@@ -1,3 +1,4 @@
+import { geometryBatch } from './geometry-batch';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -16,30 +17,9 @@ const color = {
 };
 
 function batch() {
-  const pieces: THREE.BufferGeometry[] = [];
-  function shape(geometry: THREE.BufferGeometry, tint: string, xyz: Point = [0, 0, 0], angles: Point = [0, 0, 0]) {
-    if (!geometry.index) {
-      const count = geometry.getAttribute('position').count;
-      geometry.setIndex(Array.from({ length: count }, (_, n) => n));
-    }
-    geometry.rotateX(angles[0]).rotateY(angles[1]).rotateZ(angles[2]).translate(...xyz);
-    geometry.deleteAttribute('uv');
-    const { r, g, b } = new THREE.Color(tint);
-    const rgb = new Float32Array(geometry.getAttribute('position').count * 3);
-    for (let i = 0; i < rgb.length; i += 3) { rgb[i] = r; rgb[i + 1] = g; rgb[i + 2] = b; }
-    geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-    pieces.push(geometry);
-  }
-  function box(tint: string, xyz: Point, size: Point, angles?: Point) {
-    shape(new THREE.BoxGeometry(...size), tint, xyz, angles);
-  }
+  const { shape, box, finish } = geometryBatch();
   function cylinder(tint: string, xyz: Point, radius: number, height: number, angles: Point = [Math.PI / 2, 0, 0], segments = 20) {
     shape(new THREE.CylinderGeometry(radius, radius, height, segments), tint, xyz, angles);
-  }
-  function finish() {
-    const merged = mergeGeometries(pieces);
-    pieces.forEach(piece => piece.dispose());
-    return merged;
   }
   return { shape, box, cylinder, finish };
 }

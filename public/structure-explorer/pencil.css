@@ -144,3 +144,24 @@ dialog header button{flex-shrink:0;white-space:nowrap;font-size:16px}
   .explode-controls input { min-width: 0; }
   #explode-readout { min-width: 30px; }
 }
+
+.page > header h1 { font-size:clamp(21px,2.25vw,30px); }
+.page .tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; border:0; padding:4px; background:var(--ed-surface-warm); border-radius:14px; }
+.page .tabs button { border:0; border-radius:10px; line-height:1.3; }
+.page .tabs button:not(.selected) { background:transparent; }
+.page .question { margin:7px 0; }
+.page #view-buttons { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; }
+.page #view-buttons button { border:0; border-radius:0; background:transparent; box-shadow:none; border-bottom:3px solid transparent; }
+.page #view-buttons [aria-pressed=true] { border-color:var(--ed-accent); color:var(--ed-accent); font-weight:bold; }
+.page #three-host { height:clamp(236px,36vh,380px); }
+#lens-tools { display:flex; align-items:center; gap:5px; margin:6px 0; }
+#lens-tools button { flex:1; min-height:44px; padding:5px; font-size:15px; border-radius:9px; }
+#zoom-readout { min-width:46px; text-align:center; font-variant-numeric:tabular-nums; }
+.page .drag-mode-controls { margin:5px 0; }
+.page .drag-mode-controls button { border-radius:9px; }
+@media(max-width:540px) {
+  .page .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page #three-host { height:clamp(186px,25vh,234px); }
+  .page .intro { display:none; }
+  .page .question { font-size:14px; }
+}

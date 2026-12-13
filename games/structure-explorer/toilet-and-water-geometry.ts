@@ -1,5 +1,5 @@
+import { meshBatch } from './geometry-batch';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export type ToiletPartId = 'float-valve' | 'flapper-and-overflow' | 'siphon-bend' | 'odor-water-seal';
 export type Point = readonly [number, number, number];
@@ -11,17 +11,9 @@ const pearl = '#e4e2d8', rim = '#c9d2c8', metal = '#829392', steel = '#aab9b6', 
 const clay = '#b47f63', brass = '#bd9b66', teal = '#508e8f', ivory = '#e6dbc3';
 
 function batch<M extends THREE.Material>(parent: THREE.Group, material: M) {
-  const parts: THREE.BufferGeometry[] = [];
-  function shape(geometry: THREE.BufferGeometry, tint: string, at: Point = [0, 0, 0], rx = 0, ry = 0, rz = 0) {
-    if (!geometry.index) geometry.setIndex(Array.from({ length: geometry.getAttribute('position').count }, (_, index) => index));
-    const rgb = new THREE.Color(tint);
-    const length = geometry.getAttribute('position').count;
-    const buffer = new Float32Array(length * 3);
-    for (let index = 0; index < length; index++) buffer.set([rgb.r, rgb.g, rgb.b], index * 3);
-    geometry.rotateX(rx).rotateY(ry).rotateZ(rz).translate(...at);
-    geometry.deleteAttribute('uv');
-    geometry.setAttribute('color', new THREE.BufferAttribute(buffer, 3));
-    parts.push(geometry);
+  const { shape: add, finish } = meshBatch(parent, material);
+  function shape(geometry: THREE.BufferGeometry, tint: string, at: Point = [0,0,0], rx = 0, ry = 0, rz = 0) {
+    add(geometry, tint, at, [rx,ry,rz]);
   }
   function box(tint: string, at: Point, size: Point, rz = 0) { shape(new THREE.BoxGeometry(...size), tint, at, 0, 0, rz); }
   function cylinder(tint: string, at: Point, radius: number, height: number, count = 18, rx = 0, rz = 0) {
@@ -29,13 +21,6 @@ function batch<M extends THREE.Material>(parent: THREE.Group, material: M) {
   }
   function ring(tint: string, at: Point, radius: number, depth: number, rx = 0, ry = 0) {
     shape(new THREE.TorusGeometry(radius, depth, 6, 28), tint, at, rx, ry);
-  }
-  function finish() {
-    const geometry = mergeGeometries(parts);
-    parts.forEach(part => part.dispose());
-    const mesh = new THREE.Mesh(geometry, material);
-    parent.add(mesh);
-    return mesh;
   }
   return { shape, box, cylinder, ring, finish };
 }

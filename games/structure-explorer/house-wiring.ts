@@ -1,4 +1,5 @@
-import { bindInputLifecycle, ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench } from './bench';
+import { bindInputLifecycle, rovingGroup } from '../../packages/ui/input';
 import { createCircuit, evaluateLabChallenge, leakWasher, readCircuit, repairWasher, toggleCircuit, type CircuitControlId } from './house-wiring-model';
 import type { CameraView, createHouseWiring3D } from './house-wiring-3d';
 import { wiringParts } from './data/house-wiring-parts';
@@ -16,8 +17,7 @@ const loads = { livingLight:'客厅灯 · 12 W', fan:'电风扇 · 55 W', kettle
 const actionIds = new Set([...Object.keys(breakers), ...Object.keys(quick),'microwave','oven','washer']);
 const root = document.querySelector<HTMLElement>('.wiring-page')!;
 const poster = root.querySelector<HTMLElement>('.stage-poster')!;
-const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-const $$ = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
+const { $, $$, text, pressed } = benchElements(root);
 const button = (attr: string, value: string, name: string) => `<button type="button" data-${attr}="${value}" aria-pressed="false">${name}</button>`;
 const action = (id: string, name: string) => button('action',id,name);
 const choice = (key: string, values: Record<string,string>) => Object.entries(values).map(([id,label])=>
@@ -93,7 +93,16 @@ ${button('inspect','meter','看电表')}${button('inspect','socket','看插座')
 <div class="w-board" role="group" aria-label="强电箱分路开关">${Object.entries(breakers).map(([id,label])=>`<button type="button" data-action="${id}" aria-pressed="true"><span>${label}</span><small data-breaker-indicator="${id}">合闸</small></button>`).join('')}</div>`;
 $('#scene-home').append(scenePanel);
 const host = $('#wiring-stage');
-host.append(poster);
+const bench = setupBench(host, poster, wiringParts, cameras, [
+  ['meter', '入户电表', 146, 151, 'breakers'],
+  ['livingLight', '客厅灯', 272, 135, 'rooms'],
+  ['kettle', '烧水壶', 545, 198, 'utility'],
+  ['washer', '洗衣机', 752, 245, 'utility'],
+], (id, level, view) => {
+  selectedPart = id;
+  wallReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let circuit = createCircuit();
@@ -101,7 +110,6 @@ let mode: Mode = 1;
 let cameraView: CameraView = 'overview';
 let wallReveal = 65;
 let selectedPart: string | null = null;
-let partOpener: HTMLElement | null = null;
 let closeupTab: 'socket' | 'twoway' = 'socket';
 let socketOpen = false, switchOpen = false, insertion = 0;
 let experiment: 'overload' | 'leakage' = 'overload';
@@ -122,13 +130,6 @@ function svg(name: string, content: string): string {
     <pattern id="earth" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="14" fill="#D6AD34"/><path d="M3 0v14m8-14v14" stroke="#4F8A5B" stroke-width="5"/></pattern>
     <radialGradient id="lamp"><stop stop-color="#fff5b7"/><stop offset="1" stop-color="#e6aa4b"/></radialGradient>
   </defs>${content}</svg>`;
-}
-function text(selector: string, value: string) {
-  const element = $(selector);
-  if (element.textContent !== value) element.textContent = value;
-}
-function pressed(selector: string, test: (element: HTMLElement)=>boolean) {
-  $$(selector).forEach(element => element.setAttribute('aria-pressed',String(test(element))));
 }
 function renderSocket() {
   const earth = insertion >= 45, power = insertion === 100;
@@ -263,8 +264,7 @@ function physicalSwitch(id: string): boolean {
 }
 function operate(id: string, opener: HTMLElement) {
   if(!Object.hasOwn(wiringParts,id)) return;
-  selectedPart = id;
-  partOpener = opener;
+  bench.pick(id, opener);
   if(actionIds.has(id)) circuit = toggleCircuit(circuit,id as CircuitControlId);
 }
 function renderExperiment(reading: ReturnType<typeof readCircuit>) {
@@ -294,6 +294,7 @@ function renderExperiment(reading: ReturnType<typeof readCircuit>) {
   $<HTMLButtonElement>('#repair-leak').disabled = !circuit.washerLeakFault;
 }
 function render() {
+  bench.sync(selectedPart, wallReveal, mode);
   const reading = readCircuit(circuit);
   const part = wiringParts[selectedPart ?? 'meter'];
   root.dataset.mode = String(mode);
@@ -367,12 +368,10 @@ root.addEventListener('click',event=>{
   else if(target.id==='socket-step') insertion=insertion<45?45:insertion<100?100:0;
   else if(target.id==='simulate-leak') {
     circuit=leakWasher(circuit);
-    selectedPart='ground';
-    partOpener=target;
+    bench.pick('ground', target);
   } else if(target.id==='repair-leak') {
     circuit=repairWasher(circuit);
-    selectedPart='washer';
-    partOpener=target;
+    bench.pick('washer', target);
   } else return;
   render();
   if(target.id==='simulate-leak') $('#repair-leak').focus({preventScroll:true});
@@ -386,20 +385,8 @@ root.addEventListener('input',event=>{
   else return;
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true)) return;
-  if(event.key==='Escape' && selectedPart) {
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  } else if(event.target===host && ['ArrowLeft','ArrowRight','Home'].includes(event.key)) {
-    const ids=Object.keys(cameras) as CameraView[];
-    cameraView=event.key==='Home'?'overview':ids[(ids.indexOf(cameraView)+(event.key==='ArrowRight'?1:3))%ids.length];
-  } else return;
-  event.preventDefault();
-  render();
-});
-const modeKeys=rovingGroup($('.w-mode-tabs'),{items:'[data-w-mode]',columns:()=>innerWidth<=470?2:4});
+
+const modeKeys=rovingGroup($('.w-mode-tabs'),{items:'[data-w-mode]',columns:()=>innerWidth<=540?2:4});
 const labKeys=['[data-lab-choice="connection"]','[data-lab-choice="switchLine"]','[data-lab-choice="topology"]','[data-challenge]']
   .map(items=>rovingGroup($(items).parentElement!,{items}));
 const cleanupInputs=bindInputLifecycle(root,()=>scene?.cancel());
@@ -407,17 +394,12 @@ function cancelFromParent(event: MessageEvent) {
   if(event.origin===location.origin && event.source===window.parent && event.data?.type==='exhibit-cancel-input') scene?.cancel();
 }
 window.addEventListener('message',cancelFromParent);
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 window.addEventListener('pagehide',event=>{
   if(event.persisted) { scene?.cancel(); return; }
   disposed=true;
   cleanupInputs();
   modeKeys.destroy();
   labKeys.forEach(group=>group.destroy());
-  resize.disconnect();
   window.removeEventListener('message',cancelFromParent);
   scene?.dispose();
 });
@@ -435,5 +417,5 @@ void import('./house-wiring-3d').then(({createHouseWiring3D})=>{
   scene.setActive(mode===1||mode===3);
   render();
 }).catch(()=>{
-  if(!disposed) $('#w-webgl-note').hidden=false;
+  if(!disposed) bench.fallback();
 });

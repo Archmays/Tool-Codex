@@ -1,5 +1,6 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
-import { StudioStage } from './studio-stage';
+import { StudioStage, manageScene } from './studio-stage';
 import { axisY, capX, createCameraGeometry, sensorX, shutterX, type CameraPartId, type PaintPhoto, type Point } from './camera-optics-geometry';
 import type { CameraSnapshot } from './camera-optics-model';
 
@@ -112,7 +113,7 @@ function makeRays(reading: CameraSceneState, object: number, lens: number): Ray[
 }
 
 export function mountCamera3d(host: HTMLElement, onSelect: (part: CameraPartId) => void, painter: PaintPhoto) {
-  const stage = new StudioStage(host, resize);
+  const stage = new StudioStage(host, () => life.resize());
   const camera = createCameraGeometry(painter);
   const { root, outer, housingPaint, optics, focus, iris, curtains, screenPhoto, sensorPhoto, engraving, cap, subject, rotor, parts } = camera;
   const canvas = stage.canvas;
@@ -148,24 +149,13 @@ export function mountCamera3d(host: HTMLElement, onSelect: (part: CameraPartId) 
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pose = new THREE.Object3D(), center = new THREE.Vector3();
-  const pointer = new THREE.Vector2(), raycaster = new THREE.Raycaster();
   const amberLight = new THREE.Color('#efbc69'), creamLight = new THREE.Color('#f6d89b');
   let readings: CameraSceneState | undefined;
   let rays: Ray[] = [];
   let current = views.overview, fromView = current;
   let reveal = 65, fromReveal = 65, viewAt = 0, revealAt = 0, last = 0, elapsed = 0, capturedAt = 0;
   let movingSubjectAngle = .09, lastPhoto = 0, pictureKey = '';
-  let active = true, visible = true, blurred = false, disposed = false, contextLost = false;
-  let down: { id: number; x: number; y: number } | undefined;
-  let renderer: THREE.WebGLRenderer | undefined;
-  for (const mesh of [...outer, iris.mesh, optics[0], screenPhoto.mesh, sensorPhoto.mesh, engraving]) {
-    mesh.onAfterRender = ref => { renderer = ref; };
-  }
-
-  function canDraw() {
-    return Boolean(readings && active && !disposed && !contextLost && !document.hidden &&
-      ((visible && !blurred) || !host.dataset.threeReady) && host.clientWidth && host.clientHeight);
-  }
+  function canDraw() { return readings && life.drawable(); }
 
   function paintLight(state: CameraSceneState, animate: boolean, blocked: boolean) {
     const visibleLight = reveal > 23 && state.cameraView !== 'back-screen';
@@ -250,42 +240,29 @@ export function mountCamera3d(host: HTMLElement, onSelect: (part: CameraPartId) 
       if (selected.id === 'convex-lens-group') outline.position.x += focus.position.x;
       outline.scale.set(...selected.size).multiplyScalar(1.065);
     }
-    root.rotation.set(current.pitch, current.yaw, 0);
+    root.rotation.set(current.pitch + orbit.pitch, current.yaw + orbit.yaw, 0);
     root.position.copy(center.set(...current.center).applyQuaternion(root.quaternion)).negate();
     const aspect = Math.max(.33, host.clientWidth / host.clientHeight);
     const height = Math.max(current.height, current.width / aspect);
-    stage.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, outline);
     stage.contact({ x: .22, y: -current.center[1] + .04, width: state.cameraView === 'overview' ? 8.85 : 4.76, height: .95,
       opacity: state.cameraView === 'sensor-closeup' ? .15 : .70, angle: -.027 });
 
     const glowing = paintLight(state, dayMoving, blocked);
     stage.render();
-    host.dataset.threeReady = 'true';
-    if (renderer) {
-      const { calls, triangles, frame } = renderer.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(frame);
-    }
-    if (!reduced.matches && !blurred && visible &&
+    if (!reduced.matches && life.live() &&
       (viewAt || revealAt || capturedAt || (dayMoving && (glowing || state.subjectMoving)))) stage.requestFrame(draw);
   }
 
-  function resize() {
-    if (!canDraw()) return;
-    stage.resize();
-    draw();
-  }
-
   function update(next: CameraSceneState) {
-    if (disposed) return;
+    if (life.disposed) return;
     const now = performance.now();
     const blocked = next.lensCapOn || next.shutterStuck;
-    const transition = Boolean(readings && visible && active && !blocked && !reduced.matches);
+    const transition = Boolean(readings && life.live() && !blocked && !reduced.matches);
     if (readings?.cameraView !== next.cameraView || readings.subjectDistanceCm !== next.subjectDistanceCm) {
       fromView = current;
       viewAt = transition ? now : 0;
-      down = undefined;
+      orbit.reset();
     }
     if (readings?.shellReveal !== next.shellReveal) {
       fromReveal = reveal;
@@ -305,89 +282,18 @@ export function mountCamera3d(host: HTMLElement, onSelect: (part: CameraPartId) 
     if (canDraw()) stage.requestFrame(draw);
   }
 
-  function pause() {
-    down = undefined;
-    last = 0;
-    stage.cancelFrame();
-  }
-  const events = new AbortController(), options = { signal: events.signal };
-  const observer = new IntersectionObserver(records => {
-    visible = Boolean(records.at(-1)?.isIntersecting);
-    if (visible && canDraw()) stage.requestFrame(draw);
-    else pause();
-  });
-  observer.observe(host);
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !active || contextLost) return;
-    down = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
-  }, options);
-  canvas.addEventListener('pointermove', event => {
-    if (down?.id === event.pointerId && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8) down = undefined;
-  }, options);
-  canvas.addEventListener('pointerup', event => {
-    if (down?.id !== event.pointerId) return;
-    const { x, y } = down;
-    down = undefined;
-    const r = canvas.getBoundingClientRect();
-    if (Math.hypot(event.clientX - x, event.clientY - y) > 8 ||
-        event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) return;
-    pointer.set((event.clientX - r.left) / r.width * 2 - 1, 1 - (event.clientY - r.top) / r.height * 2);
-    raycaster.setFromCamera(pointer, stage.camera);
-    const part = raycaster.intersectObjects(probes, false).find(({ object }) => reveal >= 24 ||
+  const orbit = orbitControls(host, stage, draw, ray => {
+    const part = ray.intersectObjects(probes, false).find(({ object }) => reveal >= 24 ||
       (readings?.cameraView === 'back-screen' && object.userData.part === 'screen-and-processor'));
     if (part) onSelect(part.object.userData.part as CameraPartId);
-  }, options);
-  canvas.addEventListener('pointercancel', () => { down = undefined; }, options);
-  canvas.addEventListener('lostpointercapture', () => { down = undefined; }, options);
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    contextLost = true;
-    delete host.dataset.threeReady;
-    pause();
-  }, options);
-  canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    stage.restoreEnvironment();
-    resize();
-  }, options);
-
-  function freeze() { blurred = true; pause(); }
-  function resume() {
-    blurred = false;
-    if (canDraw()) stage.requestFrame(draw);
-  }
-  window.addEventListener('blur', freeze, options);
-  window.addEventListener('focus', resume, options);
-  window.addEventListener('pagehide', event => { if (event.persisted) freeze(); else destroy(); }, options);
-  window.addEventListener('pageshow', event => { if (event.persisted) resume(); }, options);
-  window.addEventListener('scroll', () => { down = undefined; }, { ...options, passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze(); else resume(); }, options);
-  reduced.addEventListener('change', () => {
-    viewAt = revealAt = capturedAt = 0;
-    if (canDraw()) stage.requestFrame(draw);
-  }, options);
-
-  function destroy() {
-    if (disposed) return;
-    disposed = true;
-    events.abort();
-    pause();
-    observer.disconnect();
-    delete host.dataset.threeReady;
-    delete host.dataset.drawCalls;
-    delete host.dataset.triangles;
-    delete host.dataset.renderFrame;
-    stage.dispose();
-  }
-
-  stage.resize();
-  return {
-    update, destroy,
-    setActive(next: boolean) {
-      active = next;
-      if (next) resize();
-      else pause();
+  });
+  const life = manageScene(host, stage, {
+    draw, motion: reduced,
+    pause() { orbit.cancel(); last = 0; },
+    settle() { viewAt = revealAt = capturedAt = 0; },
+    cleanup() {
+      orbit.dispose();
     },
-  };
+  });
+  return { update, destroy: life.destroy, setActive: life.setActive };
 }

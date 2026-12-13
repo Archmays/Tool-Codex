@@ -1,4 +1,5 @@
-import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench, revealLabel } from './bench';
+import { rovingGroup } from '../../packages/ui/input';
 import { tvParts } from './data/tv-circuit-parts';
 import {
   applyTvAction, checkTvQuizAnswer, createTvState, deriveTvSnapshot, TV_QUIZ_QUESTIONS,
@@ -29,8 +30,7 @@ const screenLabels:Record<TvScreenState,string>={
 const safety='现实中，拔掉墙插后，电源板的高压电容仍可能存有余电。孩子只研究屏幕里的模型，绝不能拆开真实电视后盖。';
 const root=document.querySelector<HTMLElement>('.tv-page')!;
 const poster=root.querySelector<HTMLElement>('.stage-poster')!;
-const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
-const $$=(selector:string)=>Array.from(root.querySelectorAll<HTMLElement>(selector));
+const { $, $$, setText, text, pressed } = benchElements(root);
 const button=(key:string,value:string|number,label:string)=>`<button type="button" data-${key}="${value}" aria-pressed="false">${label}</button>`;
 const panel=(id:Mode,className:string)=>`<section id="tv-panel-${id}" role="tabpanel" aria-labelledby="tv-tab-${id}" class="${className}"${id===1?'':' hidden'}>`;
 const readings=()=>`<dl class="tv-readings">
@@ -121,12 +121,21 @@ scenePanel.innerHTML=`
 <div class="tv-options tv-views" role="group" aria-label="切换视角">${Object.entries(views).map(([id,label])=>button('camera-view',id,label)).join('')}</div>
 <div class="tv-stage" id="tv-stage" tabindex="0" role="group" aria-label="电视机三维演示。可点击部件，或用下方按钮查看。方向键切换视角。"></div>
 <p class="tv-note" id="no-webgl" role="status" hidden>三维暂时打不开，可以继续用按钮和原理图做实验。</p>
-<div class="tv-options tv-shell" role="group" aria-label="后盖透视">${[0,30,65,100].map(value=>button('reveal',value,`${value}%`)).join('')}</div>
+<div class="tv-options tv-shell" role="group" aria-label="后盖透视">${[0,30,65,100].map(value=>button('reveal',value,revealLabel(value))).join('')}</div>
 <ul class="tv-legend" aria-label="通路颜色"><li><i class="voltage"></i>220 V 强电</li><li><i></i>5 V 待机</li><li><i class="power"></i>12 V 与背光</li><li><i class="video"></i>图像信号</li></ul>
 <div class="tv-options tv-parts" role="group" aria-label="查看电视部件">${Object.entries(tvParts).map(([id,part])=>button('part',id,part.label)).join('')}</div>`;
 $('#overview-slot').append(scenePanel);
 const host=$('#tv-stage');
-host.append(poster);
+const bench = setupBench(host, poster, tvParts, views, [
+  ['psu-board', '电源板', 309, 217, 'psu-closeup'],
+  ['tcon-board', '逻辑板', 443, 116, 'tcon-closeup'],
+  ['backlight-and-speakers', '扬声器', 239, 312, 'overview'],
+  ['main-board', '主板', 577, 246, 'overview'],
+], (id, level, view) => {
+  selectedPart = id;
+  shellReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let circuit=createTvState();
@@ -134,7 +143,6 @@ let mode:Mode=1;
 let cameraView:View='overview';
 let shellReveal=65;
 let selectedPart:TvPartId|null=null;
-let partOpener:HTMLElement|null=null;
 let diagram:'power'|'lcd'='power';
 let question:Question=1;
 const answers:Partial<Record<Question,string>>={};
@@ -142,15 +150,6 @@ let scene:ReturnType<typeof mountTv3d>|undefined;
 let disposed=false;
 const slots={1:'#overview-slot',2:'#image-slot',4:'#fault-slot'} as const;
 
-function setText(node:HTMLElement,value:string) {
-  if(node.textContent!==value) node.textContent=value;
-}
-function text(selector:string,value:string) {
-  setText($(selector),value);
-}
-function pressed(selector:string,active:(element:HTMLElement)=>boolean) {
-  for(const element of $$(selector)) element.setAttribute('aria-pressed',String(active(element)));
-}
 function svg(label:string,height:number,content:string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${height}" role="img" aria-label="${label}">${content}</svg>`;
 }
@@ -313,6 +312,7 @@ function renderQuiz() {
   setText(feedback,`${result.correct?'答对了。':'再看一眼现象。'}${result.message}`);
 }
 function render() {
+  bench.sync(selectedPart, shellReveal, mode);
   const s=deriveTvSnapshot(circuit);
   const report={
     screen:screenLabels[s.screenState],
@@ -395,10 +395,6 @@ function changeMode(next:Mode) {
 function update(action:TvAction) {
   circuit=applyTvAction(circuit,action);
 }
-function selectPart(id:TvPartId,opener:HTMLElement){
-  selectedPart=id;
-  partOpener=opener;
-}
 root.addEventListener('click',event=>{
   if(!(event.target instanceof Element)) return;
   const target=event.target.closest<HTMLButtonElement>('button');
@@ -407,7 +403,7 @@ root.addEventListener('click',event=>{
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
   if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.reveal) shellReveal=Number(data.reveal);
-  else if(data.part) selectPart(data.part as TvPartId,target);
+  else if(data.part) bench.pick(data.part as TvPartId, target, true);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
   else if(data.fault) update({type:'toggle',field:data.fault as typeof faults[number][0]});
   else if(data.question) question=Number(data.question) as Question;
@@ -429,32 +425,14 @@ root.addEventListener('input',event=>{
   update({type:'set-percent',field:input.dataset.range as 'red'|'green'|'blue'|'volume',value:input.valueAsNumber});
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true)) return;
-  if(event.key==='Escape'&&selectedPart){
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  }else if(event.target===host&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
-    const items=Object.keys(views) as View[];
-    if(event.key==='Home') cameraView='overview';
-    else if(event.key==='End') shellReveal=100;
-    else cameraView=items[(items.indexOf(cameraView)+(event.key==='ArrowRight'?1:3))%items.length];
-  }else return;
-  event.preventDefault();
-  render();
-});
+
 const roving=[
-  rovingGroup($('.tv-tabs'),{items:'button',columns:()=>innerWidth<=480?2:4}),
-  rovingGroup($('.tv-views'),{items:'button',columns:()=>innerWidth<=480?2:4}),
+  rovingGroup($('.tv-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.tv-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.tv-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.tv-shell,.tv-parts,#preset-choices,#diagram-choices,#question-choices,[data-quiz-panel] .tv-options')
     .map(group=>rovingGroup(group,{items:'button'})),
 ];
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stopSample();});
 window.addEventListener('pagehide',event=>{
   stopSample();
@@ -462,7 +440,6 @@ window.addEventListener('pagehide',event=>{
   if(event.persisted) return;
   disposed=true;
   if(audioContext) void audioContext.close().catch(()=>undefined);
-  resize.disconnect();
   roving.forEach(group=>group.destroy());
   scene?.destroy();
 });
@@ -478,9 +455,9 @@ void import('./tv-circuit-3d').then(({mountTv3d})=>{
   if(disposed) return;
   scene=mountTv3d(host,id=>{
     if(mode!==1) return;
-    selectPart(id,host);
+    bench.pick(id,host);
     render();
   });
   scene.setActive(mode!==3);
   render();
-}).catch(()=>{if(!disposed) $('#no-webgl').hidden=false;});
+}).catch(()=>{if(!disposed) bench.fallback();});

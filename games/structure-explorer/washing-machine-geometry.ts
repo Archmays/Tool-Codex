@@ -1,3 +1,4 @@
+import { meshBatch } from './geometry-batch';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -10,18 +11,7 @@ const bright = '#c9cfbf', nickel = '#aab8b5', rubber = '#536968', copper = '#a96
 const concrete = '#938b7d', mineral = '#b2a89a', amber = '#b9976d';
 
 function batch<M extends THREE.Material>(parent: THREE.Group, material: M) {
-  const list: THREE.BufferGeometry[] = [];
-  function shape(geo: THREE.BufferGeometry, color: string, at: Point = [0, 0, 0], angles: Point = [0, 0, 0]) {
-    if (!geo.index) geo.setIndex(Array.from({ length: geo.getAttribute('position').count }, (_, index) => index));
-    const tint = new THREE.Color(color);
-    const count = geo.getAttribute('position').count;
-    const rgb = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) rgb.set([tint.r, tint.g, tint.b], i * 3);
-    geo.rotateX(angles[0]).rotateY(angles[1]).rotateZ(angles[2]).translate(...at);
-    geo.deleteAttribute('uv');
-    geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-    list.push(geo);
-  }
+  const { shape, finish } = meshBatch(parent, material);
   function box(color: string, at: Point, size: Point, angle = 0) {
     shape(new THREE.BoxGeometry(...size), color, at, [0, 0, angle]);
   }
@@ -30,13 +20,6 @@ function batch<M extends THREE.Material>(parent: THREE.Group, material: M) {
   }
   function ring(color: string, at: Point, r: number, radius: number, radial = 6, count = 36) {
     shape(new THREE.TorusGeometry(r, radius, radial, count), color, at);
-  }
-  function finish() {
-    const geometry = mergeGeometries(list);
-    list.forEach(part => part.dispose());
-    const mesh = new THREE.Mesh(geometry, material);
-    parent.add(mesh);
-    return mesh;
   }
   return { shape, box, cylinder, ring, finish };
 }

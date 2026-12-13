@@ -1,3 +1,4 @@
+import { orbitControls } from './orbit';
 import * as THREE from 'three';
 import { StudioStage } from './studio-stage';
 import { createEvGeometry, type EvRoute, type Point } from './ev-circuit-geometry';
@@ -102,19 +103,11 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
   const target = new THREE.Vector3();
   const direction = new THREE.Vector3();
   const rgb = new THREE.Color();
-  const ray = new THREE.Raycaster();
 
   let data: EvSceneState | undefined;
   let cameraStart = 0, shellStart = 0, lastDraw = 0, elapsed = 0, spin = 0, scrollTimer = 0;
   let fromView = views.overview, toView = views.overview, fromShell = 65, reveal = 65;
-  let yaw = 0, pitch = 0;
   let active = true, disposed = false, paused = false, visible = true, contextLost = false;
-  let drag: { id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean } | undefined;
-  let rendererRef: THREE.WebGLRenderer | undefined;
-  studio.scene.traverse(object => {
-    if (object instanceof THREE.Mesh) object.onAfterRender = renderer => { rendererRef = renderer; };
-  });
-
   function applyState() {
     if (!data) return;
     const charged = data.hvContactorClosed;
@@ -200,11 +193,11 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
     glass.material.opacity = opacity * .85;
     glass.material.depthWrite = reveal < .6;
     packLid.material.opacity = .27 - reveal * .00135;
-    root.rotation.set(frame.pitch + pitch, frame.yaw + yaw, .012);
+    root.rotation.set(frame.pitch + orbit.pitch, frame.yaw + orbit.yaw, .012);
     root.position.copy(target.set(...frame.target).applyQuaternion(root.quaternion)).negate();
     const aspect = Math.max(.3, host.clientWidth / Math.max(1, host.clientHeight));
     const height = Math.max(frame.height, frame.width / aspect);
-    studio.frame({ orthographic: true, width: height * aspect, height, zoom: 1 });
+    orbit.frame(height, aspect, outline);
     studio.contact({ x: 0, y: -height * .173, width: frame.width * .98, height: height * .33, opacity: data.cameraView === 'overview' ? .77 : 0, angle: .15 });
     const animateFlow = !media.matches && data.driveMode !== 'park';
     if (!paused && !media.matches) {
@@ -217,13 +210,6 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
     rotor.rotation.z = spin * 2.4;
     const flowing = traces(animateFlow);
     studio.render();
-    host.dataset.threeReady = 'true';
-    if (rendererRef) {
-      const { calls, triangles, frame: index } = rendererRef.info.render;
-      host.dataset.drawCalls = String(calls);
-      host.dataset.triangles = String(triangles);
-      host.dataset.renderFrame = String(index);
-    }
     if (cameraT === 1) { fromView = toView; cameraStart = 0; }
     if (shellT === 1) { fromShell = reveal; shellStart = 0; }
     if (!paused && visible && !media.matches && (cameraStart || shellStart || flowing || data.wheelRpmFactor > 0)) {
@@ -244,7 +230,7 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
       fromView = blendView(fromView, toView, blendFactor(now, cameraStart, 320));
       toView = views[next.cameraView];
       cameraStart = media.matches || !data ? 0 : now;
-      pitch = yaw = 0;
+      orbit.reset();
     }
     if (data?.shellReveal !== next.shellReveal) {
       fromShell = reveal;
@@ -253,14 +239,6 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
     data = next;
     applyState();
     draw(now);
-  }
-
-  function release(rollback: boolean) {
-    if (!drag) return;
-    const held = drag;
-    drag = undefined;
-    if (canvas.hasPointerCapture(held.id)) canvas.releasePointerCapture(held.id);
-    if (rollback && held.moved) { yaw = held.yaw; pitch = held.pitch; }
   }
 
   function resume() {
@@ -275,41 +253,12 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
     studio.cancelFrame();
     paused = true;
     lastDraw = 0;
-    release(true);
+    orbit.cancel();
   }
 
   function cancel() {
     suspend();
     scrollTimer = window.setTimeout(resume, 175);
-  }
-
-  function pointerDown(event: PointerEvent) {
-    if (!active || contextLost || event.button !== 0 || drag) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch, moved: false };
-    canvas.setPointerCapture(event.pointerId);
-    resume();
-  }
-
-  function pointerMove(event: PointerEvent) {
-    if (!drag || drag.id !== event.pointerId) return;
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-    drag.moved = true;
-    yaw = THREE.MathUtils.clamp(drag.yaw + dx * .004, -.70, .68);
-    pitch = THREE.MathUtils.clamp(drag.pitch + dy * .003, -.17, .34);
-    studio.requestFrame(draw);
-  }
-
-  function pointerUp(event: PointerEvent) {
-    if (!drag || drag.id !== event.pointerId) return;
-    const moved = drag.moved;
-    release(false);
-    if (moved) { draw(); return; }
-    const box = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2), studio.camera);
-    const hits = ray.intersectObjects(hitObjects, false);
-    const hit = hits.find(result => reveal >= 1 || ['headlights', 'port'].includes(result.object.userData.id));
-    if (hit) onPick(hit.object.userData.id);
   }
 
   const intersection = new IntersectionObserver(records => {
@@ -320,11 +269,11 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
   intersection.observe(host);
   const events = new AbortController();
   const eventOptions = { signal: events.signal };
-  canvas.addEventListener('pointerdown', pointerDown, eventOptions);
-  canvas.addEventListener('pointermove', pointerMove, eventOptions);
-  canvas.addEventListener('pointerup', pointerUp, eventOptions);
-  canvas.addEventListener('pointercancel', cancel, eventOptions);
-  canvas.addEventListener('lostpointercapture', event => { if (drag?.id === event.pointerId) cancel(); }, eventOptions);
+  const orbit = orbitControls(host, studio, draw, ray => {
+    const hits = ray.intersectObjects(hitObjects, false);
+    const hit = hits.find(result => reveal >= 1 || ['headlights', 'port'].includes(result.object.userData.id));
+    if (hit) onPick(hit.object.userData.id);
+  });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     contextLost = true;
@@ -355,6 +304,7 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
     events.abort();
     intersection.disconnect();
     delete host.dataset.threeReady;
+    orbit.dispose();
     studio.dispose();
   }
 

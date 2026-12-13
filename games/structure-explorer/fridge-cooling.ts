@@ -1,4 +1,5 @@
-import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
+import { benchElements, setupBench, revealLabel } from './bench';
+import { rovingGroup } from '../../packages/ui/input';
 import { fridgeParts } from './data/fridge-cooling-parts';
 import {
   applyFridgeAction, checkFridgeQuizAnswer, createFridgeState, deriveFridgeSnapshot, FRIDGE_QUIZ_QUESTIONS,
@@ -24,8 +25,7 @@ const statusLabels:Record<FridgeOperatingState,string>={
 const safety='别用尖东西铲冰霜，刺破管路可能漏出可燃制冷剂。压缩机和后背散热部件可能烫手，别伸手摸，通风缝也别堵住。';
 const root=document.querySelector<HTMLElement>('.fr-page')!;
 const poster=root.querySelector<HTMLElement>('.stage-poster')!;
-const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
-const $$=(selector:string)=>Array.from(root.querySelectorAll<HTMLElement>(selector));
+const { $, $$, setText, text, pressed } = benchElements(root);
 const button=(key:string,value:string|number,label:string)=>`<button type="button" data-${key}="${value}" aria-pressed="false">${label}</button>`;
 const panel=(id:Mode,className:string)=>`<section id="fr-panel-${id}" role="tabpanel" aria-labelledby="fr-tab-${id}" class="${className}"${id===1?'':' hidden'}>`;
 const readings=()=>`<dl class="fr-readings" aria-live="polite">
@@ -105,12 +105,21 @@ scenePanel.innerHTML=`
 <div class="fr-options fr-views" role="group" aria-label="切换视角">${Object.entries(views).map(([id,label])=>button('camera-view',id,label)).join('')}</div>
 <div class="fr-stage" id="fridge-stage" tabindex="0" role="group" aria-label="冰箱三维剖面。点击部件或用下方按钮查看。方向键切换视角。"></div>
 <p class="fr-note" id="no-webgl" role="status" hidden>三维暂时打不开，还能用按钮和原理图做实验。</p>
-<div class="fr-options fr-shell" role="group" aria-label="外壳透视">${[0,30,65,100].map(value=>button('reveal',value,`${value}%`)).join('')}</div>
+<div class="fr-options fr-shell" role="group" aria-label="外壳透视">${[0,30,65,100].map(value=>button('reveal',value,revealLabel(value))).join('')}</div>
 <ul class="fr-legend" aria-label="制冷剂状态配色"><li><i class="cold"></i>低温吸热</li><li><i></i>蒸发成气体</li><li><i class="hot"></i>高温放热</li><li><i class="warm"></i>冷凝成液体</li></ul>
 <div class="fr-options fr-parts" role="group" aria-label="查看冰箱部件">${Object.entries(fridgeParts).map(([id,part])=>button('part',id,part.label)).join('')}</div>`;
 $('#overview-slot').append(scenePanel);
 const host=$('#fridge-stage');
-host.append(poster);
+const bench = setupBench(host, poster, fridgeParts, views, [
+  ['evaporator-coil', '蒸发器', 455, 120, 'interior-feel'],
+  ['condenser-grid', '冷凝管', 602, 184, 'rear-coil'],
+  ['foam-and-gasket', '门封', 341, 315, 'overview'],
+  ['compressor-unit', '压缩机', 595, 344, 'compressor-closeup'],
+], (id, level, view) => {
+  selectedPart = id;
+  shellReveal = level;
+  if (view) cameraView = view;
+}, render);
 root.removeAttribute('aria-busy');
 
 let circuit=createFridgeState();
@@ -118,7 +127,6 @@ let mode:Mode=1;
 let cameraView:View='overview';
 let shellReveal=65;
 let selectedPart:FridgePartId|null=null;
-let partOpener:HTMLElement|null=null;
 let diagram:'cycle'|'ledger'='cycle';
 let question:Question=1;
 const answers:Partial<Record<Question,string>>={};
@@ -126,15 +134,6 @@ let scene:ReturnType<typeof mountFridge3d>|undefined;
 let disposed=false;
 const slots={1:'#overview-slot',2:'#thermal-slot',4:'#fault-slot'} as const;
 
-function setText(node:HTMLElement,value:string) {
-  if(node.textContent!==value) node.textContent=value;
-}
-function text(selector:string,value:string) {
-  setText($(selector),value);
-}
-function pressed(selector:string,active:(node:HTMLElement)=>boolean) {
-  for(const node of $$(selector)) node.setAttribute('aria-pressed',String(active(node)));
-}
 const degrees=(value:number)=>`${value.toFixed(1).replace('-','−')} °C`;
 const watts=(value:number)=>`${value} W`;
 function svg(label:string,height:number,content:string) {
@@ -216,6 +215,7 @@ function renderQuiz() {
 
 let displayedPart:FridgePartId|undefined;
 function render() {
+  bench.sync(selectedPart, shellReveal, mode);
   const s=deriveFridgeSnapshot(circuit);
   const report={
     fridge:degrees(s.fridgeTempC),freezer:degrees(s.freezerTempC),rear:degrees(s.rearCoilTempC),power:watts(s.powerWatts),
@@ -286,10 +286,6 @@ function changeMode(next:Mode) {
 function update(action:FridgeAction) {
   circuit=applyFridgeAction(circuit,action);
 }
-function selectPart(id:FridgePartId,opener:HTMLElement) {
-  selectedPart=id;
-  partOpener=opener;
-}
 root.addEventListener('click',event=>{
   if(!(event.target instanceof Element)) return;
   const target=event.target.closest<HTMLButtonElement>('button');
@@ -298,7 +294,7 @@ root.addEventListener('click',event=>{
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
   if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.reveal) shellReveal=Number(data.reveal);
-  else if(data.part) selectPart(data.part as FridgePartId,target);
+  else if(data.part) bench.pick(data.part as FridgePartId, target, true);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
   else if(data.question) question=Number(data.question) as Question;
   else if(data.answer) answers[question]=data.answer;
@@ -322,37 +318,18 @@ root.addEventListener('click',event=>{
   }else return;
   render();
 });
-root.addEventListener('keydown',event=>{
-  if(ignoreGameKey(event,root,true)) return;
-  if(event.key==='Escape'&&selectedPart){
-    selectedPart=null;
-    partOpener?.focus({preventScroll:true});
-    partOpener=null;
-  }else if(event.target===host&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
-    const items=Object.keys(views) as View[];
-    if(event.key==='Home') cameraView='overview';
-    else if(event.key==='End') shellReveal=100;
-    else cameraView=items[(items.indexOf(cameraView)+(event.key==='ArrowRight'?1:3))%items.length];
-  }else return;
-  event.preventDefault();
-  render();
-});
+
 const roving=[
-  rovingGroup($('.fr-tabs'),{items:'button',columns:()=>innerWidth<=480?2:4}),
-  rovingGroup($('.fr-views'),{items:'button',columns:()=>innerWidth<=480?2:4}),
+  rovingGroup($('.fr-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.fr-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.fr-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.fr-shell,.fr-parts,#level-choices,#diagram-choices,#question-choices,[data-quiz-panel] .fr-options')
     .map(group=>rovingGroup(group,{items:'button'})),
 ];
-const resize=new ResizeObserver(()=>{
-  if(window.parent!==window) window.parent.postMessage({type:'exhibit-height',height:Math.ceil(root.getBoundingClientRect().height)},location.origin);
-});
-resize.observe(root);
 window.addEventListener('pagehide',event=>{
   scene?.setActive(false);
   if(event.persisted) return;
   disposed=true;
-  resize.disconnect();
   roving.forEach(group=>group.destroy());
   scene?.destroy();
 });
@@ -368,9 +345,9 @@ void import('./fridge-cooling-3d').then(({mountFridge3d})=>{
   if(disposed) return;
   scene=mountFridge3d(host,id=>{
     if(mode!==1) return;
-    selectPart(id,host);
+    bench.pick(id,host);
     render();
   });
   scene.setActive(mode!==3);
   render();
-}).catch(()=>{if(!disposed) $('#no-webgl').hidden=false;});
+}).catch(()=>{if(!disposed) bench.fallback();});
