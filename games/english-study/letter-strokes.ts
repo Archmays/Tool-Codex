@@ -1,57 +1,57 @@
-/** A consistent monoline manuscript demonstration, not a universal writing standard. */
+/** Pen trajectories at font size 108, baseline 90. */
 export const LETTER_STROKES: Readonly<Record<string, readonly string[]>> = {
-  A: ['M18 94 L50 20 L82 94', 'M31 66 L69 66'],
-  B: ['M22 20 L22 94', 'M22 20 L55 20 C85 20 86 54 55 57 L22 57', 'M22 57 L57 57 C89 57 88 94 55 94 L22 94'],
-  C: ['M81 31 C69 15 39 15 24 37 C10 58 20 82 38 91 C54 99 71 91 82 81'],
-  D: ['M22 20 L22 94', 'M22 20 L48 20 C88 20 93 91 48 94 L22 94'],
-  E: ['M77 20 L23 20 L23 94 L77 94', 'M23 57 L67 57'],
-  F: ['M22 94 L22 20 L78 20', 'M22 57 L68 57'],
-  G: ['M81 33 C66 15 38 16 24 37 C7 63 23 94 51 94 C68 94 80 85 80 67 L54 67'],
-  H: ['M22 20 L22 94', 'M78 20 L78 94', 'M22 57 L78 57'],
-  I: ['M27 20 L73 20', 'M50 20 L50 94', 'M27 94 L73 94'],
-  J: ['M23 20 L80 20', 'M68 20 L68 72 C68 96 31 96 24 78'],
-  K: ['M22 20 L22 94', 'M78 20 L22 61', 'M44 51 L81 94'],
-  L: ['M23 20 L23 94 L79 94'],
-  M: ['M17 94 L17 20 L50 63 L83 20 L83 94'],
-  N: ['M20 94 L20 20 L80 94 L80 20'],
-  O: ['M50 20 C22 20 15 40 15 57 C15 75 23 94 50 94 C77 94 85 75 85 57 C85 39 77 20 50 20 Z'],
-  P: ['M22 94 L22 20', 'M22 20 L56 20 C89 20 88 59 56 59 L22 59'],
-  Q: ['M50 20 C22 20 15 40 15 57 C15 75 23 94 50 94 C77 94 85 75 85 57 C85 39 77 20 50 20 Z', 'M62 78 L86 101'],
-  R: ['M22 94 L22 20', 'M22 20 L56 20 C88 20 88 58 56 58 L22 58', 'M51 58 L82 94'],
-  S: ['M78 31 C67 18 35 14 23 36 C12 56 75 55 78 76 C82 99 39 100 20 83'],
-  T: ['M16 20 L84 20', 'M50 20 L50 94'],
-  U: ['M20 20 L20 67 C20 105 80 105 80 67 L80 20'],
-  V: ['M17 20 L50 94 L83 20'],
-  W: ['M13 20 L30 94 L50 46 L70 94 L87 20'],
-  X: ['M20 20 L80 94', 'M80 20 L20 94'],
-  Y: ['M17 20 L50 60 L83 20', 'M50 60 L50 94'],
-  Z: ['M20 20 L80 20 L20 94 L80 94'],
-  a: ['M72 51 C61 43 38 43 28 57 C13 78 31 99 51 94 C64 91 71 80 72 68', 'M72 47 L72 94'],
-  b: ['M27 20 L27 94', 'M28 62 C35 43 62 41 73 58 C87 79 70 99 50 94 C39 92 31 85 28 76'],
-  c: ['M74 55 C58 40 35 45 27 62 C17 83 35 101 57 94 C65 92 70 87 74 83'],
-  d: ['M72 20 L72 94', 'M72 62 C64 43 38 41 27 59 C14 80 31 100 51 94 C62 91 69 83 72 76'],
-  e: ['M24 72 L76 72 C77 53 63 43 50 45 C31 45 22 58 24 74 C25 91 43 99 59 94 C66 92 71 88 75 83'],
-  f: ['M66 26 C52 17 38 23 38 38 L38 94', 'M24 52 L67 52'],
-  g: ['M71 50 C63 43 39 43 29 57 C16 76 30 95 50 92 C63 90 71 80 71 68', 'M71 47 L71 95 C71 114 46 118 30 108'],
-  h: ['M27 20 L27 94', 'M27 67 C31 54 40 46 53 46 C68 46 74 56 74 70 L74 94'],
-  i: ['M50 48 L50 94', 'M50 29 L50 30'],
-  j: ['M60 48 L60 97 C60 112 49 117 34 108', 'M60 29 L60 30'],
-  k: ['M27 20 L27 94', 'M72 47 L27 73', 'M46 61 L75 94'],
-  l: ['M50 20 L50 94'],
-  m: ['M19 48 L19 94', 'M19 68 C23 52 32 46 42 46 C56 46 59 55 59 69 L59 94', 'M59 68 C63 52 72 46 81 46 C94 46 96 56 96 69 L96 94'],
-  n: ['M26 48 L26 94', 'M26 68 C31 53 41 46 53 46 C68 46 74 56 74 70 L74 94'],
-  o: ['M50 46 C29 46 22 60 22 70 C22 83 30 95 50 95 C70 95 78 83 78 70 C78 58 69 46 50 46 Z'],
-  p: ['M27 48 L27 112', 'M28 64 C35 44 62 42 73 59 C87 80 69 99 49 94 C38 91 31 83 28 76'],
-  q: ['M72 64 C65 44 38 42 27 59 C14 80 31 99 51 94 C62 91 69 83 72 76', 'M72 48 L72 112'],
-  r: ['M30 48 L30 94', 'M30 69 C35 53 46 46 69 47'],
-  s: ['M72 53 C62 45 42 43 30 55 C17 68 71 70 72 82 C74 97 43 100 26 88'],
-  t: ['M49 27 L49 78 C49 91 57 96 71 92', 'M28 51 L69 51'],
-  u: ['M26 48 L26 76 C26 101 59 102 72 78', 'M72 48 L72 94'],
-  v: ['M22 48 L50 94 L78 48'],
-  w: ['M14 48 L31 94 L50 60 L69 94 L86 48'],
-  x: ['M25 48 L75 94', 'M75 48 L25 94'],
-  y: ['M22 48 L50 93', 'M78 48 L50 103 C44 114 35 116 25 109'],
-  z: ['M26 49 L74 49 L26 94 L74 94'],
+  A: ['M6 87 L40 17 L42 17 L48 87', 'M23 53 L45 53'],
+  B: ['M16 17 L7 85', 'M16 17 C44 17 43 49 12 49', 'M12 49 C43 49 45 94 7 85'],
+  C: ['M42 27 C46 3 11 26 6 62 C2 95 25 95 41 70'],
+  D: ['M17 17 L6 87', 'M17 17 C45 21 52 31 44 60 C39 80 25 89 6 87'],
+  E: ['M44 18 L14 18 L4 86 L40 86', 'M10 54 L41 54'],
+  F: ['M4 87 L16 18 L48 18', 'M10 54 L39 54'],
+  G: ['M48 27 C43 7 10 16 5 64 C1 103 31 87 45 55', 'M45 55 L40 87'],
+  H: ['M17 17 L6 87', 'M48 17 L39 87', 'M11 54 L43 54'],
+  I: ['M13 17 L33 17', 'M23 17 L13 87', 'M3 87 L27 87'],
+  J: ['M37 17 C32 73 29 99 6 82'],
+  K: ['M13 17 L5 87', 'M43 17 L14 48 L43 87'],
+  L: ['M16 17 L6 86 L41 86'],
+  M: ['M4 87 L26 17 L35 87 L61 17 L70 87'],
+  N: ['M5 87 L12 17 L45 87 L52 17'],
+  O: ['M28 17 C2 17 -6 87 18 87 C47 87 52 17 28 17 Z'],
+  P: ['M15 17 L5 87', 'M15 17 C48 14 38 59 10 51'],
+  Q: ['M28 17 C2 17 -6 87 18 87 C47 87 52 17 28 17 Z', 'M29 63 L45 85'],
+  R: ['M15 17 L5 87', 'M15 17 C48 14 38 59 10 51', 'M14 52 L36 87'],
+  S: ['M42 25 C27 8 6 20 17 39 C24 51 50 60 38 79 C29 92 14 89 5 77'],
+  T: ['M5 17 L54 17', 'M29 17 L20 87'],
+  U: ['M11 17 L4 67 C0 106 34 82 38 51', 'M43 17 L33 87'],
+  V: ['M6 17 L14 87 L47 17'],
+  W: ['M5 17 L11 87 L45 17 L52 87 L79 17'],
+  X: ['M17 17 L52 87', 'M58 17 L6 87'],
+  Y: ['M5 17 L21 53 L47 17', 'M21 53 L15 87'],
+  Z: ['M15 17 L54 17 L5 87 L49 87'],
+  a: ['M27 55 C24 53 6 63 5 77 C3 98 21 86 26 60', 'M27 55 C24 74 16 101 33 81'],
+  b: ['M17 17 L6 87', 'M10 61 C34 35 42 85 6 87'],
+  c: ['M26 59 C17 43 1 67 5 83 C7 92 20 88 28 80'],
+  d: ['M29 54 C21 51 5 66 5 80 C5 97 22 84 28 61', 'M36 17 L27 80 C26 91 31 91 38 81'],
+  e: ['M5 72 C30 66 25 44 11 59 C1 70 -2 103 21 79'],
+  f: ['M35 16 C6 12 23 125 -8 125', 'M6 54 L28 54'],
+  g: ['M31 56 C23 52 6 63 6 82 C7 95 25 87 30 61', 'M32 56 C24 99 29 131 6 126 C-4 125 -3 115 3 103'],
+  h: ['M18 16 L6 88', 'M10 64 C20 52 33 47 28 68 C24 86 23 96 37 81'],
+  i: ['M2 64 L14 54 L7 82 C6 90 11 90 18 81', 'M15 39 L16 41'],
+  j: ['M7 67 L18 54 C14 102 12 140 -18 120', 'M18 39 L19 41'],
+  k: ['M14 16 L6 88', 'M9 66 C15 46 42 54 17 67 L9 67', 'M17 67 C22 88 30 96 37 80'],
+  l: ['M16 16 L5 82 C5 91 12 90 18 81'],
+  m: ['M4 60 C10 51 17 52 14 64 L9 88', 'M14 64 C21 50 33 51 29 67 L25 88', 'M30 62 C38 51 45 51 42 69 C40 87 41 96 50 81'],
+  n: ['M3 60 C11 51 18 52 14 65 L9 88', 'M14 64 C25 49 32 51 27 70 C23 88 25 96 34 81'],
+  o: ['M17 54 C4 54 -2 88 9 88 C23 88 28 54 17 54 Z'],
+  p: ['M4 63 C10 59 14 52 15 43 C9 82 8 127 -10 127', 'M13 61 C37 38 42 88 9 91'],
+  q: ['M32 55 C17 50 5 72 5 84 C6 97 25 90 29 66', 'M32 55 L18 127 L28 121'],
+  r: ['M5 64 L17 54 L7 88', 'M12 65 C21 53 32 49 32 62'],
+  s: ['M27 57 C15 49 8 58 16 69 C32 88 9 94 5 80'],
+  t: ['M15 40 L9 82 C10 91 18 90 23 79', 'M3 54 L23 54'],
+  u: ['M4 63 L13 54 L8 82 C7 93 22 89 27 72', 'M31 54 C27 78 21 101 39 78'],
+  v: ['M4 63 L13 54 L13 87 C17 89 37 58 30 54'],
+  w: ['M4 63 L13 54 L13 87 L31 54 L35 87 C41 82 53 55 48 54'],
+  x: ['M10 59 C28 37 17 109 36 82', 'M43 54 C25 46 24 90 3 88'],
+  y: ['M5 65 L16 54 L13 88 C19 88 33 60 37 54 C23 121 22 128 1 126'],
+  z: ['M10 54 L34 54 L5 88 L30 88'],
 };
 
 export function strokesFor(letter: string): readonly string[] {
@@ -65,41 +65,92 @@ export function strokeStart(path: string): readonly [number, number] {
 }
 
 /** One shared manuscript coordinate system: cap, x-height, baseline, descender. */
-export const GUIDE_LINES = [20, 48, 94, 112] as const;
+export const GUIDE_LINES = [13, 51, 90, 129] as const;
 export const GLYPH_STROKES: Readonly<Record<string, readonly string[]>> = {
   ...LETTER_STROKES,
-  "'": ['M53 31 C53 38 50 43 46 46'],
-  '\u2019': ['M53 31 C53 38 50 43 46 46'],
-  '-': ['M35 70 L64 70'],
+  "'": ['M10 30 L7 41'],
+  '\u2019': ['M10 30 L7 41'],
+  '-': ['M6 58 L40 58'],
 };
 
-export interface GlyphMetrics { inkLeft: number; inkRight: number; advance: number; }
+export interface GlyphMetrics { advance: number; }
 export interface GlyphInstance {
   char: string; index: number; x: number; metrics: GlyphMetrics; strokes: readonly string[];
 }
 export interface WordLayout { instances: GlyphInstance[]; width: number; }
 
-/** Path coordinates are authored in this one grid. Bézier control points give a stable
- * layout bound before playback; no browser or viewport measurement moves the letters. */
+// WHBC hmtx advances at 108 units. Descenders may extend into the preceding cell.
+const advances: Record<string, number> = {
+  "A": 52.73,
+  "B": 42.19,
+  "C": 47.46,
+  "D": 52.73,
+  "E": 47.46,
+  "F": 52.73,
+  "G": 52.73,
+  "H": 52.73,
+  "I": 36.91,
+  "J": 42.19,
+  "K": 47.46,
+  "L": 47.46,
+  "M": 73.83,
+  "N": 58.01,
+  "O": 47.46,
+  "P": 42.19,
+  "Q": 47.46,
+  "R": 42.19,
+  "S": 47.46,
+  "T": 58.01,
+  "U": 47.46,
+  "V": 52.73,
+  "W": 84.38,
+  "X": 63.28,
+  "Y": 52.73,
+  "Z": 58.01,
+  "a": 36.91,
+  "b": 36.91,
+  "c": 31.64,
+  "d": 42.19,
+  "e": 26.37,
+  "f": 31.64,
+  "g": 36.91,
+  "h": 42.19,
+  "i": 21.09,
+  "j": 26.37,
+  "k": 42.19,
+  "l": 21.09,
+  "m": 52.73,
+  "n": 36.91,
+  "o": 26.37,
+  "p": 36.91,
+  "q": 36.91,
+  "r": 36.91,
+  "s": 31.64,
+  "t": 26.37,
+  "u": 42.19,
+  "v": 36.91,
+  "w": 52.73,
+  "x": 47.46,
+  "y": 42.19,
+  "z": 36.91,
+  "'": 15.82,
+  "-": 47.46,
+  "\u2019": 15.82,
+};
+
 export function glyphMetrics(char: string): GlyphMetrics {
-  const paths = GLYPH_STROKES[char];
-  if (!paths) throw new Error(`Unsupported writing character: ${char}`);
-  const xs = paths.flatMap(path => {
-    const numbers = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-    return numbers.filter((_, index) => index % 2 === 0);
-  });
-  const inkLeft = Math.min(...xs);
-  const inkRight = Math.max(...xs);
-  return { inkLeft, inkRight, advance: Math.max(18, inkRight - inkLeft + 14) };
+  const advance = advances[char];
+  if (!advance) throw new Error(`Unsupported writing character: ${char}`);
+  return { advance };
 }
 
 export function layoutWord(word: string): WordLayout {
-  let cursor = 8;
+  let cursor = 24;
   const instances = [...word].map((char, index) => {
     const metrics = glyphMetrics(char);
-    const instance = { char, index, x: cursor + 7 - metrics.inkLeft, metrics, strokes: GLYPH_STROKES[char] };
+    const instance = { char, index, x: cursor, metrics, strokes: GLYPH_STROKES[char] };
     cursor += metrics.advance;
     return instance;
   });
-  return { instances, width: cursor + 8 };
+  return { instances, width: cursor + 24 };
 }

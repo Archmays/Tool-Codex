@@ -1,10 +1,12 @@
+import { GUIDE_LINES } from './letter-strokes';
+
 export type WritingStatus = 'idle' | 'playing' | 'paused' | 'completed';
 export type WritingStage = 'lead' | 'stroke' | 'gap' | 'complete';
 export type WritingSpeed = 'slow' | 'standard' | 'fast';
 
 export interface PlannedStroke { charIndex: number; length: number; dot: boolean; }
 export const SPEED_FACTOR: Record<WritingSpeed, number> = { slow: 0.7, standard: 1, fast: 1.35 };
-const BODY_HEIGHT = 94 - 48;
+const BODY_HEIGHT = GUIDE_LINES[2] - GUIDE_LINES[1];
 export function strokeDuration(stroke: PlannedStroke): number {
   return stroke.dot ? 300 : Math.max(350, stroke.length / (2.2 * BODY_HEIGHT) * 1000);
 }

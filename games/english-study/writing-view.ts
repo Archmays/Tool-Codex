@@ -4,7 +4,7 @@ import type { StudyContext } from './study-context';
 export function createWritingView(ctx: StudyContext) {
 function refreshZoom(): void {
     if (!ctx.wordLayout) return;
-    const show = ctx.wordLayout.width > 390 && window.innerWidth < 700;
+    const show = ctx.wordLayout.width > 300 && window.innerWidth < 700;
     ctx.el('[data-es-zoom-wrap]').toggleAttribute('hidden', !show);
     if (show && ctx.wordBoards.length === 1) {
       const zoom = createBoard(ctx.el('[data-es-word-zoom]'), ctx.wordLayout, true);

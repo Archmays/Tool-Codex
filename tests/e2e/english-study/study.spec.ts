@@ -78,6 +78,8 @@ test('one apple sheet writes continuously, pauses in place, preserves both p ins
     const path = board.locator(`.es-stroke-ghost[data-char-index="${index}"]`).first();
     expect(await path.evaluate(node => (node as SVGPathElement).getBBox().width + (node as SVGPathElement).getBBox().height)).toBeGreaterThan(0);
   }
+  await expect(board.locator('.es-stroke-ghost')).toHaveText(['a', 'p', 'p', 'l', 'e']);
+  expect(await page.evaluate(async () => (await document.fonts.load('italic 108px WHBCItalic', 'apple')).length)).toBe(1);
   const firstP = board.locator('.es-stroke-ink[data-char-index="1"]');
   const secondP = board.locator('.es-stroke-ink[data-char-index="2"]');
   expect(await firstP.first().getAttribute('transform')).not.toBe(await secondP.first().getAttribute('transform'));
@@ -108,7 +110,7 @@ test('one apple sheet writes continuously, pauses in place, preserves both p ins
   expect(await ratio(page, '[data-es-word-board] .es-stroke-ink[data-char-index="1"]')).toBe(1);
   if (info.project.name === 'chromium-desktop') await board.screenshot({ path: `${process.env.GAME_CODEX_EVIDENCE_ROOT ?? 'test-results'}/english-apple-partial.png` });
   await expect(page.locator('[data-es-word-status]')).toContainText('完成', { timeout: 30000 });
-  await expect(board.locator('.es-stroke-ink')).toHaveCount(await board.locator('.es-stroke-ghost').count());
+  await expect(board.locator('.es-written')).toHaveCount(5);
   expect(await board.locator('.es-stroke-ink').evaluateAll(paths => paths.every(path => parseFloat((path as SVGPathElement).style.strokeDashoffset) === 0))).toBe(true);
   if (info.project.name === 'chromium-desktop') await board.screenshot({ path: `${process.env.GAME_CODEX_EVIDENCE_ROOT ?? 'test-results'}/english-apple-complete.png` });
   const dialog = await page.locator('[data-es-word-dialog]').boundingBox();
@@ -136,9 +138,9 @@ test('lookup keeps case, punctuation, repeats and unknown writing; review return
     await card.click();
     await expect(page.locator('#es-dialog-title')).toHaveText(expected[i]);
     await expect(page.locator('[data-es-word-board] .es-stroke-ghost')).not.toHaveCount(0);
-    if (expected[i] === 'Apple') await expect(page.locator('[data-es-word-board] .es-stroke-ghost').first()).toHaveAttribute('d', 'M18 94 L50 20 L82 94');
-    if (expected[i] === "can't") await expect(page.locator('[data-es-word-board] .es-stroke-ghost[data-char-index="3"]')).toHaveAttribute('d', 'M53 31 C53 38 50 43 46 46');
-    if (expected[i] === 'ice-cream') await expect(page.locator('[data-es-word-board] .es-stroke-ghost[data-char-index="3"]')).toHaveAttribute('d', 'M35 70 L64 70');
+    if (expected[i] === 'Apple') await expect(page.locator('[data-es-word-board] .es-stroke-ghost').first()).toHaveText("A");
+    if (expected[i] === "can't") await expect(page.locator('[data-es-word-board] .es-stroke-ghost[data-char-index="3"]')).toHaveText("'");
+    if (expected[i] === 'ice-cream') await expect(page.locator('[data-es-word-board] .es-stroke-ghost[data-char-index="3"]')).toHaveText("-");
     await page.locator('[data-es-word-close]').click();
   }
   await lookup(page, 'unrecognizablylongword');
