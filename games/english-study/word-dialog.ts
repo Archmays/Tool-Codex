@@ -5,10 +5,11 @@ import { WritingPlayer } from './writing-player';
 import type { StudyContext } from './study-context';
 export function createWordDialog(ctx: StudyContext) {
 function openWord(word: string, opener: HTMLElement): void {
-    ctx.pauseWriting(); ctx.stopSpelling(); ctx.reviewPlayer?.dispose(); ctx.wordPlayer?.dispose();
+    ctx.pauseSentence();ctx.pauseWriting(); ctx.stopSpelling(); ctx.reviewPlayer?.dispose(); ctx.wordPlayer?.dispose();
     ctx.selectedWord = displayWord(word); ctx.wordOpener = opener; ctx.reviewMode = false; ctx.standaloneReview = false; ctx.spellStep = 0; ctx.announcedState = '';
     const key = lookupKey(ctx.selectedWord);
     const entry = WORD_BY_KEY.get(key);
+    ctx.el('[data-letters-air]').hidden = ctx.selectedWord.length < 2;
     ctx.setText('#es-dialog-title', ctx.selectedWord);
     const brief = entry?.source === 'curated' ? entry.zh : entry?.zh.split(/[\n,，;；]/)[0].trim();
     ctx.setText('[data-es-zh]', brief ? brief.length > 36 ? `${brief.slice(0, 36)}…` : brief : '这个词还没有收录中文意思。');
@@ -35,7 +36,7 @@ function openWord(word: string, opener: HTMLElement): void {
   }
 function openReview(char: string, opener: HTMLElement, standalone: boolean): void {
     if (!GLYPH_STROKES[char]) return;
-    ctx.pauseWriting(); ctx.stopSpelling(); ctx.reviewPlayer?.dispose();
+    ctx.pauseSentence();ctx.pauseWriting(); ctx.stopSpelling(); ctx.reviewPlayer?.dispose();
     ctx.reviewLetter = char; ctx.reviewOpener = opener; ctx.reviewMode = true; ctx.standaloneReview = standalone; ctx.announcedState = '';
     ctx.el('[data-es-word-pane]').setAttribute('hidden', ''); ctx.el('[data-es-review-pane]').removeAttribute('hidden');
     ctx.el<HTMLButtonElement>('[data-es-review-back]').hidden = standalone;

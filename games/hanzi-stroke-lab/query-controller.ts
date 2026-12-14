@@ -1,4 +1,5 @@
-import { parseQuery } from './model';
+import {openAir,type Unit} from '../../packages/air-writing';
+import {isHan, parseQuery } from './model';
 import type { StudyContext , Card } from './study-context';
 export function createQueryController(ctx: StudyContext) {
 function historyWrite(push:boolean):void {
@@ -12,13 +13,31 @@ function buildQuery(value:string):void {
     ctx.pauseAll();ctx.exitQueue();ctx.closeDetail(false,false);ctx.revision++;
     for(const c of ctx.cards){c.alive=false;c.renderer?.destroy();}ctx.cards=[];ctx.el('[data-results]').replaceChildren();ctx.query=value;ctx.input.value=value;
     const result=parseQuery(value);
+    const line=ctx.el('[data-line]');
+    line.replaceChildren();line.hidden=true;
     const starters = ctx.el('.hsl-starters');
     if (result.valid) ctx.el('#hsl-shelf').prepend(starters);
     else ctx.el('#hsl-shelf').before(starters);
     starters.hidden = false;
     ctx.text('#hsl-query-note',value ? result.message : '可以一次查一组字，最多 48 个字符。');
     if(result.valid&&!Object.keys(ctx.index).length){ctx.text('#hsl-query-note','字库尚未载入，请稍后再试。');ctx.el('[data-group-controls]').hidden=true;return;}
-    ctx.cards=result.chars.map(ctx.makeCard);ctx.el('[data-results]').append(...ctx.cards.map(c=>c.node));ctx.el('[data-group-controls]').hidden=!ctx.cards.length;ctx.selectCard();ctx.updateShelf();
+    ctx.cards=result.chars.map(ctx.makeCard);ctx.el('[data-results]').append(...ctx.cards.map(c=>c.node));const units:Unit[]=[];
+    let prefix='';
+    if(ctx.cards.length)for(const char of value){
+      if(isHan(char)){
+        const card=ctx.cards[units.length];
+        const cell=document.createElement('div');
+        cell.textContent=char;cell.className='hsl-cell';
+        card.mirror=cell;line.append(cell);units.push({text:char,before:prefix});prefix='';
+      }else if(/[，。？！、：；…“”‘’《》（）,.?!:;—]/u.test(char)){
+        line.append(char);
+        const prior=units.at(-1);
+        if(prior)prior.after=(prior.after??'')+char;else prefix+=char;
+      }
+    }
+    line.hidden=!units.length||line.childNodes.length===1;
+    ctx.el('[data-group-air]').onclick=()=>{ctx.pauseAll();openAir(units,false,ctx.abort.signal);};
+    ctx.el('[data-group-controls]').hidden=!ctx.cards.length||line.hidden;ctx.selectCard();ctx.updateShelf();
   }
 function search(value:string):void {ctx.selected=0;ctx.setHand(false);ctx.buildQuery(value);ctx.historyWrite(true);ctx.cards[0]?.node.focus({preventScroll:true});}
 function restore():void {

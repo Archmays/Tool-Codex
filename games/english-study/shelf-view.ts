@@ -1,3 +1,5 @@
+import {openAir} from '../../packages/air-writing';
+import {renderSentence} from './sentence';
 import {roving} from '../../packages/ui/study-buttons';
 import { displayWord, lookupKey, STARTER_WORDS, WORD_BY_KEY } from './model';
 import type { StudyContext } from './study-context';
@@ -16,6 +18,18 @@ function wordButton(word: string, index: number): HTMLButtonElement {
 function renderResults(): void {
     ctx.el('[data-es-reset]').hidden = ctx.results === STARTER_WORDS;
     roving(ctx.el('[data-es-results]'), ctx.results, wordButton);
+    ctx.el('[data-es-results]').querySelectorAll<HTMLButtonElement>('button[data-position]').forEach((button,i)=>{
+      const card=document.createElement('article'),actions=document.createElement('div');
+      button.replaceWith(card);card.append(button,actions);
+      const play=document.createElement('button'),air=document.createElement('button');
+      play.textContent='自动书写';air.textContent='书空';
+      play.onclick=()=>{
+        ctx.openWord(ctx.results[i],play);
+        ctx.el('[data-es-word-pane] [data-es-control=play]').click();
+      };
+      air.onclick=()=>{ctx.pauseSentence();openAir([{text:ctx.results[i]}],true,ctx.abort.signal);};
+      actions.append(play,air);
+    });
     ctx.setText('[data-es-result-count]', `${ctx.results.length} 张词卡`);
   }
 function renderShelf(): void {
@@ -53,7 +67,7 @@ export function bindShelfView(ctx: StudyContext):void {
     });
   }
   ctx.listen('[data-es-reset]', () => {
-    ctx.input.value = '';
+    renderSentence(ctx,[]);ctx.input.value = '';
     ctx.results = STARTER_WORDS;
     ctx.renderResults();
     ctx.setText('#es-search-note','可以一次查几个英语词，重复词会各占一张卡。');

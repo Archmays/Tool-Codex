@@ -23,6 +23,9 @@ describe('English Study content and state', () => {
   });
 
   it('supports repeated English words, Chinese lookup, honest unknowns and limits', () => {
+    const sentence = parseLookup("I'm here, aren't I?");
+    expect(sentence.words).toEqual(["I'm", "here", "aren't", "I"]);
+    expect(sentence.units?.map(u=>u.after)).toEqual([undefined, ',', undefined, '?']);
     expect(parseLookup('Cat dog CAT').words).toEqual(['Cat', 'dog', 'CAT']);
     expect(parseLookup('猫').words).toContain('cat');
     expect(parseLookup('apple').words).toEqual(['apple']);

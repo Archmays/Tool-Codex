@@ -21,3 +21,9 @@
 .hsl-starters button { aspect-ratio:1; padding:0; font:clamp(32px,4vw,56px)/1 "KaiTi","STKaiti",serif; color:var(--ed-accent);
   background:linear-gradient(transparent 49.5%,#b5534026 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.5%,#b5534026 50%,transparent 50.5%),var(--ed-surface); }
 @media(max-width:720px){.hsl-starters [data-common]{grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px}.hsl-starters button{font-size:42px}}
+
+.hsl-line:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 0;font-size:28px}
+.hsl-cell{width:clamp(76px,13vw,140px);aspect-ratio:1;background:#fffef9;border:1px solid #d9cdc0;display:grid;place-items:center;font-size:1.6em}
+.hsl-cell svg{width:100%;height:auto}
+.hsl-cell.pending svg{opacity:.18}
+.hsl-line.no-guide .pending svg,.hsl-line.no-guide [data-state=outline]{opacity:0}

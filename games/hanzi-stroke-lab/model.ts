@@ -13,7 +13,7 @@ export function parseQuery(text: string): {chars: string[]; message: string; val
   if (points.length > INPUT_LIMIT) return {chars:[], message:`一次最多输入 ${INPUT_LIMIT} 个字符；当前有 ${points.length} 个，请分次查询。`, valid:false};
   const chars = points.filter(isHan);
   const ignored = points.filter(c => !isHan(c));
-  return {chars, valid:chars.length > 0, message:!chars.length ? '请输入汉字，或在手写区写一个字。' : ignored.length ? `已忽略 ${ignored.length} 个空格、标点或非汉字；汉字仍按原顺序排列。` : `${chars.length} 个字，按输入顺序排列；重复字保留各自位置。`};
+  return {chars, valid:chars.length > 0, message:!chars.length ? '请输入汉字，或在手写区写一个字。' : ignored.length ? `${ignored.length} 个非汉字不拆卡，常用标点保留在整句中。` : `${chars.length} 个字，按输入顺序排列；重复字保留各自位置。`};
 }
 export interface ShelfState extends ShelfData { grid: boolean }
 export const emptyShelf = (): ShelfState => ({version:1, recent:[], favorites:[], grid:true});

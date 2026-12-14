@@ -1,5 +1,14 @@
 # 汉字书房
 
+## 摄像头书空
+
+整句和单卡都可以点「书空」。用本机 localhost、127.0.0.1 或 HTTPS 访问，允许浏览器使用摄像头。只让一只手入镜，手掌朝向摄像头，指尖保持在预览框内。
+
+先伸出食指和中指定位，收起中指落笔。写完一笔，伸出中指，等显示「已抬笔」再移动到下一笔。握拳暂停。手离开画面、出框或出现第二只手后，重新伸两指定位。可撤销、清空当前项，前后切换并在完成后对照整组手迹。
+
+手势识别使用本地 MediaPipe Tasks Vision 和 [Hand Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)。不录音、不上传影像、不持久保存练习笔迹。切到后台或完成时停止摄像头，退出后丢弃本轮笔迹。识别受光线、遮挡、姿势和设备性能影响。
+
+
 ## 工具目标
 
 直接查阅汉字、在本机手写找字、播放实际笔顺并逐笔定位。独立工具 ID：`hanzi-stroke-lab`，不计入三个主游戏。

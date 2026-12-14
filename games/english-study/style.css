@@ -65,3 +65,17 @@
 .es-root .es .es-alphabet button{font-size:clamp(23px,4vw,30px)}
 .es-root .es .es-example [lang=en]{font-size:24px}
 .es-root .es [lang=en]:is(h2,strong){padding-inline:.2em;line-height:1.3}
+
+.es-results article{min-width:0;display:flex;flex-direction:column;border-radius:14px;background:var(--ed-surface);border:1px solid var(--ed-hairline)}
+.es-results article>button{width:100%;flex:1;border:none;overflow-wrap:anywhere}
+.es-results article>div{display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.es-results article>div button{min-height:44px;padding:4px 6px;align-items:center;flex:auto;background:var(--ed-sea-tint);font-size:14px}
+.es-line{display:flex;flex-wrap:wrap;align-items:center;margin:12px 0;row-gap:6px}
+.es-line>div{max-width:100%;overflow:hidden}
+.es-line .es-word-board{min-width:0;flex-shrink:1;border:none;border-radius:0}
+.es-line .es-mark{fill:var(--ed-accent)}
+.es-line .es-pending .es-mark{fill:#9caeab}
+.es-line .es-pending .es-hide-ghost .es-mark{visibility:hidden}
+
+.es-root .es [data-sentence] input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none}
+.es-root .es [data-sentence] .es-writing-controls label:has(input){justify-content:flex-start}

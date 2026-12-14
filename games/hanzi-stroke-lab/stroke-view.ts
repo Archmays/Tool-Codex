@@ -24,14 +24,18 @@ export function makeGlyph(data:StrokeData, step:number, grid:boolean, animated=f
 export class StrokeView {
   step=0; playing=false; speed=1; grid=true; complete=true;
   private frame=0;private elapsed=0;private previous=0;private data:StrokeData|null=null;private revealing=false;
-  constructor(private host:HTMLElement,private change:()=>void,private finished:()=>void=()=>{}){}
+  constructor(private host:HTMLElement,private change:()=>void,private finished:()=>void=()=>{}, private mirror?:HTMLElement){}
   setData(data:StrokeData|null):void {this.stop();this.data=data;this.step=0;this.complete=true;this.render();this.change();}
-  private render():void {this.host.replaceChildren();if(this.data)this.host.append(makeGlyph(this.data,this.complete?this.data.strokes.length:this.step,this.grid,this.revealing&&!this.complete));this.paintProgress();}
+  private render():void {for(const host of [this.host,this.mirror]){
+      if(!host)continue;
+      host.replaceChildren();
+      if(this.data)host.append(makeGlyph(this.data,this.complete?this.data.strokes.length:this.step,this.grid,this.revealing&&!this.complete));
+    }this.paintProgress();}
   private paintProgress():void {
     if(!this.data)return;
     const progress=Math.min(1,this.elapsed/(650+this.data.medians[this.step].length*35));
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.host.querySelector('[data-reveal]')?.setAttribute('stroke-dashoffset',String(reduced?1-Math.floor(progress):1-progress));
+    for(const host of [this.host,this.mirror])host?.querySelector('[data-reveal]')?.setAttribute('stroke-dashoffset',String(reduced?1-Math.floor(progress):1-progress));
   }
   stop():void {cancelAnimationFrame(this.frame);this.playing=false;this.previous=0;}
   go(step:number):void {this.stop();this.complete=false;this.revealing=false;this.step=Math.max(0,Math.min((this.data?.strokes.length??1)-1,step));this.elapsed=0;this.render();this.change();}

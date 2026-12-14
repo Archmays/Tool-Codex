@@ -55,7 +55,7 @@ export function bindDetailView(ctx: StudyContext):void {
   });
   ctx.grid.addEventListener('change',()=>{
     ctx.shelf.state.grid=ctx.grid.checked;ctx.shelf.save();
-    for(const c of [...ctx.cards,...(ctx.preview?[ctx.preview]:[])])if(c.renderer)c.renderer.setGrid(ctx.grid.checked);else if(c.data)c.glyph.replaceChildren(makeGlyph(c.data,c.data.strokes.length,ctx.grid.checked));
+    for(const c of [...ctx.cards,...(ctx.preview?[ctx.preview]:[])])if(c.renderer)c.renderer.setGrid(ctx.grid.checked);else if(c.data){c.glyph.replaceChildren(makeGlyph(c.data,c.data.strokes.length,ctx.grid.checked));c.mirror?.replaceChildren(makeGlyph(c.data,c.data.strokes.length,ctx.grid.checked));}
     if(ctx.detail?.data){ctx.el('[data-steps]').querySelectorAll('button').forEach((b,i)=>{b.querySelector('svg')?.remove();b.prepend(makeGlyph(ctx.detail!.data!,i,ctx.grid.checked));});const p=ctx.detail.node.querySelector('[data-placeholder]');p?.replaceChildren(makeGlyph(ctx.detail.data,ctx.detail.data.strokes.length,ctx.grid.checked));}ctx.updateShelf();
   },ctx.opts);
 }

@@ -12,7 +12,7 @@ function studyState(root:HTMLElement) {
   const listen = (selector: string, fn: (event: Event) => void) => el(selector).addEventListener('click', fn, opts);
   const state = {
     root, abort, opts, shelf, el, setText: text, listen,
-    results: STARTER_WORDS, selectedWord: '', spellStep: 0, spellTimer: 0, spellingPlaying: false,
+    pauseSentence: ():void=>{}, results: STARTER_WORDS, selectedWord: '', spellStep: 0, spellTimer: 0, spellingPlaying: false,
     wordPlayer: null as WritingPlayer | null, reviewPlayer: null as WritingPlayer | null,
     wordBoards: [] as BoardView[], reviewBoards: [] as BoardView[], wordLayout: null as WordLayout | null,
     reviewMode: false, standaloneReview: false, reviewLetter: 'a',

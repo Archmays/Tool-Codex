@@ -4,7 +4,7 @@ import { StrokeView } from './stroke-view';
 
 
 export interface Card {
-  id:string; char:string; position:number; alive:boolean; node:HTMLElement; glyph:HTMLElement;
+  mirror?:HTMLElement; id:string; char:string; position:number; alive:boolean; node:HTMLElement; glyph:HTMLElement;
   data:StrokeData|null; loading:Promise<void>; renderer:StrokeView|null;
 }
 function studyState(root:HTMLElement,onExit?:()=>void) {
