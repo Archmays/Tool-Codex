@@ -19,10 +19,10 @@ export function mountStructureExplorer(root: HTMLElement): { destroy(): void } {
   const unknown = requested.length > 0 && !exhibit;
   root.className = 'structure-explorer-mount';
   root.innerHTML = `<main class="structure-explorer" data-structure-view="${exhibit?.id ?? 'directory'}">
-    <header class="structure-header"><h1>结构探索馆</h1>
-      <nav aria-label="探索馆导航">${exhibit ? `<a tabindex="0" href="${DIRECTORY}" data-structure-directory>返回探索馆</a>` : ''}<a tabindex="0" href="?world=my-game-world" data-structure-home>返回首页 ↗</a></nav>
+    <header class="structure-header"><div><p class="structure-eyebrow">科学 · 原理与剖面</p><h1>结构探索馆</h1></div>
+      <nav aria-label="探索馆导航">${exhibit ? `<a tabindex="0" class="structure-nav-btn" href="${DIRECTORY}" data-structure-directory>← 返回探索馆</a>` : ''}<a tabindex="0" class="structure-nav-btn" href="?world=my-game-world" data-structure-home>← 返回工具箱</a></nav>
     </header>
-    ${exhibit ? `<section class="structure-exhibit" aria-label="${isPencil ? '铅笔工作原理演示' : exhibit.title}"><iframe title="${exhibit.title}交互演示" src="${exhibit.entry}" data-exhibit-frame="${exhibit.id}"${isPencil ? ' data-pencil-frame' : ''}></iframe></section><footer class="structure-footer"><a tabindex="0" href="${DIRECTORY}">返回探索馆</a><a tabindex="0" href="?world=my-game-world">返回首页 ↗</a></footer>` : `
+    ${exhibit ? `<section class="structure-exhibit" aria-label="${isPencil ? '铅笔工作原理演示' : exhibit.title}"><iframe title="${exhibit.title}交互演示" src="${exhibit.entry}" data-exhibit-frame="${exhibit.id}"${isPencil ? ' data-pencil-frame' : ''}></iframe></section><footer class="structure-footer"><a tabindex="0" class="structure-nav-btn" href="${DIRECTORY}">← 返回探索馆</a><a tabindex="0" class="structure-nav-btn" href="?world=my-game-world">← 返回工具箱</a></footer>` : `
     <section class="structure-intro"><h2>小小物件，里面藏着什么？</h2></section>
     ${unknown ? '<p role="status">这个展品还没有开放，先来看看铅笔吧。</p>' : ''}
     <section class="structure-catalog" aria-label="选择一个展品">${exhibits.map(item => `

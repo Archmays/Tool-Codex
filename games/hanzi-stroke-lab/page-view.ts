@@ -4,7 +4,7 @@ export function mountStudyPage(ctx:StudyContext):void {
   ctx.root.className='hsl-root';delete ctx.root.dataset.indexReady;
   ctx.root.dataset.register='studio-paper';
   ctx.root.innerHTML=`<main class="hsl" data-testid="hanzi-stroke-lab">
-    <header class="hsl-header"><div><p class="hsl-eyebrow">中文 · 查字工具</p><h1>汉字书房</h1></div><a tabindex="0" class="hsl-return" href="?world=my-game-world" data-hsl-return>返回首页 ↗</a></header>
+    <header class="hsl-header"><div><p class="hsl-eyebrow">中文 · 查字工具</p><h1>汉字书房</h1></div><a tabindex="0" class="hsl-return" href="?world=my-game-world" data-hsl-return>← 返回工具箱</a></header>
     <section class="hsl-search" aria-label="查字">
       <form data-search><label class="hsl-label" for="hsl-input">输入或粘贴汉字</label><div class="hsl-search-row"><input id="hsl-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如：天天向上" aria-describedby="hsl-query-note"><button class="hsl-primary" type="submit">查询</button></div></form>
       <div class="hsl-entry-row"><button data-pane="hand" aria-expanded="false" aria-controls="hsl-hand">手写找字</button><button data-pane="query">重新输入</button><button data-shelf-toggle aria-expanded="false" aria-controls="hsl-shelf">最近与收藏</button></div>
@@ -27,7 +27,7 @@ export function mountStudyPage(ctx:StudyContext):void {
     </section>
     <dialog class="hsl-detail hsl-card" data-detail aria-labelledby="hsl-character-title"><div class="hsl-section-heading"><h2 id="hsl-character-title" tabindex="-1"></h2><button data-close-detail autofocus>关闭详情</button></div><p class="hsl-pinyin" data-detail-pinyin></p><p class="hsl-note" data-detail-note></p><div data-detail-glyph></div><p class="hsl-step-status" data-step-status role="status"></p>
       <div class="hsl-controls"><button class="hsl-primary" data-detail-play>▶ 播放</button><button data-restart>重播这个字</button><button data-all>完整字形</button><button data-prev>上一笔</button><button data-next>下一笔</button><button data-detail-air>书空</button><button data-detail-favorite>☆ 收藏</button><label>速度<select data-speed aria-label="播放速度"><option value="0.5">0.5 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select></label></div>
-      <label class="hsl-grid-toggle"><input type="checkbox" data-grid> 显示田字格</label><p class="hsl-legend">实心：已写 · 强调色：当前笔 · 虚线：待写</p><h3>逐笔查看</h3><div class="hsl-steps" data-steps role="group" aria-label="逐笔步骤"></div>
+      <label class="hsl-grid-toggle"><input type="checkbox" data-grid> 显示田字格</label><p class="hsl-legend"><span class="hsl-legend-item"><i class="hsl-dot hsl-dot--done" aria-hidden="true"></i>已写</span><span class="hsl-legend-item"><i class="hsl-dot hsl-dot--current" aria-hidden="true"></i>当前笔</span><span class="hsl-legend-item"><i class="hsl-dot hsl-dot--todo" aria-hidden="true"></i>待写</span></p><h3>逐笔查看</h3><div class="hsl-steps" data-steps role="group" aria-label="逐笔步骤"></div>
       <details><summary>字形与来源</summary><p data-meta></p><p data-reading-note></p><p>保留原字形，不转换简繁。笔顺沿用本地字库，地区规范可能有差异。</p></details>
       <div class="hsl-row" data-detail-hand hidden><button data-continue-hand>继续写下一个</button><button data-back-group>返回原来这组</button></div>
     </dialog>

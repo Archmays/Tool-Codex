@@ -20,6 +20,11 @@
   --ui-touch-min: 44px;
   --ui-action-min: 48px;
   --ui-focus-width: 3px;
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-duration-fast: 140ms;
+  --ui-duration-base: 220ms;
+  --ui-shadow-sm: 0 1px 2px rgba(24, 32, 42, 0.045), 0 4px 12px rgba(24, 32, 42, 0.035);
+  --ui-shadow-md: 0 4px 12px rgba(24, 32, 42, 0.065), 0 12px 26px rgba(24, 32, 42, 0.07);
 
   --fact-wire-live: #d1342f;
   --fact-wire-neutral: #1f6fb2;

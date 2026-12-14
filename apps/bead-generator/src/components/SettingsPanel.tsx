@@ -162,7 +162,7 @@ export function SettingsPanel({
           onSelect={maxColors => onSettings({ ...settings, maxColors })} />
       )}
 
-      <div className="generation-zone">
+      <div className={`generation-zone ${isGenerating ? 'is-generating' : canGenerate && draft === null ? 'is-ready' : 'is-disabled'}`}>
         {isGenerating ? (
           <>
             <div className="progress-copy">
@@ -175,16 +175,19 @@ export function SettingsPanel({
             <button type="button" className="secondary-button cancel-button" onClick={onCancel}>取消生成</button>
           </>
         ) : (
-          <button
-            type="button"
-            className="generate-button"
-            disabled={!canGenerate || draft !== null}
-            onClick={onGenerate}
-            data-testid="generate-button"
-          >
-            <span>生成 MARD 图纸</span>
-            <span aria-hidden="true">→</span>
-          </button>
+          <>
+            <button
+              type="button"
+              className="generate-button"
+              disabled={!canGenerate || draft !== null}
+              onClick={onGenerate}
+              data-testid="generate-button"
+            >
+              <span>生成 MARD 图纸</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            {!canGenerate && <p className="generation-hint">请先在第一步选择一张图片，再开始生成。</p>}
+          </>
         )}
       </div>
     </div>

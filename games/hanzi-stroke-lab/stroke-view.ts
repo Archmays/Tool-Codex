@@ -6,11 +6,11 @@ export function svgNode<K extends keyof SVGElementTagNameMap>(tag:K, attrs:Recor
 }
 export function makeGlyph(data:StrokeData, step:number, grid:boolean, animated=false):SVGSVGElement {
   const svg=svgNode('svg',{viewBox:'0 0 1024 1024','aria-hidden':'true'});
-  if(grid){svg.append(svgNode('path',{d:'M512 0V1024 M0 512H1024',stroke:'#d9cdc0','stroke-width':3,'stroke-dasharray':'14 14',fill:'none'}));}
+  if(grid){svg.append(svgNode('path',{d:'M512 0V1024 M0 512H1024',stroke:'#d1c2b0','stroke-width':4,'stroke-dasharray':'16 14',fill:'none'}));}
   const g=svgNode('g',{transform:'translate(0 900) scale(1 -1)'});svg.append(g);
   for(let i=0;i<data.strokes.length;i++){
     const current=i===step,done=i<step || step===data.strokes.length;
-    g.append(svgNode('path',{d:data.strokes[i],fill:done?'#273d38':current?'#b45a36':'none',stroke:current?'#593525':!done?'#9a9c92':'none','stroke-width':current?6:3,'stroke-dasharray':!done&&!current?'10 7':'none','data-stroke':i,'data-state':done?'written':current?'current':'outline'}));
+    g.append(svgNode('path',{d:data.strokes[i],fill:done?'#223631':current?'#b8502e':'none',stroke:current?'#632917':!done?'#8d938b':'none','stroke-width':current?6:3.5,'stroke-dasharray':!done&&!current?'12 8':'none','data-stroke':i,'data-state':done?'written':current?'current':'outline'}));
   }
   if(animated && step<data.strokes.length){
     const median=data.medians[step], path=g.querySelector<SVGPathElement>(`[data-stroke="${step}"]`)!;
