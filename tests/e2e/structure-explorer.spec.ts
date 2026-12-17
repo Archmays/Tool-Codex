@@ -354,6 +354,91 @@ test('responsive layout and iframe height accommodate every mode', async ({ page
   expect(ink(await state(page))).toBe(0);
 });
 
+test('pencil cut guides, upper layers and material map track the rendered objects', async ({page}) => {
+  await page.goto(pencil);
+  await ready3d(page);
+  const f = frame(page);
+  await expect(f.locator('.figure-head #expand-view')).toBeVisible();
+  await expect(f.locator('#lens-tools.model-hud button')).toHaveCount(4);
+  for (const view of ['cross', 'longitudinal']) {
+    await f.locator(`[data-view="${view}"]`).click();
+    const guide = await f.locator('#three-host').evaluate(host => {
+      const [left,top,right,bottom] = host.dataset.cutReference!.split(',').map(Number);
+      const canvas = host.querySelector('canvas')!.getBoundingClientRect();
+      const hud = host.querySelector('#lens-tools')!.getBoundingClientRect();
+      return {
+        inside: left >= 0 && top >= 0 && right > left && bottom > top && right <= canvas.width && bottom <= canvas.height,
+        clear: canvas.left + right < hud.left || canvas.top + top > hud.bottom,
+      };
+    });
+    expect(guide, view).toEqual({inside:true,clear:true});
+  }
+  const anchor = (id:string) => f.locator(`[data-part-label="${id}"]`);
+  const core = (await anchor('core').boundingBox())!;
+  for (const id of ['paint-upper','wood-upper']) {
+    const upper = (await anchor(id).boundingBox())!;
+    const bubble = (await anchor(id).locator('span').boundingBox())!;
+    expect(upper.y, id).toBeLessThan(core.y);
+    expect(bubble.y + bubble.height, id).toBeLessThan(upper.y);
+  }
+  await f.locator('[data-mode="1"]').click();
+  const scene = f.locator('.map-scene');
+  await expect(scene.locator('[data-map-line]')).toHaveCount(4);
+  await expect(scene.locator('[data-map-line="4"]')).toHaveCount(0);
+  const verifyMap = async () => {
+    const dots = await scene.evaluate(el => {
+      const img = el.querySelector('.map-pencil')!.getBoundingClientRect();
+      return Array.from(el.querySelectorAll('[data-map-line]'), line => {
+        const dot = line.querySelector('circle')!.getBoundingClientRect();
+        const path = line.querySelector('path')!;
+        const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()!);
+        const x = dot.left + dot.width / 2, y = dot.top + dot.height / 2;
+        return {
+          inside: dot.left >= img.left && dot.right <= img.right && dot.top >= img.top && dot.bottom <= img.bottom,
+          gap: Math.hypot(x-end.x,y-end.y),
+          // Convert back to the illustration coordinates, then measure distance from the graphite axis.
+          u: 108 + (x-img.left)*712/img.width, v: 304.5 + (y-img.top-img.height/2)*712/img.width,
+        };
+      });
+    });
+    for (const [i,dot] of dots.entries()) {
+      expect(dot.inside).toBe(true);
+      expect(dot.gap).toBeLessThan(.5);
+      if (i === 3) {
+        expect(dot.u).toBeGreaterThan(763);
+        expect(dot.u).toBeLessThan(791);
+        expect(dot.v).toBeCloseTo(300,0);
+      } else {
+        const angle = Math.PI / 20;
+        const depth = ((dot.u-131)*Math.sin(angle) + (dot.v-326)*Math.cos(angle))/.72;
+        expect(dot.u).toBeGreaterThan(200);
+        expect(dot.u).toBeLessThan(600);
+        expect(depth).toBeCloseTo([-17,0,26.13][i],0);
+      }
+    }
+  };
+  await verifyMap();
+  await scene.locator('[data-map-node="3"]').click();
+  await expect(scene.locator('[data-map-line="3"].active circle')).toBeVisible();
+  await scene.locator('[data-map-node="4"]').click();
+  await expect(scene.locator('[data-map-line].active')).toHaveCount(0);
+  if (page.viewportSize()!.width === 1440) {
+    await page.setViewportSize({width:768,height:1024});
+    await expect.poll(async () => (await scene.boundingBox())!.width).toBeGreaterThan(550);
+    await verifyMap();
+  }
+  for (const mode of [2,3]) {
+    await f.locator(`[data-mode="${mode}"]`).click();
+    const controls = f.locator('#lens-tools button:visible');
+    await expect(controls).toHaveText(['缩小','放大','复位']);
+    for (const button of await controls.all()) {
+      const box = (await button.boundingBox())!;
+      expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeLessThan(100);
+    }
+  }
+});
+
 test('structure views, part inspection and zoom remain usable in the enlarged dialog', async ({ page }) => {
   await page.goto(pencil);
   await ready3d(page);
@@ -1046,5 +1131,26 @@ for (const exhibit of ['house-wiring','washing-machine','ev-circuit','camera-opt
     await expect(host.locator('.shell-tip')).toBeHidden();
     if (await range.count()) await expect(range).toHaveValue('65');
     else await expect(f.locator('[data-reveal="65"]')).toHaveAttribute('aria-pressed','true');
+
+    const checkButtons = async () => {
+      const short = await f.locator('button:visible').evaluateAll(buttons => buttons
+        .filter(button => button.getBoundingClientRect().height < 44)
+        .map(button => [button.textContent, button.getBoundingClientRect().height]));
+      expect(short, exhibit + ' mobile touch targets').toEqual([]);
+    };
+    await checkButtons();
+    await f.getByRole('button',{name:'看零件图'}).tap();
+    await checkButtons();
+    await f.getByRole('button',{name:'回到模型'}).tap();
+    const tabs = f.locator('[role="tablist"] [role="tab"]');
+    for (const mode of [2,3,4,1]) {
+      await tabs.nth(mode-1).tap();
+      await checkButtons();
+      if (await host.isVisible()) {
+        const pickable = mode === 1 || exhibit === 'house-wiring' || exhibit === 'ev-circuit';
+        await expect(host.locator('.gesture-guide')).toHaveText(
+          pickable ? '单指转动 · 双指缩放 · 点零件' : '单指转动 · 双指缩放');
+      }
+    }
   });
 }

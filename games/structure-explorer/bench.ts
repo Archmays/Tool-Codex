@@ -1,4 +1,4 @@
-import { benches, discovery } from './stage-feedback';
+import { benches, discovery, updateGestureGuide } from './stage-feedback';
 import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
 
 export function revealLabel(value: number) {
@@ -154,7 +154,10 @@ export function setupBench<K extends string, V extends string>(
     if (id === current && level === reveal && header.hidden === (mode !== 1) && guide.textContent) return;
     current = id;
     reveal = level;
-    header.hidden = mode !== 1;
+    if (header.hidden !== (mode !== 1)) {
+      header.hidden = mode !== 1;
+      updateGestureGuide(host);
+    }
     if (header.hidden) chart.hidden = true;
     refresh();
   }

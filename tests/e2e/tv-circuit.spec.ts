@@ -124,6 +124,8 @@ test('RGB shutters, speaker vibration, standby and fuse, label clearances and cu
   await ready(page);
   const f=frame(page);
   await f.locator('[data-mode="2"]').click();
+  await expect(stage(page).locator('.gesture-guide')).toHaveText(
+    info.project.use.hasTouch ? '单指转动 · 双指缩放' : '拖动旋转 · 滚轮缩放');
   expect((await state(page)).cameraView).toBe('front-screen');
   await f.locator('[data-preset="white"]').click();
   expect(await state(page)).toMatchObject({red:100,green:100,blue:100,rgbMix:{cssColor:'rgb(255, 255, 255)'}});
@@ -160,6 +162,8 @@ test('unplug combinations, same-state readouts, reconnect and keyboard reasoning
   await ready(page);
   const f=frame(page);
   await f.locator('[data-mode="4"]').click();
+  await expect(stage(page).locator('.gesture-guide')).toHaveText(
+    info.project.use.hasTouch ? '单指转动 · 双指缩放' : '拖动旋转 · 滚轮缩放');
   const backlight=f.locator('[data-fault="backlightCableConnected"]');
   if(info.project.use.hasTouch) await backlight.tap(); else await backlight.click();
   expect(await state(page)).toMatchObject({screenState:'dark-image-no-backlight',tconSignalActive:true,audioActive:true});

@@ -96,12 +96,15 @@ test('parallel lighting, overload, neutral and protective-earth experiment',asyn
   await light.click();
   expect((await state(page)).circuit.powered.livingLight).toBe(true);
   await openMode(page,3);
+  await expect(f.locator('.w-quick')).toBeHidden();
+  await expect(f.locator('.w-board')).toBeVisible();
   const overload=f.locator('#overload-experiment');
   for(const id of ['kettle','microwave']) await overload.locator(`[data-action="${id}"]`).click();
   expect((await state(page)).circuit.kitchenAmps).toBeCloseTo(3200/220);
   expect((await state(page)).circuit.breakerStates.kitchen).toBe('on');
   await overload.locator('[data-action="oven"]').click();
   expect((await state(page)).circuit.breakerStates.kitchen).toBe('tripped');
+  await expect(f.locator('.w-board [data-breaker-indicator="kitchen"]')).toHaveAttribute('data-breaker-state','tripped');
   expect((await state(page)).circuit.powered.livingLight).toBe(true);
   await expect(f.locator('#overload-feedback')).toContainText('客厅顶灯还亮着');
   await overload.locator('[data-action="kitchen"]').click();
@@ -127,6 +130,7 @@ test('protective contact first, dual switch, and keyboard wiring practice',async
   const f=frame(page);
   await ready(page);
   await openMode(page,2);
+  await expect(f.locator('#socket-contacts text')).toHaveText(['PE','N','L']);
   await f.locator('#socket-cover').click();
   await f.locator('#socket-step').click();
   expect(await state(page)).toMatchObject({peConnected:true,socketPowered:false});
@@ -147,6 +151,7 @@ test('protective contact first, dual switch, and keyboard wiring practice',async
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   expect((await state(page)).mode).toBe(4);
+  await expect(f.locator('[data-lab-panel="1"] h3')).toHaveText(['1. 接通电源','2. 开关位置']);
   const connect=f.locator('[data-lab-choice="connection"][data-value="closed"]');
   await tabTo(page,connect);
   await page.keyboard.press('Enter');
@@ -158,4 +163,6 @@ test('protective contact first, dual switch, and keyboard wiring practice',async
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
   await expect(f.locator('#lab-diagram')).toHaveAttribute('data-lab-status','pass');
+  await f.locator('[data-challenge="2"]').click();
+  await expect(f.locator('[data-lab-panel="2"] h3')).toHaveText(['1. 两灯接法','2. 试扳开关']);
 });

@@ -165,6 +165,33 @@ test('warm wash, natural cycle, speed and moisture readouts, both diagrams', asy
   await verifyDiagram(f.locator('#svg-air-pressure svg'), minimum);
   await f.locator('[data-diagram="spin"]').click();
   await verifyDiagram(f.locator('#svg-centrifugal-spin svg'), minimum);
+  const arrows = await f.locator('#svg-centrifugal-spin [data-spin-arrow]').evaluateAll(groups =>
+    groups.map(group => {
+      const [shaft, head] = group.querySelectorAll('path');
+      const rim = group.parentElement!.querySelectorAll<SVGCircleElement>('circle[r="108"]');
+      const origin = shaft.getPointAtLength(0), end = shaft.getPointAtLength(shaft.getTotalLength());
+      const drum = rim[origin.x < 360 ? 0 : 1];
+      const rx = origin.x - drum.cx.baseVal.value, ry = origin.y - drum.cy.baseVal.value;
+      const dx = end.x - origin.x, dy = end.y - origin.y;
+      // In SVG, Y increases downwards. A clockwise tangent is (-ry, rx).
+      const length = Math.hypot(dx,dy);
+      const tip = head.getPointAtLength(head.getTotalLength()/3);
+      return {
+        kind: group.getAttribute('data-spin-arrow'),
+        clockwise: rx*dy - ry*dx > 0,
+        forward: (tip.x-end.x)*dx + (tip.y-end.y)*dy > 0,
+        radial: (rx*dx + ry*dy)/length,
+        offset: Math.hypot(rx,ry)-drum.r.baseVal.value,
+      };
+    }));
+  expect(arrows.map(a=>a.kind)).toEqual(['drum','drum','water','water']);
+  for (const arrow of arrows) {
+    expect(arrow.clockwise && arrow.forward).toBe(true);
+    if (arrow.kind === 'water') {
+      expect(arrow.radial).toBeCloseTo(0, 5);
+      expect(arrow.offset).toBeCloseTo(0, 5);
+    }
+  }
 });
 
 test('faults protect water and speed, power-off keeps the safety lock, keyboard quiz', async ({page}, info)=>{

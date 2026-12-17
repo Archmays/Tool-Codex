@@ -190,16 +190,21 @@ function spinDiagram() {
       const angle = i * Math.PI / 10;
       return circle(x+99*Math.cos(angle),236+99*Math.sin(angle),2.7,'#526661');
     }).join('')}
-    ${stroke(`M${x-74} 177q59-75 129-18`,steel,4)}${shape(`M${x+58} 152l8 15-17-3z`,steel)}`;
+    <g data-spin-arrow="drum">
+      ${stroke(`M${x-74} 177q59-75 129-18`,steel,4)}${shape(`M${x+58} 152l8 15-17-3z`,steel)}
+    </g>`;
   $('#svg-centrifugal-spin').innerHTML = svg('洗衣机内筒高速转动。织物贴着筒壁，水从小孔穿出，在离开之后沿切线飞走。', 478, `
     ${caption(198,51,'织物贴住筒壁')}${caption(520,51,'水从小孔穿出')}
     ${barrel(198)}${barrel(520)}
     ${shape('M112 263q21 25 43 26q28 20 55 24q-34 12-65-10q-20-14-33-40z',cloth)}
     ${shape('M230 314q23-14 31-35l17-19q-5 38-48 54z','#d6ac98')}
     ${shape('M443 267q27 30 66 49q-36 10-57-19z',cloth)}
-    ${stroke('M575 302q20-5 27-26',teal,7)}${circle(629,236,6,teal)}
-    ${stroke('M628 245v-62',teal,4)}${shape('M620 189l8-15 8 15z',teal)}
-    ${stroke('M470 331l67 23',teal,4)}${shape('M530 345l17 13-20 3z',teal)}${circle(553,360,5,teal)}
+    <g data-spin-arrow="water">
+      ${circle(628,236,6,teal)}${stroke('M628 236V294',teal,4)}${shape('M620 290l8 16 8-16z',teal)}
+    </g>
+    <g data-spin-arrow="water">
+      ${circle(520,344,6,teal)}${stroke('M520 344H462',teal,4)}${shape('M466 336l-16 8 16 8z',teal)}
+    </g>
     ${caption(198,429,'衣服留在内筒','#825744')}${caption(520,429,'水滴沿切线飞走',teal)}`);
 }
 

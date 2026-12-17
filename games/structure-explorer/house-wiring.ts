@@ -68,11 +68,15 @@ root.innerHTML = `
   <div class="w-choices w-section-tabs" role="group" aria-label="选择布线题">${button('challenge','1','安全点灯')}${button('challenge','2','两盏灯各自亮')}${button('challenge','3','给电器分路')}</div>
   <div class="w-layout"><article class="w-card"><h2 id="lab-title"></h2><div class="w-diagram" id="lab-diagram"></div><p id="lab-feedback" class="w-note" role="status"></p></article>
   <aside class="w-card"><div data-lab-panel="1"><h2>先选线路，再放开关</h2>
-    <div class="w-choices" role="group" aria-label="电源连接">${choice('connection',{closed:'两端接 L 与 N',open:'只接一端',short:'火零直接相接'})}</div>
-    <div class="w-choices" role="group" aria-label="开关位置">${choice('switchLine',{L:'开关在火线 L',N:'开关在零线 N',none:'暂不装开关'})}</div></div>
+    <h3 id="lab-group-0">1. 接通电源</h3>
+    <div class="w-choices" role="group" aria-labelledby="lab-group-0">${choice('connection',{closed:'两端接 L 与 N',open:'只接一端',short:'火零直接相接'})}</div>
+    <h3 id="lab-group-1">2. 开关位置</h3>
+    <div class="w-choices" role="group" aria-labelledby="lab-group-1">${choice('switchLine',{L:'开关在火线 L',N:'开关在零线 N',none:'暂不装开关'})}</div></div>
   <div data-lab-panel="2" hidden><h2>接好两盏灯，再分别试开关</h2>
-    <div class="w-choices" role="group" aria-label="两灯接法">${choice('topology',{parallel:'并联',series:'串联',shared:'共用总开关'})}</div>
-    <div class="w-choices">${button('lab-toggle','a','开关 1')}${button('lab-toggle','b','开关 2')}</div></div>
+    <h3 id="lab-group-2">1. 两灯接法</h3>
+    <div class="w-choices" role="group" aria-labelledby="lab-group-2">${choice('topology',{parallel:'并联',series:'串联',shared:'共用总开关'})}</div>
+    <h3 id="lab-group-3">2. 试扳开关</h3>
+    <div class="w-choices" role="group" aria-labelledby="lab-group-3">${button('lab-toggle','a','开关 1')}${button('lab-toggle','b','开关 2')}</div></div>
   <div data-lab-panel="3" hidden><h2>把电器分到两条路</h2><p>C10 照明 2200 W，C20 大功率 4400 W。</p>
     ${Object.entries(loads).map(([id,label])=>`<label class="w-placement">${label}<select data-lab-place="${id}"><option value="lighting">C10 照明</option><option value="kitchen">C20 大功率</option></select></label>`).join('')}</div></aside></div>
 </section>
@@ -142,15 +146,24 @@ function renderSocket() {
     <rect x="75" y="58" width="254" height="255" rx="23" fill="#cbbda7" opacity=".5" transform="translate(0 8)"/>
     <rect x="75" y="58" width="254" height="255" rx="23" fill="url(#porcelain)" stroke="#ad9c83" stroke-width="2"/>
     ${contacts}
-    <path d="M214 176V52M146 273l-29 29M270 273l30 28" fill="none" stroke="#97826a" stroke-width="1.6"/>
-    <text x="214" y="42" text-anchor="middle" fill="#426f50">上接地 PE</text><text x="84" y="342" fill="#426783">左零 N</text><text x="258" y="342" fill="#a24742">右火 L</text>
-    <path d="M383 111v192" stroke="#dacdbb" stroke-dasharray="4 6"/>
+    <path d="M214 162V179M152 268V321M268 268V321" fill="none" stroke="#806e5a" stroke-width="2"/>
+    <g text-anchor="middle">
+      <text x="214" y="155" fill="#426f50">上接地 PE</text>
+      <text x="152" y="345" fill="#426783">左零 N</text>
+      <text x="268" y="345" fill="#a24742">右火 L</text>
+    </g>
+    <path d="M356 111v192" stroke="#dacdbb" stroke-dasharray="4 6"/>
     <text x="434" y="89" fill="#4a3b32">三脚插头 · 侧视</text>
-    <g fill="#5b8c6a"><circle cx="425" cy="143" r="9" opacity="${earth?1:.24}"/><circle cx="425" cy="212" r="9" fill="#4A7C9B" opacity="${power?1:.24}"/><circle cx="425" cy="254" r="9" fill="#C85A53" opacity="${power?1:.24}"/></g>
-    <g transform="translate(${-x} 0)">
+    <clipPath id="plug-face"><rect x="425" y="110" width="285" height="200"/></clipPath>
+    <g clip-path="url(#plug-face)"><g transform="translate(${-x} 0)">
       <path d="M560 130h64q31 0 34 25v102q-3 29-34 29h-64z" fill="url(#porcelain)" stroke="#ad9c83" stroke-width="2"/>
       <path d="M657 194h15q14 0 14 15v80" fill="none" stroke="#a49781" stroke-width="14" stroke-linecap="round"/>
       <path d="M561 143h-89m89 69h-32m32 42h-32" stroke="url(#pin)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    </g></g>
+    <g id="socket-contacts" text-anchor="end" dominant-baseline="central">
+      <text x="405" y="143" fill="#426f50">PE</text><circle cx="425" cy="143" r="9" fill="#5b8c6a" opacity="${earth?1:.24}"/>
+      <text x="405" y="212" fill="#426783">N</text><circle cx="425" cy="212" r="9" fill="#4A7C9B" opacity="${power?1:.24}"/>
+      <text x="405" y="254" fill="#a24742">L</text><circle cx="425" cy="254" r="9" fill="#C85A53" opacity="${power?1:.24}"/>
     </g>
     <text x="433" y="338" fill="#426749">${power?'PE、L、N 已接通':earth?'地脚 PE 先接通':'插头尚未接触'}</text>`);
   $('#w-socket').dataset.peConnected = String(earth);
@@ -336,6 +349,7 @@ function experimentView() {
 function changeMode(next: Mode) {
   mode = next;
   scene?.cancel();
+  $('.w-quick').hidden = next !== 1;
   if(next===1) { $('#scene-home').append(scenePanel); cameraView='overview'; }
   if(next===3) { $('#experiment-scene').append(scenePanel); experimentView(); }
   modes.forEach((_,i)=>{

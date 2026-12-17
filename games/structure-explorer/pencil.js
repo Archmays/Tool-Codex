@@ -20,7 +20,7 @@ const originNodes = [
   { ids: ['graphite', 'clay'], part: '笔芯', source: '石墨矿与黏土', icon: 'mine' },
   { ids: ['lacquer'], part: '表面涂层', source: '颜料与树脂', icon: 'coat' },
   { ids: ['glue'], part: '胶合缝', source: '木工胶黏剂', icon: 'press' },
-  { ids: ['paper-fiber', 'rubber'], part: '纸与橡皮', source: '木浆纤维与橡胶', icon: 'slats' },
+  { ids: ['paper-fiber', 'rubber'], part: '书写搭档 · 纸与橡皮', source: '木浆纤维与橡胶', icon: 'slats' },
 ];
 const ratios = {
   '2H': { graphite: 31, explanation: '黏土比例较高 → 笔芯更硬 → 磨下的石墨颗粒少 → 线条浅而细。' },
@@ -134,10 +134,9 @@ ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id =
 <section id="material-mode" data-for="1" hidden aria-label="材料从哪来">
 <section class="material-map" aria-labelledby="map-title"><h2 id="map-title">铅笔大自然材料地图</h2>
 <div class="map-scene">
-<svg class="map-lines" viewBox="0 0 480 400" preserveAspectRatio="none" aria-hidden="true">
-<path data-map-line="0" d="M105 59Q143 104 212 137"/><path data-map-line="1" d="M375 59Q335 109 252 141"/>
-<path data-map-line="2" d="M105 244Q155 189 191 153"/><path data-map-line="3" d="M375 244Q325 187 281 151"/>
-<path data-map-line="4" d="M240 345Q245 236 237 171"/></svg>
+<svg class="map-lines" aria-hidden="true">
+${originNodes.slice(0,4).map((_, i) => `<g data-map-line="${i}"><path/><circle r="3"/></g>`).join('')}
+</svg>
 <img class="map-pencil" src="./pencil-preview.svg#cutaway" alt="铅笔纵剖：薄漆、两片木壳和贯穿中间的笔芯">
 ${originNodes.map((node, i) => `<button type="button" data-map-node="${i}" aria-pressed="${i === 0}">${materialIcon(node.icon)}<span><strong>${node.part}</strong><small>${node.source}</small></span></button>`).join('')}</div></section>
 <section id="material-story" class="observation-card" aria-labelledby="material-title"><div id="material-switch" class="control-row" role="group" aria-label="选择材料"></div>
@@ -257,9 +256,10 @@ function renderLabels(points, referenceBottom) {
     const { id, x, y, halfWidth, halfHeight } = label;
     const direction = id.endsWith('upper') ? -1 : 1;
     const left = clamp(x, labelInset + halfWidth, width - labelInset - halfWidth);
-    const minTop = hudBottom + labelInset + halfHeight;
+    const minTop = Math.max(hudBottom, referenceBottom) + labelInset + halfHeight;
     const maxTop = height - labelInset - halfHeight;
-    const initialTop = clamp(y + (id === 'core' ? -22 : direction * 20), minTop, maxTop);
+    const offset = view === 'longitudinal' ? (id === 'core' ? 38 : -30) : id === 'core' ? -22 : direction * 20;
+    const initialTop = clamp(y + offset, minTop, maxTop);
     const step = 2 * halfHeight + 5;
     let top = initialTop;
     const overlaps = candidate => used.some(placed =>
@@ -321,6 +321,41 @@ function structureChanged(s) {
   $('#three-error').hidden = !s.contextLost;
   $('#readout').textContent = part === 'all' ? views[view] : `${views[view]} · 已选${pencilParts[part].title}`;
 }
+const mapScene = $('.map-scene');
+const mapImage = $('.map-pencil');
+const mapLines = $('.map-lines');
+// Match the longitudinal group's translate, scale and rotation in pencil-preview.svg.
+const slice = new DOMMatrix().translate(131, 326).scale(.72).rotate(-9);
+const targets = [
+  slice.transformPoint({x:190, y:-17}),
+  slice.transformPoint({x:510, y:0}),
+  slice.transformPoint({x:305, y:26.13}),
+  {x:776, y:300}, // Seam to the right of the graphite in the end view.
+];
+function alignMap() {
+  const scene = mapScene.getBoundingClientRect();
+  const image = mapImage.getBoundingClientRect();
+  if (!scene.width || !image.width) return;
+  // #cutaway uses viewBox="108 248 712 113" with centered, uniform scaling.
+  const scale = Math.min(image.width / 712, image.height / 113);
+  const cx = image.left - scene.left + image.width / 2;
+  const cy = image.top - scene.top + image.height / 2;
+  mapLines.setAttribute('viewBox', `0 0 ${scene.width} ${scene.height}`);
+  $$('[data-map-line]').forEach((line, i) => {
+    const box = $(`[data-map-node="${i}"]`).getBoundingClientRect();
+    const x = box.left + box.width * [0.5, 0.24, 0.5, 0.8][i] - scene.left;
+    const y = (i < 2 ? box.bottom : box.top) - scene.top;
+    const endX = cx + (targets[i].x - 464) * scale;
+    const endY = cy + (targets[i].y - 304.5) * scale;
+    const mid = (y + endY) / 2;
+    line.querySelector('path').setAttribute('d', `M${x} ${y} C${x} ${mid} ${endX} ${mid} ${endX} ${endY}`);
+    const dot = line.querySelector('circle');
+    dot.setAttribute('cx', endX);
+    dot.setAttribute('cy', endY);
+  });
+}
+const mapObserver = new ResizeObserver(alignMap);
+[mapScene, mapImage, ...$$('[data-map-node]')].forEach(el => mapObserver.observe(el));
 function renderMaterial(id) {
   selectedMaterial = id;
   const material = materials[id];
@@ -404,7 +439,9 @@ function setMode(n) {
   const model = mode === STRUCTURE;
   $(model ? '#three-host' : '#lens-home').append($('#lens-tools'));
   $('#lens-tools').classList.toggle('model-hud', model);
-  $(model ? '#lens-tools' : '.figure-head').append($('#expand-view'));
+  $('#zoom-out').textContent = model ? '−' : '缩小';
+  $('#zoom-in').textContent = model ? '+' : '放大';
+  $('#view-reset').textContent = model ? '↺' : '复位';
   $('#toggle-labels').hidden = !model;
   structure?.setActive(mode === STRUCTURE);
   pos = target = lastPos = 0; processStep = 0; localRemoved = 0;
@@ -415,7 +452,7 @@ function setMode(n) {
   });
   $$('[data-for]').forEach(el => el.hidden = Number(el.dataset.for) !== mode);
   $('#question').textContent = ['点“拆开铅笔”，找找从笔尖一直通到笔尾的笔芯。', '点一个源头，看看材料怎样来到铅笔旁。', '换一支笔，痕迹为什么不同？怎样比才公平？', '擦过以后，黑色去了哪里？'][mode];
-  if (mode === ORIGINS) { renderMaterial(selectedMaterial); return; }
+  if (mode === ORIGINS) { renderMaterial(selectedMaterial); alignMap(); return; }
   $('#scene-title').textContent = mode === STRUCTURE ? '结构观察台' : mode === WRITING ? '自由试写台' : '擦除观察台';
   $('#caption').textContent = mode === STRUCTURE ? '笔芯留下笔迹。木壳保护笔芯，也方便握笔。'
     : mode === WRITING ? '笔尖划过纸面，留下极细的颗粒。下方的比较台，每次只改变一个条件。' : '橡皮带走一部分石墨，黑线变淡。沿着过程图，看看石墨去了哪里。';

@@ -1,4 +1,4 @@
-import { benches } from './stage-feedback';
+import { benches, updateGestureGuide } from './stage-feedback';
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three';
 import type { StudioStage } from './studio-stage';
 import './orbit.css';
@@ -22,10 +22,11 @@ export function directView<K extends string>(host: HTMLElement, stage: StudioSta
   let animation = 0, hovered: K | null = null;
   const hint = document.createElement('span'), tip = document.createElement('span');
   hint.className = 'gesture-guide';
-  hint.textContent = matchMedia('(pointer: coarse)').matches ? '单指转动 · 双指缩放 · 点零件' : '拖动旋转 · 滚轮缩放 · 点零件';
   tip.className = 'part-tip';
   tip.hidden = true;
   host.append(hint, tip);
+  updateGestureGuide(host);
+  matchMedia('(pointer: coarse)').addEventListener('change', () => updateGestureGuide(host), options);
   const resetButton = host.querySelector<HTMLButtonElement>('[data-home]')!;
   function sync() {
     resetButton.title = '复位 · 当前缩放 ' + Math.round(view.zoom*100) + '%';

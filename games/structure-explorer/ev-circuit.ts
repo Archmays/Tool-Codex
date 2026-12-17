@@ -323,6 +323,7 @@ function render() {
 function changeMode(next:Mode) {
   mode=next;
   scene?.cancel();
+  $('.ev-quick').hidden = next !== 1;
   if(next===1) $('#overview-scene').append(scenePanel);
   if(next===2) $('#drive-scene').append(scenePanel);
   if(next===4) {

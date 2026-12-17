@@ -16,7 +16,7 @@ export type TvSceneState = Pick<TvSnapshot, 'screenState' | 'red' | 'green' | 'b
 type View = { target: Point; yaw: number; pitch: number; width: number; height: number };
 const views: Record<TvView, View> = {
   overview: { target: [0, 2.49, -.25], yaw: 2.79, pitch: .17, width: 8.46, height: 5.84 },
-  'front-screen': { target: [0, 2.57, .12], yaw: .12, pitch: .066, width: 8.13, height: 5.38 },
+  'front-screen': { target: [0, 2.94, .12], yaw: .12, pitch: .066, width: 8.78, height: 5.81 },
   'psu-closeup': { target: [1.62, 2.65, -.52], yaw: 2.98, pitch: .15, width: 4.38, height: 3.60 },
   'tcon-closeup': { target: [-.64, 3.53, -.43], yaw: 2.98, pitch: .13, width: 4.45, height: 3.31 },
 };
@@ -169,7 +169,11 @@ export function mountTv3d(host: HTMLElement, onSelect: (part: TvPartId) => void)
   function draw(now = performance.now()) {
     if (!state || !drawable()) return;
     const reading = state;
-    const target = views[reading.cameraView];
+    const preset = views[reading.cameraView];
+    // The upper bezel is about two world units above the target. Leave the HUD 64 CSS px.
+    const target = reading.cameraView === 'front-screen'
+      ? { ...preset, height: Math.max(preset.height, 2.03 / (.5 - 64 / host.clientHeight)) }
+      : preset;
     const t = settled(now, viewStart, 325), opacityT = settled(now, shellStart, 235);
     current = blend(fromView, target, t);
     reveal = THREE.MathUtils.lerp(fromReveal, reading.shellReveal, opacityT);

@@ -69,7 +69,7 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     return records;
   });
   const cutReference = createPencilGeometry().root;
-  cutReference.scale.setScalar(.48); cutReference.position.set(0, 2.5, 0);
+  const hud = host.querySelector<HTMLElement>('#lens-tools')!;
   cutReference.rotation.set(.38, .28, 0);
   cutReference.traverse(node => {
     if (!(node instanceof THREE.Mesh)) return;
@@ -79,8 +79,9 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
       material.depthWrite = false;
     }
   });
-  pivot.add(cutReference);
-  const cuttingPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ color: '#ad674c', transparent: true, opacity: .4, side: THREE.DoubleSide, depthWrite: false }));
+  scene.add(cutReference);
+  const cuttingPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ color: '#d13e30', transparent: true, opacity: .56, side: THREE.DoubleSide, depthWrite: false }));
+  cuttingPlane.renderOrder = 2;
   cutReference.add(cuttingPlane);
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,7 +115,6 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     cross.rotation.set(0, -Math.PI / 2, 0);
     cross.scale.setScalar(compactCross ? 4.7 : 5.6);
     cross.position.y = -.5;
-    cutReference.position.y = compactCross ? 2.65 : 2.5;
     longitudinal.rotation.x = -Math.PI / 2; longitudinal.position.y = -.5;
     const isolatedParts = isolated ? groupedParts[isolated] ?? [isolated] : null;
     for (const [id, group] of parts) {
@@ -156,6 +156,17 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     const pan = [camera.x*frameWidth/scale, -camera.y*frameHeight/scale];
     pivot.position.set(pan[0] + (isolated === 'tip' ? 4.3 : 0), pan[1], 0);
     stage.frame({ orthographic: section, width: frameWidth, height: frameHeight, zoom: scale });
+    if (section) {
+      // Keep the cut guide in screen space while the section turns, pans and zooms.
+      const unit = frameHeight / (scale * canvas.clientHeight);
+      const room = hud.offsetLeft - 24;
+      const below = room < 135 && canvas.clientHeight >= 285;
+      const length = below ? 158 : Math.min(260, room);
+      const x = below ? canvas.clientWidth / 2 : 12 + length / 2;
+      const y = below ? hud.offsetTop + hud.offsetHeight + 23 : 32;
+      cutReference.scale.setScalar(unit * length / 10);
+      cutReference.position.set((x - canvas.clientWidth / 2) * unit, (canvas.clientHeight / 2 - y) * unit, 0);
+    }
     stage.contact({
       x: pan[0],
       y: (section ? -2.38 : -.70 - amount * 2.6) + pan[1],
@@ -181,9 +192,11 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
         else if (id === 'core') point.set(.077, 0, 0);
         else point.set(.077, half * (paint ? .298 : .22), paint ? .172 : 0);
       } else if (id === 'core') {
-        point.set(-2, group === longitudinal ? -.002 : 0, 0);
+        if (group === longitudinal) point.set(0, -.002, 0);
+        else point.set(-2, 0, 0);
       } else if (group === longitudinal) {
-        point.set(paint ? 3 : .6, -.002, paint ? -.344 : -.19);
+        // Rotating by -π/2 about X brings positive Z to the top of the cut face.
+        point.set(paint ? 2.25 : -2.25, -.002, paint ? .341 : .22);
       } else {
         point.set(paint ? 2.9 : .6, half * (paint ? .298 : .18), paint ? .172 : 0);
       }
@@ -191,11 +204,17 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
       if (Math.abs(point.x) < 1 && Math.abs(point.y) < 1) points.push({ id, x: (point.x + 1) * canvas.clientWidth / 2, y: (1 - point.y) * canvas.clientHeight / 2 });
     }
     let referenceBottom = 0;
-    if (cross.visible) {
+    if (cutReference.visible) {
       referenceBounds.setFromObject(cutReference);
       // This camera looks along Z, so the bounds' lowest world Y gives the visual bottom.
       point.copy(referenceBounds.min).project(camera);
       referenceBottom = (1 - point.y) * canvas.clientHeight / 2;
+      const left = (point.x + 1) * canvas.clientWidth / 2;
+      point.copy(referenceBounds.max).project(camera);
+      host.dataset.cutReference = [left, (1 - point.y) * canvas.clientHeight / 2,
+        (point.x + 1) * canvas.clientWidth / 2, referenceBottom].join(',');
+    } else {
+      delete host.dataset.cutReference;
     }
     projectLabels(points, referenceBottom);
   }

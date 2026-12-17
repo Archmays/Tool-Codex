@@ -118,6 +118,7 @@ test('charge and drive workflows, motion budget and diagrams without caption ove
   await ready(page);
   const f=frame(page);
   await f.locator('[data-mode="2"]').click();
+  await expect(f.locator('.ev-quick')).toBeHidden();
   await f.locator('[data-drive-mode="ac-charge"]').click();
   expect((await state(page)).circuit).toMatchObject({powerKw:7,obcActive:true,flowDirection:'to-battery'});
   await f.locator('[data-drive-mode="dc-charge"]').click();
@@ -156,6 +157,7 @@ test('12 V loss, HV fault isolation, safe restore and real keyboard quiz',async(
   await ready(page);
   const f=frame(page);
   await f.locator('[data-mode="4"]').click();
+  await expect(f.locator('.ev-quick')).toBeHidden();
   await f.locator('#fault-lv').click();
   expect((await state(page)).circuit).toMatchObject({hvBusVoltage:0,lvVoltage:0,headlightsPowered:false,hvContactorClosed:false});
   await f.locator('#restore-ev').click();
