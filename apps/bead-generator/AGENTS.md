@@ -15,8 +15,8 @@ When conversion changes, use a local sample through the normal import and compar
 
 ## Validation
 
-For routine changes, run only the narrow relevant check (`npm run typecheck` or the affected test) plus a quick browser check of the changed behavior once—stop once it passes.
+Check the affected conversion or export in the browser and use the relevant test or typecheck for code changes.
 
 Run the full suite (`npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`) only when explicitly requested by the user or doing a formal release.
 
-This is a personal project: stay on `main`, make the smallest complete change, review the final diff, and normally commit/push once after validation.
+Stay on the current branch. Follow the root Pages policy for any push, including documentation changes.

@@ -1,6 +1,6 @@
 # Tool-Codex project instructions
 
-Family-use toolbox for literacy, English, structure exploration, bead patterns, and parent-child play. Keep child UIs clear and lightweight, separate parent explanations from the child play surface, and verify new/changed interactions through one child-screen round (visible goal before first action, clear feedback, obvious retry/continue).
+Family toolbox for learning and play. Keep parent guidance separate. Children should see the goal, understand feedback and know how to continue.
 
 ## Architecture & retired items
 
@@ -18,4 +18,4 @@ Family-use toolbox for literacy, English, structure exploration, bead patterns, 
 
 - **Routine edits & new games:** For changed play, try the first move, a mistake, recovery and the next decision from the child screen. Check whether the action teaches the intended idea. Exercise affected input methods together for input changes. Copy-only edits need the affected screen. Reserve child-first-use-observation for explicitly authorized real observation work.
 - Use targeted checks for ordinary work. Formal acceptance and release checks require explicit authorization.
-- Stay on current branch, normally one final commit/push after authorized writes; clean only task-created scratch paths.
+- Pushing main triggers GitHub Pages. Push to main only with existing deployment authorization. Otherwise commit locally and report the pending push. Other branches follow the global Git policy.
