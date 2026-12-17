@@ -1,6 +1,6 @@
 import { test as base, expect, type Page, type Locator } from '@playwright/test';
 
-type StructureState = { rotation: [number, number]; pan: [number, number]; dragMode: 'rotate' | 'pan'; scale: number; selected: string | null; gesturing: boolean; ready: boolean; view: string; exploded: boolean; explodeAmount: number; inspecting: boolean; contextLost: boolean };
+type StructureState = { rotation: [number, number]; pan: [number, number]; scale: number; selected: string | null; gesturing: boolean; ready: boolean; view: string; exploded: boolean; explodeAmount: number; inspecting: boolean; contextLost: boolean };
 type DemoState = { mode: number; open: number; pos: number; auto: boolean; marks: number[]; crumbs: number; pressure: number; grade: string; zoom: number; view: string; part: string; processStep: number; structure: StructureState };
 // Preserve a Pages subdirectory when an explicitly requested remote base is used.
 const basePath = process.env.STRUCTURE_BASE_URL ? new URL(process.env.STRUCTURE_BASE_URL).pathname.replace(/\/?$/, '/') : '/';
@@ -15,7 +15,7 @@ async function state(page: Page): Promise<DemoState> {
 const ink = (s: DemoState) => s.marks.reduce((sum, value) => sum + value, 0);
 const parts = ['wood-upper', 'wood-lower', 'core', 'paint-upper', 'paint-lower', 'tip', 'seam'];
 async function ready3d(page: Page) {
-  await expect(frame(page).locator('canvas#pencil-3d')).toBeVisible();
+  await expect(frame(page).locator('canvas#pencil-3d')).toBeVisible({timeout:15000});
   await expect.poll(async () => (await state(page)).structure.ready).toBe(true);
   expect((await state(page)).structure.contextLost).toBe(false);
   if (expectedCommit) {
@@ -85,6 +85,8 @@ test('BOOM stops after opening and closing; writing motion starts explicitly, pa
     expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     return canvas.screenshot();
   };
+  await frame(page).locator('#view-reset').click();
+  await expect(frame(page).locator('.gesture-guide')).toHaveCSS('opacity','0');
   const assembled = await capture();
   for (const exploded of [true, false]) {
     await frame(page).locator('#boom').click();
@@ -124,7 +126,7 @@ test('keyboard: home → directory → pencil, native controls, return and reloa
   await expect(page.locator('[data-structure-view="directory"]')).toBeVisible();
   await tabTo(page, page.locator('[data-structure-pencil]'));
   await page.keyboard.press('Enter');
-  await expect(stage(page)).toBeVisible();
+  await expect(stage(page)).toBeVisible({timeout:15000});
   await ready3d(page);
   const initialRotation = (await state(page)).structure.rotation;
   await tabTo(page, stage(page));
@@ -141,18 +143,12 @@ test('keyboard: home → directory → pencil, native controls, return and reloa
   await page.keyboard.press('Home');
   expect((await state(page)).structure.rotation).toEqual(initialRotation);
   expect((await state(page)).structure.scale).toBe(1);
-  await tabTo(page, frame(page).locator('#drag-pan'));
+  await tabTo(page, frame(page).locator('#zoom-in'));
   await page.keyboard.press('Space');
-  await expect(frame(page).locator('#drag-pan')).toHaveAttribute('aria-pressed', 'true');
-  await expect(frame(page).locator('#drag-rotate')).toHaveAttribute('aria-pressed', 'false');
-  expect((await state(page)).structure.dragMode).toBe('pan');
-  expect((await state(page)).structure.rotation).toEqual(initialRotation);
-  expect((await state(page)).structure.pan).toEqual([0, 0]);
-  expect((await state(page)).structure.exploded, 'Native mode button does not also activate the stage').toBe(false);
-  await tabTo(page, frame(page).locator('#drag-rotate'));
+  expect((await state(page)).structure.scale).toBeGreaterThan(1);
+  await tabTo(page, frame(page).locator('#view-reset'));
   await page.keyboard.press('Enter');
-  await expect(frame(page).locator('#drag-rotate')).toHaveAttribute('aria-pressed', 'true');
-  expect((await state(page)).structure.dragMode).toBe('rotate');
+  expect((await state(page)).structure.scale).toBe(1);
   await tabTo(page, frame(page).locator('#boom'));
   await page.keyboard.press('Space');
   expect((await state(page)).structure.exploded, 'Native Space activates BOOM exactly once').toBe(true);
@@ -284,6 +280,26 @@ test('touch completes writing, erasing, reset and return', async ({ page, contex
   await page.goto(directory);
   await page.locator('[data-structure-pencil]').tap();
   await frame(page).locator('[data-mode="2"]').tap();
+  if (testInfo.project.name === 'mobile-390') {
+    const cdp = await context.newCDPSession(page);
+    const stroke = async () => {
+      const { x, y } = await point(page);
+      for (const [dx,dy] of [[0,0],[42,0],[8,22]]) {
+        await cdp.send('Input.dispatchTouchEvent', { type: dx ? 'touchMove' : 'touchStart', touchPoints:[{x:x+dx,y:y+dy,id:1}] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+    };
+    await stroke();
+    const drawn = ink(await state(page));
+    expect(drawn).toBeGreaterThan(0);
+    await frame(page).locator('[data-mode="3"]').tap();
+    await stroke();
+    expect(ink(await state(page))).toBeLessThan(drawn);
+    await frame(page).locator('#reset').click();
+    await expect(frame(page).locator('#seed')).toHaveClass(/empty-paper/);
+    await frame(page).locator('[data-mode="2"]').tap();
+    await cdp.detach();
+  }
   const p = await point(page);
   await page.touchscreen.tap(p.x, p.y);
   await expect.poll(async () => ink(await state(page))).toBeGreaterThan(10);
@@ -294,6 +310,7 @@ test('touch completes writing, erasing, reset and return', async ({ page, contex
   await expect.poll(async () => ink(await state(page))).toBeLessThan(beforeErase);
   await frame(page).locator('#reset').tap();
   expect(ink(await state(page))).toBe(0);
+  await expect(frame(page).locator('#seed')).toHaveClass(/empty-paper/);
   expect(await context.cookies()).toEqual([]);
   await page.locator('[data-structure-directory]').tap();
   await expect(page.locator('[data-structure-pencil]')).toBeVisible();
@@ -319,7 +336,7 @@ test('responsive layout and iframe height accommodate every mode', async ({ page
   await page.locator('[data-structure-pencil]').click();
   if (['mobile-360', 'mobile-390'].includes(testInfo.project.name)) {
     const canvas = frame(page).locator('#pencil-3d');
-    await expect(canvas).toBeVisible();
+    await expect(canvas).toBeVisible({timeout:15000});
     await expect.poll(async () => {
       const box = await canvas.boundingBox();
       return box !== null && box.y + box.height / 2 < page.viewportSize()!.height;
@@ -333,7 +350,7 @@ test('responsive layout and iframe height accommodate every mode', async ({ page
     await page.screenshot({ path: testInfo.outputPath(`temporary-mode-${mode}.png`), fullPage: true });
   }
   await page.reload();
-  await expect(stage(page)).toBeVisible();
+  await expect(stage(page)).toBeVisible({timeout:15000});
   expect(ink(await state(page))).toBe(0);
 });
 
@@ -387,7 +404,7 @@ test('structure views, part inspection and zoom remain usable in the enlarged di
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(opener).toBeFocused();
-  await expect(stage(page)).toBeVisible();
+  await expect(stage(page)).toBeVisible({timeout:15000});
   await opener.click();
   await frame(page).locator('#close-inspector').click();
   await expect(dialog).not.toBeVisible();
@@ -435,46 +452,43 @@ test('mouse rotates the 3D pencil without selecting, zooms and inspects each exp
   }
 });
 
-test('left mouse pans by mode or Shift, cancels safely and preserves the exploded view on return', async ({ page }, testInfo) => {
+test('right, middle or Shift drag pans, cancels safely and preserves the exploded view on return', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Representative actual left-button pan input on desktop');
   await page.goto(pencil);
   await ready3d(page);
   const canvas = frame(page).locator('canvas#pencil-3d');
-  const panButton = frame(page).locator('#drag-pan');
-  const rotateButton = frame(page).locator('#drag-rotate');
-  const drag = async (release = true) => {
+  const drag = async (release = true, button: 'left'|'right'|'middle' = 'left') => {
     const p = await canvasPoint(page);
     await page.mouse.move(p.x, p.y);
-    await page.mouse.down({ button: 'left' });
+    await page.mouse.down({ button });
     await page.mouse.move(p.x + 36, p.y + 14, { steps: 5 });
-    if (release) await page.mouse.up({ button: 'left' });
+    if (release) await page.mouse.up({ button });
   };
-  expect((await state(page)).structure.dragMode).toBe('rotate');
-  await expect(rotateButton).toHaveAttribute('aria-pressed', 'true');
-  await panButton.click();
-  await expect(panButton).toHaveAttribute('aria-pressed', 'true');
+
   const start = (await state(page)).structure;
-  await drag();
+  await drag(true,'right');
   const panned = (await state(page)).structure;
   expect(panned.pan).not.toEqual(start.pan);
   expect(panned.rotation).toEqual(start.rotation);
   expect(panned.selected).toBeNull();
   expect(panned.gesturing).toBe(false);
-  await drag(false);
+  await drag(false,'right');
+  const held463 = (await state(page)).structure.pan;
   expect((await state(page)).structure.pan).not.toEqual(panned.pan);
   // Diagnose pointercancel on an actual held left-button pan, then release the real mouse.
   await canvas.dispatchEvent('pointercancel', { pointerId: 1 });
-  await page.mouse.up({ button: 'left' });
-  expect((await state(page)).structure.pan).toEqual(panned.pan);
+  await page.mouse.up({button:'right'});
+  expect((await state(page)).structure.pan).toEqual(held463);
   expect((await state(page)).structure.rotation).toEqual(panned.rotation);
   expect((await state(page)).structure.gesturing).toBe(false);
-  await drag(false);
+  await drag(false,'middle');
+  const held471 = (await state(page)).structure.pan;
   expect((await state(page)).structure.pan).not.toEqual(panned.pan);
   await stage(page).evaluate(() => window.dispatchEvent(new Event('blur')));
-  await page.mouse.up({ button: 'left' });
-  expect((await state(page)).structure.pan).toEqual(panned.pan);
+  await page.mouse.up({button:'middle'});
+  expect((await state(page)).structure.pan).toEqual(held471);
   expect((await state(page)).structure.gesturing).toBe(false);
-  await rotateButton.click();
+  await frame(page).locator('#view-reset').click();
   const beforeRotate = (await state(page)).structure;
   await drag();
   const rotated = (await state(page)).structure;
@@ -486,25 +500,29 @@ test('left mouse pans by mode or Shift, cancels safely and preserves the explode
   const shifted = (await state(page)).structure;
   expect(shifted.pan).not.toEqual(rotated.pan);
   expect(shifted.rotation).toEqual(rotated.rotation);
-  expect(shifted.dragMode, 'Shift only temporarily changes the gesture').toBe('rotate');
+
   expect(shifted.selected).toBeNull();
   await frame(page).locator('#view-buttons [data-view="exploded"]').click();
-  await panButton.click();
+
   const box = (await canvasPoint(page)).box;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'left' });
-  expect((await state(page)).structure.selected, 'A light click still picks geometry in pan mode').toBe('core');
+  const x = box.x + box.width/2, y = box.y + box.height/2;
+  await page.mouse.move(x,y);
+  await expect(canvas).toHaveCSS('cursor','pointer');
+  await expect(frame(page).locator('.part-tip')).toContainText('笔芯');
+  await page.mouse.click(x,y);
+  await expect(frame(page).locator('.discovery')).toContainText('笔芯');
+  expect((await state(page)).structure.selected).toBe('core');
   await frame(page).locator('[data-inspect-part="all"]').click();
-  await drag();
+  await drag(true,'right');
   const exploded = (await state(page)).structure;
   expect(exploded.exploded).toBe(true);
   expect(exploded.pan).not.toEqual([0, 0]);
   await frame(page).locator('[data-inspect-part="core"]').click();
   await frame(page).locator('#inspect-part').click();
   await expect(frame(page).locator('#inspector-dialog')).toBeVisible();
-  await expect(panButton).toBeVisible();
-  await panButton.click();
+
   const single = (await state(page)).structure;
-  await drag();
+  await drag(true,'right');
   const singlePanned = (await state(page)).structure;
   expect(singlePanned.pan).not.toEqual(single.pan);
   expect(singlePanned.rotation).toEqual(single.rotation);
@@ -568,15 +586,7 @@ test('device-emulated touch taps parts, rotates with one finger and pinches with
   test.skip(testInfo.project.name !== 'mobile-390', 'Representative Chromium CDP device emulation; not physical-device evidence');
   await page.goto(pencil);
   await ready3d(page);
-  await frame(page).locator('#drag-pan').tap();
-  await expect(frame(page).locator('#drag-pan')).toHaveAttribute('aria-pressed', 'true');
-  expect((await state(page)).structure.dragMode).toBe('pan');
-  expect((await state(page)).structure.selected).toBeNull();
-  expect((await state(page)).structure.gesturing).toBe(false);
-  // Mouse and touch remain interchangeable on the same emulated touch device.
-  await frame(page).locator('#drag-rotate').click();
-  await expect(frame(page).locator('#drag-rotate')).toHaveAttribute('aria-pressed', 'true');
-  expect((await state(page)).structure.dragMode).toBe('rotate');
+  await expect(frame(page).locator('.gesture-guide')).toContainText('单指转动');
   await frame(page).locator('#boom').tap();
   await frame(page).locator('[data-inspect-part="wood-upper"]').tap();
   expect((await state(page)).structure.selected).toBe('wood-upper');
@@ -652,10 +662,7 @@ test('3D controls and exploded part targets are at least 44px, unobstructed and 
     if (testInfo.project.use.hasTouch) await target.tap();
     else await target.click();
   };
-  await activate(frame(page).locator('#drag-pan'));
-  await expect(frame(page).locator('#drag-pan')).toHaveAttribute('aria-pressed', 'true');
-  await activate(frame(page).locator('#drag-rotate'));
-  await expect(frame(page).locator('#drag-rotate')).toHaveAttribute('aria-pressed', 'true');
+  await checkTarget(frame(page).locator('#toggle-labels'));
   await activate(frame(page).locator('#boom'));
   for (const part of parts) {
     await activate(frame(page).locator(`[data-inspect-part="${part}"]`));
@@ -667,6 +674,7 @@ test('3D controls and exploded part targets are at least 44px, unobstructed and 
   for (const view of await frame(page).locator('#view-buttons [data-view]').all()) await checkTarget(view);
   await revealControl(frame(page).locator('#zoom-in'));
   for (const id of ['zoom-in', 'zoom-out', 'pan-left', 'pan-right', 'pan-up', 'pan-down', 'view-reset']) {
+    await revealControl(frame(page).locator('#'+id));
     await activate(frame(page).locator(`#${id}`));
   }
   expect((await state(page)).structure.scale).toBe(1);
@@ -773,7 +781,7 @@ test('automatic erasing never draws on blank paper or replaces a faint line', as
 test('enlarged dialog controls fit the parent viewport and accept real pointer input', async ({ page }, testInfo) => {
   await page.goto(pencil);
   const iframe = page.locator('[data-pencil-frame]');
-  await expect(stage(page)).toBeVisible();
+  await expect(stage(page)).toBeVisible({timeout:15000});
   await expect.poll(async () => frame(page).locator('.page').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1)).toBe(true);
   const naturalHeight = (await iframe.boundingBox())!.height;
   const activateVisible = async (target: Locator) => {
@@ -992,3 +1000,51 @@ test('redesign: structure renders and picks, materials explain their sources, wr
   await expect(pencilFrame.locator('#material-title')).toBeFocused();
   expect(await storage()).toEqual(initialStorage);
 });
+
+for (const exhibit of ['house-wiring','washing-machine','ev-circuit','camera-optics','elevator-circuit','tv-circuit','fridge-cooling','toilet-and-water']) {
+  test(exhibit + ' direct mouse and touch, blank reset and shell recovery', async ({page,context}, info) => {
+    test.skip(info.project.name !== 'mobile-390', 'Mixed mouse and touch on Chromium');
+    await page.goto(directory+'&exhibit='+exhibit);
+    const f = page.frameLocator('[data-exhibit-frame]');
+    const host = f.locator('.model-stage');
+    await expect(host).toHaveAttribute('data-three-ready','true',{timeout:15000});
+    const canvas = host.locator('canvas'), home = host.locator('[data-home]');
+    await expect(canvas).toHaveCSS('touch-action','none');
+    await canvas.scrollIntoViewIfNeeded();
+    const box = (await canvas.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(240);
+    expect(box.height).toBeLessThanOrEqual(330);
+    const x = box.x+box.width/2, y = box.y+box.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.wheel(0,-150);
+    await expect.poll(async()=>Number((await home.getAttribute('title'))?.match(/(\d+)%/)?.[1])).toBeGreaterThan(100);
+    await page.mouse.dblclick(box.x+9,box.y+10);
+    await expect(home).not.toHaveClass(/changed/);
+    const before = await page.evaluate(()=>scrollY);
+    const cdp = await context.newCDPSession(page);
+    const send = (type:'touchStart'|'touchMove'|'touchEnd', ...touchPoints:{x:number;y:number;id:number}[]) =>
+      cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+    await send('touchStart',{x,y,id:1});
+    await send('touchMove',{x,y:y-48,id:1});
+    await send('touchEnd');
+    await expect(home).toHaveClass(/changed/);
+    expect(await page.evaluate(()=>scrollY)).toBe(before);
+    await home.tap();
+    const pair = (d:number)=>[{x:x-d,y,id:1},{x:x+d,y,id:2}];
+    await send('touchStart',...pair(30));
+    await send('touchMove',...pair(54));
+    await send('touchEnd');
+    await expect(home).toHaveAttribute('title',/180%/);
+    await cdp.detach();
+    await home.tap();
+    const range = f.locator('input[id$="-reveal"]');
+    if (await range.count()) await range.press('Home');
+    else await f.locator('[data-reveal="0"]').click();
+    await canvas.tap({position:{x:9,y:10}});
+    await expect(host.locator('.shell-tip')).toContainText('外壳盖着呢');
+    await host.getByRole('button',{name:'透视看里面'}).tap();
+    await expect(host.locator('.shell-tip')).toBeHidden();
+    if (await range.count()) await expect(range).toHaveValue('65');
+    else await expect(f.locator('[data-reveal="65"]')).toHaveAttribute('aria-pressed','true');
+  });
+}

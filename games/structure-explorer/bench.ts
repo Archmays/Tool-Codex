@@ -1,3 +1,4 @@
+import { benches, discovery } from './stage-feedback';
 import { ignoreGameKey, rovingGroup } from '../../packages/ui/input';
 
 export function revealLabel(value: number) {
@@ -7,7 +8,7 @@ export function revealLabel(value: number) {
 
 // Coordinates refer to the 900 × 430 cutaway illustrations, independent of the GPU.
 type Spot<K, V> = [id: K, name: string, x: number, y: number, view: V];
-type Part = { title: string } | { name: string };
+type Part = { title: string; explanation: string } | { name: string; detail: string };
 
 export function setupBench<K extends string, V extends string>(
   host: HTMLElement, poster: HTMLElement, parts: Record<K, Part>, views: Record<V, string>,
@@ -45,6 +46,26 @@ export function setupBench<K extends string, V extends string>(
   const buttons = [...chart.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')];
   let flat = false;
   let current: K | null = null, reveal = 65;
+  const show = discovery(host, panel.closest('main')!.querySelector<HTMLElement>('#part-title,#w-part-title')!);
+  const shell = document.createElement('div');
+  shell.className = 'shell-tip';
+  shell.hidden = true;
+  shell.innerHTML = '<span role="status">外壳盖着呢</span><button type="button">透视看里面</button>';
+  host.append(shell);
+  shell.querySelector('button')!.onclick = e => {
+    e.stopPropagation();
+    change(current, 65);
+    render();
+    host.focus({preventScroll:true});
+  };
+  benches.set(host, {
+    canPick: () => !header.hidden || host.matches('.w-stage,.ev-stage'),
+    name(id) {
+      const part = parts[id as K];
+      return 'name' in part ? part.name : part.title;
+    },
+    miss() { shell.hidden = reveal >= 25; },
+  });
   let opener: HTMLElement | null = null;
   function pick(id: K, source: HTMLElement, focus = false) {
     if (!Object.hasOwn(parts, id)) return;
@@ -59,8 +80,10 @@ export function setupBench<K extends string, V extends string>(
     const index = spots.findIndex(([id]) => id === current);
     const part = current ? parts[current] : null;
     const title = part && ('name' in part ? part.name : part.title);
+    shell.hidden = true;
+    show(header.hidden ? undefined : title ?? undefined, part ? ('detail' in part ? part.detail : part.explanation) : '');
     const next = open ? '点名称，沿线找零件' : flat ? '用零件图找部件' : reveal < 25 ? '调高透视，看看里面'
-      : current ? `已选 · ${spots[index]?.[1] ?? title}` : '左右拖动转一转，点选部件';
+      : current ? `已选 · ${spots[index]?.[1] ?? title}` : '拖动转一转，点选部件';
     if (guide.textContent !== next) guide.textContent = next;
     if (!open) return;
     buttons.forEach((btn,i) => {

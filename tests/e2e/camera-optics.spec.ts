@@ -108,8 +108,9 @@ test('nine catalog entries, poster first, all views and focus return',async({pag
   }
   for(const [cameraView,selectedPart] of [['overview','convex-lens-group'],['lens-cutaway','aperture-iris'],['sensor-closeup','shutter-and-cmos'],['back-screen','screen-and-processor']]){
     await f.locator(`[data-view="${cameraView}"]`).click();
+    expect((await state(page)).cameraView).toBe(cameraView);
     await f.locator(`[data-part="${selectedPart}"]`).click();
-    expect(await state(page)).toMatchObject({cameraView,selectedPart});
+    expect(await state(page)).toMatchObject({cameraView:selectedPart==='convex-lens-group'?'lens-cutaway':cameraView,selectedPart});
   }
   await expect(f.locator('.cam-safety')).toContainText('不能透过相机镜头或放大镜看太阳');
   expect(await stage(page).evaluate(el=>el.ownerDocument.documentElement.scrollWidth<=el.ownerDocument.defaultView!.innerWidth)).toBe(true);

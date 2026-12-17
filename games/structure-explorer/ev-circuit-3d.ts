@@ -269,10 +269,10 @@ export function createEvCircuit3D(host: HTMLElement, onPick: (id: string) => voi
   intersection.observe(host);
   const events = new AbortController();
   const eventOptions = { signal: events.signal };
-  const orbit = orbitControls(host, studio, draw, ray => {
+  const orbit = orbitControls(host, studio, draw, onPick, ray => {
     const hits = ray.intersectObjects(hitObjects, false);
-    const hit = hits.find(result => reveal >= 1 || ['headlights', 'port'].includes(result.object.userData.id));
-    if (hit) onPick(hit.object.userData.id);
+    const hit = hits.find(result => reveal >= 25 || ['headlights', 'port'].includes(result.object.userData.id));
+    return hit ? hit.object.userData.id : null;
   });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();

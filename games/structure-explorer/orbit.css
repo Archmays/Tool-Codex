@@ -1,0 +1,47 @@
+.model-hud, .gesture-guide, .part-tip, .discovery, .shell-tip {
+  position:absolute;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  color:#203e3e;
+  background:rgba(255,255,252,.91);
+  box-shadow:0 2px 9px #23393920;
+  border-radius:14px;
+  font:600 14px/1.35 var(--ed-font-sans);
+  pointer-events:none;
+}
+.model-hud { right:6px; top:6px; padding:2px; }
+.model-hud button, .discovery button, .shell-tip button { pointer-events:auto; }
+body .model-hud button, body #lens-tools.model-hud button {
+  min-width:44px; min-height:44px; width:auto; padding:0 5px;
+  border-radius:12px; font-size:23px; background:transparent; border:0; color:inherit;
+}
+body .model-hud button:hover { background:#e3f0ed; }
+body .model-hud button.changed, body #lens-tools.model-hud button.changed, #seed.empty-paper {
+  color:white; background:#285e59;
+}
+.gesture-guide, .shell-tip {
+  bottom:8px; left:50%; transform:translateX(-50%); white-space:nowrap; padding:6px 10px;
+}
+.gesture-guide { font-size:13px; }
+@media (prefers-reduced-motion:no-preference) { .gesture-guide { transition:opacity .25s; } }
+.explored .gesture-guide { opacity:0; }
+.part-tip { padding:5px 10px; z-index:5; }
+.discovery { bottom:5px; left:6px; right:6px; padding:5px 10px; justify-content:space-between; }
+.discovery span { flex:1; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.discovery button { display:none; }
+.shell-tip { z-index:5; padding:3px 4px 3px 12px; }
+body :is(.shell-tip,.discovery) button {
+  min-width:44px; min-height:44px; padding:0 8px; flex:none; border-radius:10px;
+  background:#285e59; color:white; font-size:14px;
+}
+:is(.discovery,.shell-tip,.part-tip)[hidden], .model-stage:has(.shell-tip:not([hidden])) .discovery { display:none; }
+.fine-view summary { min-height:44px; line-height:44px; cursor:pointer; color:var(--ed-accent); font-size:15px; }
+.fine-view div { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+main .fine-view button { min-height:44px; min-width:44px; padding:3px; font-size:14px; }
+@media(max-width:960px) {
+  .discovery { font-size:13px; padding:2px 3px 2px 9px; }
+  .discovery button { display:block; }
+}
+dialog .discovery { display:none; }

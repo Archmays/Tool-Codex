@@ -48,8 +48,10 @@ export function mountStructureExplorer(root: HTMLElement): { destroy(): void } {
   let documentHeight = 1300;
   let inspecting = false;
   const fitInspector = (): void => {
+    frame?.contentDocument?.documentElement.style.setProperty('--outer-height', window.innerHeight+'px');
     if (frame && inspecting) frame.style.height = `${window.innerHeight}px`;
   };
+  frame?.addEventListener('load', fitInspector);
   const resize = (event: MessageEvent): void => {
     if (!frame || event.source !== frame.contentWindow || event.origin !== window.location.origin) return;
     const message = event.data;

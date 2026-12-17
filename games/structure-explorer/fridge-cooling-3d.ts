@@ -54,7 +54,6 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
   const canvas = stage.canvas;
   canvas.id = 'fridge-cooling-3d';
   canvas.setAttribute('aria-label', '冰箱剖面三维模型。可点选零件，也可使用下方部件按钮。');
-  canvas.style.touchAction = 'pan-y pinch-zoom';
   host.prepend(canvas);
   stage.scene.add(root);
 
@@ -245,14 +244,14 @@ export function mountFridge3d(host: HTMLElement, onSelect: (part: FridgePartId) 
     if (drawable()) stage.requestFrame(draw);
   }
 
-  const orbit = orbitControls(host, stage, draw, ray => {
+  const orbit = orbitControls(host, stage, draw, onSelect, (ray): FridgePartId | null => {
     const rear = Math.cos(current.yaw + orbit.yaw) < -.15;
     const hit = ray.intersectObjects(pickBoxes, false).find(result => {
       const part = result.object.userData.id;
-      if (reveal < 22) return part === 'foam-and-gasket';
+      if (reveal < 25) return part === 'foam-and-gasket';
       return rear || part !== 'condenser-grid';
     });
-    if (hit) onSelect(hit.object.userData.id as FridgePartId);
+    return hit ? hit.object.userData.id as FridgePartId : null;
   });
   const life = manageScene(host, stage, {
     draw, motion: reduced,

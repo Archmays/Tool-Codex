@@ -159,7 +159,7 @@ a {
   overflow: hidden;
   isolation: isolate;
   background: var(--stage-bg);
-  touch-action: pan-y pinch-zoom;
+  touch-action: none;
 }
 :is(.tv-stage, .cam-stage, .lift-stage, .wm-stage, .tw-stage, .fr-stage) canvas {
   display: block;
@@ -168,7 +168,7 @@ a {
   min-width: 0;
   min-height: 0;
   cursor: grab;
-  touch-action: pan-y pinch-zoom;
+  touch-action: none;
 }
 .stage-poster {
   position: absolute;
@@ -253,50 +253,6 @@ main .model-stage {
 main .model-stage canvas { cursor: grab; }
 main .model-stage canvas:active { cursor: grabbing; }
 
-.orbit {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: 8px;
-  gap: 5px;
-}
-main .orbit button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 4px;
-  min-height: var(--ui-touch-min, 44px);
-  border-radius: 9px;
-  border-color: var(--ed-hairline);
-  background: var(--ed-surface-warm);
-  font-size: 13.5px;
-  white-space: nowrap;
-}
-.orbit svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-main .orbit button:hover {
-  border-color: var(--ed-accent);
-  background: var(--ed-surface);
-}
-main .orbit button:active {
-  background: var(--ed-accent);
-  color: var(--ed-accent-ink);
-}
-main .orbit button:last-child {
-  color: var(--ed-accent);
-  border-color: var(--ed-hairline-strong);
-  background: var(--ed-surface);
-  font-weight: 650;
-}
-
 main button[data-reveal] {
   padding: 6px 8px;
   border-radius: 10px;
@@ -337,21 +293,6 @@ main button:is([data-reveal], [data-part])[aria-pressed="true"] {
     border-color: var(--ed-accent);
     background: var(--ed-surface);
     box-shadow: inset 0 0 0 1px var(--ed-accent);
-  }
-  /* Clean 4-column orbit grid on mobile instead of cramped 7-column strip */
-  .orbit {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-  }
-  main .orbit button {
-    flex-direction: row;
-    gap: 4px;
-    font-size: 13px;
-    min-height: var(--ui-touch-min, 44px);
-    padding: 4px 6px;
-  }
-  main .orbit button:last-child {
-    grid-column: span 2;
   }
   main button[data-reveal] { font-size: 13px; padding: 5px 4px; }
   main button[data-reveal] small { display: block; margin: 2px 0 0; }
@@ -424,4 +365,8 @@ main .cutaway .map-return {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 760px), (max-height: 480px), (pointer: coarse) and (max-width: 900px) {
+  main .model-stage { height:clamp(240px, calc(var(--outer-height, 100dvh) * .42), 330px) !important; }
 }

@@ -61,7 +61,6 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
   const canvas = studio.canvas;
   canvas.id = 'elevator-circuit-3d';
   canvas.setAttribute('aria-label', '四层电梯井道三维模型。可点选零件，也可使用下方部件按钮。');
-  canvas.style.touchAction = 'pan-y pinch-zoom';
   host.prepend(canvas);
   studio.scene.add(root);
 
@@ -243,11 +242,12 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
     if (shouldDraw()) studio.requestFrame(draw);
   }
 
-  const orbit = orbitControls(host, studio, draw, ray => {
+  const orbit = orbitControls(host, studio, draw, onSelect, ray => {
     const hit = ray.intersectObjects([...pickHitBoxes.values()], false)[0]?.object;
     for (const [id, candidate] of pickHitBoxes) {
-      if (candidate === hit && (reveal > 14 || state?.cameraView === 'machine')) onSelect(id);
+      if (candidate === hit && (reveal >= 25 || state?.cameraView === 'machine')) return id;
     }
+    return null;
   });
   const life = manageScene(host, studio, {
     draw, motion: reducedMotion,

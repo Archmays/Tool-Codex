@@ -116,9 +116,11 @@ test('eight exhibits in the catalog, poster before WebGL, views, parts and retur
     expect((await state(page)).shellReveal).toBe(reveal);
     await budget(page);
   }
-  for (const [id, part] of [['drum-closeup','drum-and-lifters'],['base-pump','counterweight-and-springs'],['air-tube-side','air-tube-and-valve'],['overview','door-lock-and-pump']]) {
+  for (const [id, part] of [['drum-closeup','drum-and-lifters'],['base-pump','door-lock-and-pump'],['air-tube-side','air-tube-and-valve'],['overview','counterweight-and-springs']]) {
     await f.locator(`[data-camera-view="${id}"]`).click();
+    expect((await state(page)).cameraView).toBe(id);
     await f.locator(`[data-part="${part}"]`).click();
+    await expect(stage(page).locator('.discovery')).toBeVisible();
     expect(await state(page)).toMatchObject({cameraView:id,selectedPart:part});
   }
   await expect(f.locator('.wm-safety')).toContainText('别硬扳门把手');

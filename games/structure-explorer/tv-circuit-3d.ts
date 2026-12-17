@@ -58,7 +58,6 @@ export function mountTv3d(host: HTMLElement, onSelect: (part: TvPartId) => void)
   const canvas = stage.canvas;
   canvas.id = 'tv-circuit-3d';
   canvas.setAttribute('aria-label', '电视机三维剖面。可点选零件，也可用下方部件按钮。');
-  canvas.style.touchAction = 'pan-y pinch-zoom';
   host.prepend(canvas);
   stage.scene.add(root);
 
@@ -228,10 +227,10 @@ export function mountTv3d(host: HTMLElement, onSelect: (part: TvPartId) => void)
     if (drawable()) stage.requestFrame(draw);
   }
 
-  const orbit = orbitControls(host, stage, draw, ray => {
-    if (reveal < 25 || Math.cos(current.yaw + orbit.yaw) > .1) return;
+  const orbit = orbitControls(host, stage, draw, onSelect, ray => {
+    if (reveal < 25 || Math.cos(current.yaw + orbit.yaw) > .1) return null;
     const hit = ray.intersectObjects(pickBoxes, false)[0];
-    if (hit) onSelect(hit.object.userData.id as TvPartId);
+    return hit ? hit.object.userData.id as TvPartId : null;
   });
   const life = manageScene(host, stage, {
     draw, motion: reduced,

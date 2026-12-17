@@ -7,13 +7,12 @@
 .tabs{background:var(--ed-surface-warm);border:1px solid var(--ed-hairline);border-radius:14px;padding:5px;gap:5px}
 .tabs button{border:0;background:transparent;font-weight:650}
 .tabs button:hover:not(.selected){background:var(--ed-surface)}
-.tabs button.selected{box-shadow:0 2px 8px rgba(49,92,90,.2)}#model-help{margin:10px 0;font-size:14px}#observation-tools{width:100%}#observation-tools details{margin:0}#observation-tools summary{font-size:16px}dialog #three-host{height: min(52dvh,520px)}dialog .iso-stage{max-height:none}dialog #model-help{margin-bottom:0}dialog #return-parts{margin:10px 0}dialog .view-tools{border-top:0}
+.tabs button.selected{box-shadow:0 2px 8px rgba(49,92,90,.2)}#observation-tools{width:100%}#observation-tools details{margin:0}#observation-tools summary{font-size:16px}dialog #three-host{height: min(52dvh,520px)}dialog .iso-stage{max-height:none}dialog #return-parts{margin:10px 0}dialog .view-tools{border-top:0}
 @media(max-width:760px){#three-host{height:360px}.part-tray button{flex-basis:95px}dialog #three-host{height:46dvh}dialog .part-tray button{font-size:14px}.figure-foot{font-size:13px}}
 @media(max-height:520px){dialog #three-host{height:42dvh}dialog{max-height:calc(100dvh - 12px)}dialog .small{font-size:13px}}
 
 dialog header button{flex-shrink:0;white-space:nowrap;font-size:16px}
 
-.drag-mode-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;font-size:15px}.drag-mode-controls button{font-size:16px;min-height:44px;min-width:72px;padding:7px 13px}.drag-mode-controls button[aria-pressed=true]{background:#315c5a;color:#fff;border-color:#315c5a}
 
 .page { color: var(--ed-ink); }
 .tabs button { min-height: 48px; flex: 0 1 auto; border-radius: 10px; }
@@ -142,8 +141,6 @@ dialog header button{flex-shrink:0;white-space:nowrap;font-size:16px}
   #view-buttons button { min-width: 0; padding-inline: 2px; }
   .stage-poster-frame, #three-host { height: 284px; }
   .poster-layout { margin-top: 133px; padding: 10px; }
-  .drag-mode-controls > span, #model-help { display: none; }
-  .drag-mode-controls button { min-width: 62px; }
   .explode-controls { gap: 6px 10px; }
   .explode-controls label { flex-basis: 155px; }
   .explode-controls input { min-width: 0; }
@@ -162,11 +159,16 @@ dialog header button{flex-shrink:0;white-space:nowrap;font-size:16px}
 #lens-tools { display:flex; align-items:center; gap:5px; margin:6px 0; }
 #lens-tools button { flex:1; min-height:44px; padding:5px; font-size:15px; border-radius:9px; }
 #zoom-readout { min-width:46px; text-align:center; font-variant-numeric:tabular-nums; }
-.page .drag-mode-controls { margin:5px 0; }
-.page .drag-mode-controls button { border-radius:9px; }
 @media(max-width:540px) {
   .page .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .page #three-host { height:clamp(186px,25vh,234px); }
   .page .intro { display:none; }
   .page .question { font-size:14px; }
+}
+
+#lens-tools.model-hud { margin:0; gap:1px; }
+#lens-tools.model-hud button:is(#toggle-labels,#expand-view) { font-size:13px; white-space:nowrap; margin:0; }
+#lens-tools.model-hud #zoom-readout { display:none; }
+#lens-tools.model-hud #toggle-labels[aria-pressed=true] { background:#e3ecdf; }
+@media(max-width:760px), (max-height:480px), (pointer:coarse) and (max-width:900px) {
+  .page #three-host { height:clamp(240px,calc(var(--outer-height,100dvh) * .4),330px); }
 }

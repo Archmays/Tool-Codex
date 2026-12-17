@@ -67,7 +67,6 @@ export function mountWashing3d(host: HTMLElement, onSelect: (part: WashingPartId
   const canvas = stage.canvas;
   canvas.id = 'washing-machine-3d';
   canvas.setAttribute('aria-label', '滚筒洗衣机三维剖面。可以直接点零件，也可以用下方按钮。');
-  canvas.style.touchAction = 'pan-y pinch-zoom';
   host.prepend(canvas);
   stage.scene.add(root);
 
@@ -278,9 +277,9 @@ export function mountWashing3d(host: HTMLElement, onSelect: (part: WashingPartId
     if (canDraw()) stage.requestFrame(draw);
   }
 
-  const orbit = orbitControls(host, stage, draw, ray => {
+  const orbit = orbitControls(host, stage, draw, onSelect, ray => {
     const hit = ray.intersectObjects(hitBoxes, false).find(result => reveal > 24 || result.object.userData.part === 'drum-and-lifters');
-    if (hit) onSelect(hit.object.userData.part as WashingPartId);
+    return hit ? hit.object.userData.part as WashingPartId : null;
   });
   const life = manageScene(host, stage, {
     draw, motion: reduceMotion,

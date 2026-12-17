@@ -1,3 +1,4 @@
+import { discovery } from './stage-feedback';
 import { createPaper, deposit } from '../../public/structure-explorer/pencil-model.js';
 import { createPencil3D } from './pencil-3d';
 import './materials.css';
@@ -112,19 +113,19 @@ $('.page').innerHTML = `
 <nav class="tabs" aria-label="选择演示"><button class="selected" data-mode="0" aria-pressed="true">1 拆开看</button><button data-mode="1" tabindex="-1" aria-pressed="false">2 材料从哪来</button><button data-mode="2" tabindex="-1" aria-pressed="false">3 比一比</button><button data-mode="3" tabindex="-1" aria-pressed="false">4 擦一擦</button></nav>
 <p id="question" class="question">点“拆开铅笔”，找找从笔尖一直通到笔尾的笔芯。</p>
 <div id="exploration-grid" class="grid"><section aria-label="铅笔探索台"><div class="card iso-plate">
-<div class="figure-head"><span id="scene-title">结构观察台</span><button id="expand-view">大图观察</button></div>
+<div class="figure-head"><span id="scene-title">结构观察台</span><button id="expand-view" aria-label="大图观察">大图</button></div>
 <div id="view-buttons" data-for="0" class="control-row" role="group" aria-label="观察视图">${Object.entries(views).map(([id, name]) => `<button data-view="${id}" aria-pressed="${id === 'assembled'}">${name}</button>`).join('')}</div>
-<div id="stage-home"><div id="stage" class="iso-stage" tabindex="0" role="group" aria-label="铅笔操作区。书写和擦除模式左右键移动，起点键回到起点，终点键到终点。结构中选择旋转或平移后拖动，滚轮或双指缩放。方向键旋转，加减键缩放，起点键复位，终点键拆开。"><div id="structure"><div id="three-host"><div id="part-labels" aria-hidden="true"></div></div><div class="drag-mode-controls" role="group" aria-label="拖动方式"><span>拖动方式</span><button id="drag-rotate" aria-pressed="true">旋转</button><button id="drag-pan" aria-pressed="false">平移</button><button id="toggle-labels" aria-pressed="false">显示标签</button></div><p id="cut-caption" class="cut-caption" hidden></p><p id="three-error" role="status" hidden>三维画面暂时不可用，请重新载入页面。</p></div>
+<div id="stage-home"><div id="stage" class="iso-stage" tabindex="0" role="group" aria-label="铅笔操作区。书写和擦除模式左右键移动，起点键回到起点，终点键到终点。结构中拖动旋转，右键或双指拖动平移，滚轮或双指缩放。方向键旋转，加减键缩放，起点键复位，终点键拆开。"><div id="structure"><div id="three-host"><div id="part-labels" aria-hidden="true"></div></div><p id="cut-caption" class="cut-caption" hidden></p><p id="three-error" role="status" hidden>三维画面暂时不可用，请重新载入页面。</p></div>
 <div id="contact" hidden><svg id="paper-scene" viewBox="0 0 760 430" role="img" aria-label="铅笔或橡皮沿纸面移动，保留笔迹与橡皮屑。"><defs><pattern id="paper-texture" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M1 5l6 -1m4 6l5 -2" stroke="#bcb9aa" opacity=".17" stroke-width=".7"/></pattern></defs><path d="M48 58H712V367H48Z" fill="#fdfcf7" stroke="#c5c8ba" stroke-width="2"/><path d="M48 58H712V367H48Z" fill="url(#paper-texture)"/><g id="marks"></g><g id="crumbs"></g>${paperTools}</svg></div></div></div>
-<div id="lens-home"><div id="lens-tools"><button id="zoom-out">缩小</button><output id="zoom-readout">1×</output><button id="zoom-in">放大</button><button id="view-reset">视图复位</button></div></div>
+<div data-for="3" hidden><button id="seed">先画一条线</button></div><div class="control-row"><label id="position-label" for="position">移动工具 <input id="position" type="range" min="0" max="100" value="0"></label><button id="auto" aria-pressed="false">自动演示</button><button id="reset">换一张纸</button></div><div id="lens-home"><div id="lens-tools"><button id="zoom-out" aria-label="缩小">−</button><output id="zoom-readout">1×</output><button id="zoom-in" aria-label="放大">+</button><button id="view-reset" data-home aria-label="视图复位">↺</button><button id="toggle-labels" aria-pressed="false">显示标签</button></div></div>
 <div class="control-row explode-controls" data-for="0"><button id="boom">拆开铅笔</button><button id="return-parts" hidden>返回原位观察</button><label for="explode-slider">拆开程度 <input id="explode-slider" type="range" min="0" max="100" value="0"><output for="explode-slider" id="explode-readout">0%</output></label></div>
-<p id="model-help" data-for="0" class="small">选择旋转或平移，再拖动 · 滚轮或双指缩放</p><div class="figure-foot"><span id="hint">拖动观察，点“拆开铅笔”看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
+<div class="figure-foot"><span id="hint">拖动观察，点“拆开铅笔”看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
 <div class="controls"><div id="part-tray" data-for="0" class="part-tray" role="group" aria-label="选择一个部件观察">
 ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id === 'all' ? 0 : -1}" aria-pressed="${id === 'all'}">${id === 'all' ? '' : swatch(materials[pencilParts[id].materialIds[0]].swatchColor)}<span>${label}</span></button>`).join('')}
 </div>
-<div id="view-tools-home"><div id="observation-tools"><details><summary>更多方向控制和快捷键</summary><p class="small">图中方向键旋转，加减键缩放，起点键复位，终点键拆开，回车或空格开合，退出键取消高亮或关闭大图。也可使用下方控件。</p><div class="view-tools" role="group" aria-label="观察视图"><button id="pan-left">向左</button><button id="pan-right">向右</button><button id="pan-up">向上</button><button id="pan-down">向下</button></div><div class="control-row" data-for="0"><button id="turn-left">向左转</button><button id="turn-right">向右转</button><button id="turn-up">向上转</button><button id="turn-down">向下转</button></div></details></div></div>
+<div id="view-tools-home"><div id="observation-tools"><details><summary>方向微调和快捷键</summary><p class="small">图中方向键旋转，加减键缩放，起点键复位，终点键拆开，回车或空格开合，退出键取消高亮或关闭大图。也可使用下方控件。</p><div class="view-tools" role="group" aria-label="观察视图"><button id="pan-left">向左</button><button id="pan-right">向右</button><button id="pan-up">向上</button><button id="pan-down">向下</button></div><div class="control-row" data-for="0"><button id="turn-left">向左转</button><button id="turn-right">向右转</button><button id="turn-up">向上转</button><button id="turn-down">向下转</button></div></details></div></div>
 <div data-for="2" hidden><div class="control-row"><label for="pressure">写字力度 <select id="pressure"><option value="0">轻轻写</option><option value="1" selected>平常力度</option><option value="2">稍重一点</option></select></label><label for="grade">笔芯 <select id="grade"><option>2H</option><option selected>HB</option><option>2B</option></select></label><label for="paper">纸面 <select id="paper"><option value="smooth">较光滑</option><option value="ordinary" selected>普通纸</option><option value="rough">较粗糙</option></select></label></div><section class="ratio-window" aria-labelledby="ratio-title"><h2 id="ratio-title">材料配比小窗</h2><p class="small">定性比例示意，各品牌配方可能不同。</p><div id="free-ratio"></div></section><p class="small">自由试写：换笔后，已经画好的线会保留。前后移动会再画一遍。</p></div>
-<div data-for="3" hidden><button id="seed">先画一条线</button></div><div class="control-row"><label id="position-label" for="position">移动工具 <input id="position" type="range" min="0" max="100" value="0"></label><button id="auto" aria-pressed="false">自动演示</button><button id="reset">换一张纸</button></div></div>
+</div>
 <p id="caption" class="caption">笔芯留下笔迹。木壳让细细的笔芯更方便握住，也受到保护。</p><p id="status" class="status" aria-live="polite">先猜一猜，再打开看看。</p>
 </section><aside class="aside" aria-label="观察与解释"><div id="structure-key" class="observation-card"><h2 id="part-title"></h2><p id="part-description"></p><ul id="part-materials" class="material-traits" aria-label="部件材料"></ul><p id="part-source" class="part-source"></p><button id="part-origin" class="action-button" hidden>看完整来源链</button><button id="inspect-part" hidden>单独拿出来放大转着看</button></div>
 <div id="zoom-card" hidden><h2 id="micro-title">纸面发生了什么？</h2><svg id="micro-process" viewBox="0 0 400 280" role="img" aria-label="笔尖或橡皮与纸面接触的分步过程示意">${microIllustration}<g id="micro-particles"></g><g id="moving-particles"></g><text id="micro-label" x="20" y="247">笔尖还没有碰到纸。</text></svg><div class="process-controls"><div class="control-row"><button id="process-prev">上一步</button><button id="process-next">下一步</button></div><label for="process-step">过程 <input id="process-step" type="range" min="0" max="3" value="0"></label></div><p id="process-description" aria-live="polite"></p><p class="small">碎片和纸纤维为放大示意，不按比例，不是显微照片。</p><details><summary>为什么换笔会改变痕迹？</summary><p>笔芯的石墨和黏土配比会影响软硬。较软的笔芯，通常更容易留下较深的痕迹。</p><p>纸面也参与了这个过程：它的凹凸会磨下极细的颗粒。所以比较时，要把其他条件保持相同。</p></details></div>
@@ -149,7 +150,7 @@ ${originNodes.map((node, i) => `<button type="button" data-map-node="${i}" aria-
 <li><strong>比软硬</strong>：如果家里刚好有 HB 和 2B（或不同铅笔），用差不多力气各画一条线，问孩子“你猜哪一支里面的石墨更多？”。</li>
 </ol></details></footer>`;
 $('#three-host').prepend(stagePoster);
-document.body.insertAdjacentHTML('beforeend', '<dialog id="inspector-dialog" aria-labelledby="inspector-title"><header><h2 id="inspector-title">靠近观察</h2><button id="close-inspector">关闭大图</button></header><div id="inspector-stage"></div><div id="inspector-tools"></div><p class="small">选择旋转或平移后拖动；按住上档键并拖动左键可临时平移。滚轮或双指缩放，退出键返回。</p><p id="inspector-description" class="small"></p></dialog>');
+document.body.insertAdjacentHTML('beforeend', '<dialog id="inspector-dialog" aria-labelledby="inspector-title"><header><h2 id="inspector-title">靠近观察</h2><button id="close-inspector">关闭大图</button></header><div id="inspector-stage"></div><div id="inspector-tools"></div><p class="small">拖动旋转，右键、中键、Shift 加左键或双指拖动平移。滚轮或双指缩放，退出键返回。</p><p id="inspector-description" class="small"></p></dialog>');
 $('.page').removeAttribute('aria-busy');
 const stage = $('#stage'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const STRUCTURE = 0, ORIGINS = 1, WRITING = 2, ERASING = 3;
@@ -226,7 +227,9 @@ function renderLabels(points, referenceBottom) {
   const layer = $('#part-labels');
   layer.hidden = !showLabels;
   if (!showLabels) return;
-  const { clientWidth: width, clientHeight: height } = layer;
+  const width = layer.clientWidth;
+  const height = layer.clientHeight - $('#three-host .discovery').offsetHeight;
+  const hudBottom = $('#lens-tools').offsetHeight + 6;
   const labels = new Map();
   for (const { id, x, y } of points) {
     let anchor = labelAnchors.get(id);
@@ -254,7 +257,7 @@ function renderLabels(points, referenceBottom) {
     const { id, x, y, halfWidth, halfHeight } = label;
     const direction = id.endsWith('upper') ? -1 : 1;
     const left = clamp(x, labelInset + halfWidth, width - labelInset - halfWidth);
-    const minTop = labelInset + halfHeight;
+    const minTop = hudBottom + labelInset + halfHeight;
     const maxTop = height - labelInset - halfHeight;
     const initialTop = clamp(y + (id === 'core' ? -22 : direction * 20), minTop, maxTop);
     const step = 2 * halfHeight + 5;
@@ -273,9 +276,10 @@ function renderLabels(points, referenceBottom) {
     positionLabel(label, left, top);
   }
 }
+const showPart = discovery($('#three-host'), $('#part-title'));
 function structureChanged(s) {
-  $('#drag-rotate').setAttribute('aria-pressed', String(s.dragMode === 'rotate'));
-  $('#drag-pan').setAttribute('aria-pressed', String(s.dragMode === 'pan'));
+  const record = s.selected && pencilParts[s.selected];
+  showPart(record?.title, record?.description);
   if (view !== s.view) labelPreference = null;
   view = s.view;
   const nextPart = s.selected || 'all';
@@ -286,16 +290,17 @@ function structureChanged(s) {
   $('#explode-slider').value = percent;
   $('#explode-readout').textContent = `${percent}%`;
   $('#zoom-readout').textContent = `${zoom.toFixed(1).replace('.0', '')}×`;
-  $('#zoom-in').disabled = zoom >= 8;
-  $('#zoom-out').disabled = zoom <= .6;
+  $('#zoom-in').disabled = zoom >= 3.5;
+  $('#zoom-out').disabled = zoom <= .65;
   $('#boom').textContent = s.exploded ? '合起来' : '拆开铅笔';
   $('#return-parts').hidden = !s.inspecting;
   $$('#view-buttons [data-view]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.view === view)));
   const detailed = ['exploded', 'cross', 'longitudinal'].includes(view);
   showLabels = !s.inspecting && (labelPreference ?? detailed);
-  $('#toggle-labels').hidden = s.inspecting;
+  $('#toggle-labels').hidden = mode !== STRUCTURE || s.inspecting;
   $('#toggle-labels').setAttribute('aria-pressed', String(showLabels));
-  $('#toggle-labels').textContent = showLabels ? '隐藏标签' : '显示标签';
+  $('#toggle-labels').textContent = '标签';
+  $('#toggle-labels').title = showLabels ? '隐藏标签' : '显示标签';
   const splitChips = view === 'exploded' || view === 'cross';
   const tray = $$('[data-inspect-part]');
   chips.forEach(([id, label, expanded], i) => {
@@ -374,6 +379,7 @@ function touch(from,to){
 function update(){
   if(mode===ORIGINS)return;
   $('#structure').hidden=mode!==STRUCTURE;$('#structure-key').hidden=mode!==STRUCTURE;$('#contact').hidden=mode===STRUCTURE;$('#zoom-card').hidden=mode===STRUCTURE;
+  $('#seed').classList.toggle('empty-paper', mode===ERASING && !marks.some(value=>value>0));
   $('#position-label').hidden=mode===STRUCTURE;$('#reset').hidden=mode===STRUCTURE;
   $('#tool-pencil').style.display=mode===WRITING?'':'none';$('#tool-eraser').style.display=mode===ERASING?'':'none';
   const p=pathAt(pos);$('#tool-pencil').setAttribute('transform',`translate(${p[0]},${p[1]}) rotate(-18)`);$('#tool-eraser').setAttribute('transform',`translate(${p[0]},${p[1]})`);
@@ -395,6 +401,11 @@ function setMode(n) {
   suspend();
   mode = n;
   $('#exploration-grid').hidden = mode === ORIGINS;
+  const model = mode === STRUCTURE;
+  $(model ? '#three-host' : '#lens-home').append($('#lens-tools'));
+  $('#lens-tools').classList.toggle('model-hud', model);
+  $(model ? '#lens-tools' : '.figure-head').append($('#expand-view'));
+  $('#toggle-labels').hidden = !model;
   structure?.setActive(mode === STRUCTURE);
   pos = target = lastPos = 0; processStep = 0; localRemoved = 0;
   $$('[data-mode]').forEach((el, i) => {
@@ -414,8 +425,9 @@ function setMode(n) {
   update();
 }
 $$('[data-mode]').forEach(el => el.addEventListener('click', () => setMode(Number(el.dataset.mode))));
-$('#drag-rotate').addEventListener('click', () => structure.setDragMode('rotate'));
-$('#drag-pan').addEventListener('click', () => structure.setDragMode('pan'));
+$('#exploration-grid').addEventListener('click', e => {
+  if (mode === STRUCTURE && e.target.closest('button')) $('#three-host').classList.add('explored');
+});
 function toggleExplosion() { structure.setExplodeAmount(explosionActive ? 0 : 1, true); }
 $('#boom').addEventListener('click', toggleExplosion);
 $('#explode-slider').addEventListener('input', e => structure.setExplodeAmount(Number(e.target.value) / 100));
@@ -456,9 +468,9 @@ $('#position').addEventListener('input', e => {
 $('#pressure').addEventListener('change',e=>{take();pressure=Number(e.target.value);update();});$('#grade').addEventListener('change',e=>{take();grade=e.target.value;renderRatio();update();});$('#paper').addEventListener('change',e=>{take();paper=e.target.value;update();});
 $('#reset').addEventListener('click',()=>{take();marks.fill(0);crumbs=[];pos=target=lastPos=0;localRemoved=0;processStep=0;$('#status').textContent='自由试写区换好新纸了，比较结果仍然保留。';update();});
 $('#seed').addEventListener('click',()=>{take();marks.fill(0);deposit(marks,0,1,{grade:'HB',pressure:1,paper:'ordinary'});crumbs=[];pos=target=lastPos=0;processStep=0;localRemoved=0;$('#status').textContent='有一条笔迹了，试着擦一擦。';update();});
-$('#auto').addEventListener('click',()=>{if(still.matches){take();const next=pos>.95?0:1;touch(pos,next);pos=target=lastPos=next;update();return;}else{auto=!auto;clock=0;if(!auto)target=pos;}update();run();});
+$('#auto').addEventListener('click',()=>{if(still.matches){take();const next=pos>.95?0:1;touch(pos,next);pos=target=lastPos=next;update();return;}else{auto=!auto;clock=0;if(!auto)target=pos;else if(!visible)stage.scrollIntoView({block:'center'});}update();run();});
 for(const [id,factor]of [['zoom-in',1.5],['zoom-out',1/1.5]])$('#'+id).addEventListener('click',()=>{suspend();if(mode===STRUCTURE)structure.zoom(factor);else{zoom=Math.max(1,Math.min(6,zoom*factor));renderView();}});
-for(const [id,x,y]of [['pan-left',-1,0],['pan-right',1,0],['pan-up',0,-1],['pan-down',0,1]])$('#'+id).addEventListener('click',()=>{suspend();if(mode===STRUCTURE){structure.pan(x*.45,y*.45);return;}const b=baseBox();center[0]+=x*b[2]/zoom*.18;center[1]+=y*b[3]/zoom*.18;renderView();});
+for(const [id,x,y]of [['pan-left',-1,0],['pan-right',1,0],['pan-up',0,-1],['pan-down',0,1]])$('#'+id).addEventListener('click',()=>{suspend();if(mode===STRUCTURE){structure.pan(x*.08,y*.08);return;}const b=baseBox();center[0]+=x*b[2]/zoom*.18;center[1]+=y*b[3]/zoom*.18;renderView();});
 $('#view-reset').addEventListener('click',()=>{suspend();resetView();});
 const dialog=$('#inspector-dialog'),viewTools=$('#observation-tools');
 let inspectorDetailsOpen=false,inspectorOpener=$('#expand-view');
@@ -469,7 +481,9 @@ function expand(opener) {
   inspectorOpener = opener;
   suspend();
   $('#inspector-stage').append(stage);
-  $('#inspector-tools').append($('#lens-tools'),viewTools);
+  if (mode !== STRUCTURE) $('#inspector-tools').append($('#lens-tools'));
+  $('#expand-view').hidden = true;
+  $('#inspector-tools').append(viewTools);
   $('#inspector-tools').prepend($('#return-parts'));
   dialog.showModal();
   if (window.parent !== window) window.parent.postMessage({ type: 'pencil-inspector', open: true }, location.origin);
@@ -485,7 +499,7 @@ $('#expand-view').addEventListener('click', event => expand(event.currentTarget)
 function closeInspector() { dialog.close(); }
 $('#return-parts').addEventListener('click',closeInspector);
 $('#close-inspector').addEventListener('click',closeInspector);
-dialog.addEventListener('close',()=>{suspend();structure.returnParts();$('#stage-home').append(stage);$('#lens-home').append($('#lens-tools'));$('#view-tools-home').append(viewTools);viewTools.querySelector('details').open=inspectorDetailsOpen;$('#boom').after($('#return-parts'));$('#inspector-title').textContent='靠近观察';$('#inspector-description').textContent='';if(window.parent!==window)window.parent.postMessage({type:'pencil-inspector',open:false},location.origin);(inspectorOpener.isConnected?inspectorOpener:$('#expand-view')).focus();});
+dialog.addEventListener('close',()=>{suspend();structure.returnParts();$('#stage-home').append(stage);if(mode!==STRUCTURE)$('#lens-home').append($('#lens-tools'));$('#expand-view').hidden=false;$('#view-tools-home').append(viewTools);viewTools.querySelector('details').open=inspectorDetailsOpen;$('#boom').after($('#return-parts'));$('#inspector-title').textContent='靠近观察';$('#inspector-description').textContent='';if(window.parent!==window)window.parent.postMessage({type:'pencil-inspector',open:false},location.origin);(inspectorOpener.isConnected?inspectorOpener:$('#expand-view')).focus();});
 dialog.addEventListener('keydown', event => {
   if (event.key !== 'Tab') return;
   const stops = [...dialog.querySelectorAll('button:not(:disabled), summary, [tabindex="0"]')].filter(node => {
@@ -511,7 +525,17 @@ $('#compare-run').addEventListener('click',()=>{
 });
 function targetAt(e){const svg=activeSvg(),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const local=p.matrixTransform(svg.getScreenCTM().inverse());return Math.max(0,Math.min(1,(local.x-100)/560));}
 stage.addEventListener('pointerdown',e=>{if(mode===STRUCTURE||!e.isPrimary||e.button!==0){if(gesture)cancelGesture();return;}take();gesture={id:e.pointerId,state:snapshot(),x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);});
-stage.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;if(e.pointerType==='touch'&&Math.abs(e.clientY-gesture.y)>Math.abs(e.clientX-gesture.x)+8){cancelGesture();return;}if(Math.abs(e.clientX-gesture.x)>5){target=targetAt(e);run();}});
+stage.addEventListener('pointermove', e => {
+  if (!gesture || gesture.id !== e.pointerId) return;
+  if (!gesture.locked) {
+    const dx = Math.abs(e.clientX - gesture.x), dy = Math.abs(e.clientY - gesture.y);
+    if (e.pointerType === 'touch' && dy > dx + 8) return cancelGesture();
+    if (dx <= 5 || (e.pointerType === 'touch' && dx < dy)) return;
+    gesture.locked = true;
+  }
+  target = targetAt(e);
+  run();
+});
 stage.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;gesture=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);target=targetAt(e);run();});
 stage.addEventListener('pointercancel',()=>{cancelGesture();structure?.cancel();});stage.addEventListener('lostpointercapture',()=>{if(gesture)cancelGesture();});
 document.addEventListener('keydown', e => {
@@ -535,5 +559,8 @@ window.addEventListener('message',e=>{if(e.source===window.parent&&e.origin===lo
 still.addEventListener('change',()=>{suspend();update();});
 if(window.parent!==window){let sent=0;new ResizeObserver(()=>{const h=Math.ceil($('.page').getBoundingClientRect().height+48);if(h!==sent){sent=h;window.parent.postMessage({type:'pencil-height',height:h},location.origin);}}).observe($('.page'));}
 window.pencilDemo={state:()=>({mode,open:structure?.state().explodeAmount ?? 0,pos,auto,marks:[...marks],crumbs:crumbs.length,pressure,grade,paper,view,part,zoom,processStep,structure:structure?.state()}),setMode};
+renderParts();
+renderRatio();
+renderMaterial(selectedMaterial);
+setMode(STRUCTURE);
 structure=createPencil3D($('#three-host'),structureChanged,focusPiece,renderLabels);
-structureChanged(structure.state());renderParts();renderRatio();renderMaterial(selectedMaterial);setMode(STRUCTURE);

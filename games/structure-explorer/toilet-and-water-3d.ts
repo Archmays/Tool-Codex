@@ -59,7 +59,6 @@ export function mountToilet3d(host: HTMLElement, onSelect: (part: ToiletPartId) 
   const canvas = stage.canvas;
   canvas.id = 'toilet-and-water-3d';
   canvas.setAttribute('aria-label', '马桶的三维纵剖模型。可以直接点选部件，也可以使用下方按钮。');
-  canvas.style.touchAction = 'pan-y pinch-zoom';
   host.prepend(canvas);
   stage.scene.add(root);
 
@@ -228,10 +227,10 @@ export function mountToilet3d(host: HTMLElement, onSelect: (part: ToiletPartId) 
     if (canDraw()) stage.requestFrame(draw);
   }
 
-  const orbit = orbitControls(host, stage, draw, ray => {
-    if (reveal < 26) return;
+  const orbit = orbitControls(host, stage, draw, onSelect, ray => {
+    if (reveal < 26) return null;
     const hit = ray.intersectObjects(picks, false)[0]?.object;
-    if (hit) onSelect(hit.userData.id as ToiletPartId);
+    return hit ? hit.userData.id as ToiletPartId : null;
   });
   const life = manageScene(host, stage, {
     draw, motion: reduced,

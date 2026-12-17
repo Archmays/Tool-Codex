@@ -335,9 +335,10 @@ export function createHouseWiring3D(host: HTMLElement, onPick: (id: string) => v
   observer.observe(host);
   const io = new AbortController();
   const signal = { signal: io.signal };
-  const orbit = orbitControls(host, stage, draw, ray => {
+  const orbit = orbitControls(host, stage, draw, onPick, ray => {
+    if (reveal < 25) return null;
     const hit = ray.intersectObjects(hitMeshes, false)[0];
-    if (hit) onPick(hit.object.userData.id);
+    return hit ? hit.object.userData.id : null;
   });
   canvas.addEventListener('webglcontextlost', contextLostEvent, signal);
   canvas.addEventListener('webglcontextrestored', contextRestored, signal);

@@ -119,7 +119,6 @@ export function mountCamera3d(host: HTMLElement, onSelect: (part: CameraPartId) 
   const canvas = stage.canvas;
   canvas.id = 'camera-optics-3d';
   canvas.setAttribute('aria-label', '微单相机与风景模型。可点选零件，也可使用下方按钮查看相同部件。');
-  canvas.style.touchAction = 'pan-y pinch-zoom';
   host.prepend(canvas);
   stage.scene.add(root);
 
@@ -282,10 +281,10 @@ export function mountCamera3d(host: HTMLElement, onSelect: (part: CameraPartId) 
     if (canDraw()) stage.requestFrame(draw);
   }
 
-  const orbit = orbitControls(host, stage, draw, ray => {
-    const part = ray.intersectObjects(probes, false).find(({ object }) => reveal >= 24 ||
+  const orbit = orbitControls(host, stage, draw, onSelect, ray => {
+    const part = ray.intersectObjects(probes, false).find(({ object }) => reveal >= 25 ||
       (readings?.cameraView === 'back-screen' && object.userData.part === 'screen-and-processor'));
-    if (part) onSelect(part.object.userData.part as CameraPartId);
+    return part ? part.object.userData.part as CameraPartId : null;
   });
   const life = manageScene(host, stage, {
     draw, motion: reduced,

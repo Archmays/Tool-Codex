@@ -1,10 +1,11 @@
+import { directView } from './orbit';
 import * as THREE from 'three';
 import { pencilParts, type PencilPartId } from './data/pencil-parts';
 import { createPencilGeometry, createCrossSection, createLongitudinalSection, PENCIL_DIMENSIONS } from './pencil-geometry';
 import { StudioStage } from './studio-stage';
 
 export type StructureView = 'assembled' | 'xray' | 'exploded' | 'cross' | 'longitudinal';
-export type StructureState = { rotation: [number, number]; pan: [number, number]; dragMode: 'rotate' | 'pan'; scale: number; selected: string | null; gesturing: boolean; ready: boolean; view: StructureView; exploded: boolean; explodeAmount: number; inspecting: boolean; contextLost: boolean };
+export type StructureState = { rotation: [number, number]; pan: [number, number]; scale: number; selected: string | null; gesturing: boolean; ready: boolean; view: StructureView; exploded: boolean; explodeAmount: number; inspecting: boolean; contextLost: boolean };
 type Anchor = { id: PencilPartId; x: number; y: number };
 const groupedParts: Partial<Record<PencilPartId, PencilPartId[]>> = {
   seam: ['wood-upper', 'wood-lower'], tip: ['wood-upper', 'wood-lower', 'core'],
@@ -15,7 +16,7 @@ const offsets: Record<string, number> = { 'paint-upper': 3.3, 'wood-upper': 1.65
 export function createPencil3D(host: HTMLElement, notify: (state: StructureState) => void, picked: (id: PencilPartId) => void, projectLabels: (points: Anchor[], referenceBottom: number) => void) {
   const stage = new StudioStage(host, resize);
   const { scene, canvas } = stage;
-  canvas.id = 'pencil-3d'; canvas.setAttribute('aria-label', '三维铅笔。选择旋转或平移后拖动，滚轮或双指缩放；点击部件，在原位看它的材料。');
+  canvas.id = 'pencil-3d'; canvas.setAttribute('aria-label', '三维铅笔。拖动旋转，双指或右键拖动平移，滚轮或双指缩放；点击部件，在原位看它的材料。');
   host.prepend(canvas);
   const guides = new THREE.Group();
   const guideMaterial = new THREE.LineDashedMaterial({ color: '#a89178', transparent: true, depthWrite: false, dashSize: .075, gapSize: .065 });
@@ -81,18 +82,26 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
   pivot.add(cutReference);
   const cuttingPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ color: '#ad674c', transparent: true, opacity: .4, side: THREE.DoubleSide, depthWrite: false }));
   cutReference.add(cuttingPlane);
-  const ray = new THREE.Raycaster();
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let view: StructureView = 'assembled', selected: PencilPartId | null = null, isolated: PencilPartId | null = null, scale = 1, rotation: [number, number] = [.79, -.29];
-  let pan = [0, 0], amount = 0, desired = 0, active = true, disposed = false, contextLost = false, firstFrame = false;
+  let view: StructureView = 'assembled', selected: PencilPartId | null = null, isolated: PencilPartId | null = null;
+  let amount = 0, desired = 0, active = true, disposed = false, contextLost = false, firstFrame = false;
   let frameWidth = 12.2, frameHeight = 4.5;
   let opening: { from: number; start: number } | null = null;
-  let dragMode: 'rotate' | 'pan' = 'rotate', dragAction: 'rotate' | 'pan' = 'rotate';
-  let saved: { rotation: [number, number]; scale: number; pan: number[] } | null = null;
-  const pointers = new Map<number, { x: number; y: number }>();
-  let initial: { rotation: [number, number]; scale: number; pan: number[] } | null = null;
-  let down: { x: number; y: number } | null = null, moved = false, multi = false;
-  const state = (): StructureState => ({ rotation: [...rotation], pan: [pan[0], pan[1]], dragMode, scale, selected, gesturing: pointers.size > 0, ready: firstFrame && !disposed && !contextLost, view, exploded: desired > 0, explodeAmount: amount, inspecting: isolated !== null, contextLost });
+  let hovered: PencilPartId | null = null;
+  function home() {
+    const [pitch,yaw] = isolated ? [.25,-.15] : view === 'cross' ? [.08,-.08] : view === 'longitudinal' ? [.04,-.05] : [.79,-.29];
+    return { pitch,yaw,zoom: isolated === 'tip' ? 3.2 : 1,x:0,y:0 };
+  }
+  let saved: ReturnType<typeof home> | null = null;
+  const input = directView(host, stage, {
+    home, draw, probe, heldChange:publish, pick:picked, name:id=>pencilParts[id].title,
+    enabled:()=>active && !contextLost,
+    begin() { host.closest<HTMLElement>('#stage')?.focus({preventScroll:true}); settle(); },
+    hover(id) { hovered = id; draw(); },
+  });
+  const camera = input.view;
+  const state = (): StructureState => ({ rotation: [camera.pitch,camera.yaw], pan: [camera.x,camera.y], scale:camera.zoom, selected, gesturing:input.held, ready: firstFrame && !disposed && !contextLost, view, exploded: desired > 0, explodeAmount: amount, inspecting: isolated !== null, contextLost });
   function publish() { host.dataset.view = view; host.dataset.selected = selected ?? ''; host.dataset.exploded = String(desired > 0); host.dataset.explodeAmount = String(amount); host.dataset.inspecting = String(!!isolated); notify(state()); }
   function layout() {
     const section = !isolated && (view === 'cross' || view === 'longitudinal');
@@ -129,14 +138,13 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
           material.needsUpdate = true;
         }
         material.depthWrite = !transparent;
-        material.emissive.set(focused ? '#a96c23' : '#000000');
-        material.emissiveIntensity = focused ? .28 : 0;
+        material.emissive.set(focused || hovered === id ? '#a96c23' : '#000000');
+        material.emissiveIntensity = focused ? .28 : hovered === id ? .2 : 0;
       }
       mesh.renderOrder = shell ? id.startsWith('wood') ? 1 : 2 : 0;
     }
     const tilt = isolated && isolated !== 'tip' && aspect < 1 ? .9 : section || isolated ? -.04 : .46;
-    pivot.rotation.set(rotation[0], rotation[1], tilt);
-    pivot.position.set(pan[0] + (isolated === 'tip' ? 4.3 : 0), pan[1], 0);
+    pivot.rotation.set(camera.pitch, camera.yaw, tilt);
     guides.visible = !isolated && view === 'exploded' && amount > .01;
     guides.scale.y = amount;
     guideMaterial.opacity = amount * .58;
@@ -144,6 +152,9 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     const width = isolated && isolated !== 'tip' && aspect < 1 ? 8 : isolated ? 11.2 : view === 'cross' ? 6.4 : 11.7;
     frameHeight = Math.max(isolated && aspect < 1 ? 10.8 : isolated ? 2.4 : view === 'exploded' ? 8.7 : section ? 6.2 : 4.5, width / aspect);
     frameWidth = frameHeight * aspect;
+    const scale = camera.zoom;
+    const pan = [camera.x*frameWidth/scale, -camera.y*frameHeight/scale];
+    pivot.position.set(pan[0] + (isolated === 'tip' ? 4.3 : 0), pan[1], 0);
     stage.frame({ orthographic: section, width: frameWidth, height: frameHeight, zoom: scale });
     stage.contact({
       x: pan[0],
@@ -217,24 +228,15 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     opening = null;
     amount = desired;
   }
-  function cancel(rollback = true) {
-    const ids = [...pointers.keys()]; pointers.clear();
-    if (rollback && initial) { rotation = initial.rotation; scale = initial.scale; pan = initial.pan; }
-    initial = null; down = null; moved = false; multi = false;
-    for (const id of ids) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
-    draw();
-  }
-  function reset() {
-    cancel();
-    rotation = isolated ? [.25, -.15] : view === 'cross' ? [.08, -.08] : view === 'longitudinal' ? [.04, -.05] : [.79, -.29];
-    scale = isolated === 'tip' ? 3.2 : 1; pan = [0, 0]; draw();
-  }
+  const { cancel, reset } = input;
   function setExplodeAmount(value: number, animateValue = false) {
     if (isolated || !Number.isFinite(value)) return;
     cancel();
     desired = THREE.MathUtils.clamp(value, 0, 1);
     if (view !== 'exploded' && view !== 'assembled') {
-      rotation = [.79, -.29]; scale = 1; pan = [0, 0];
+      view = 'assembled';
+      Object.assign(camera, home());
+      input.sync();
     }
     view = desired > 0 ? 'exploded' : 'assembled';
     if (animateValue && !motion.matches && amount !== desired) {
@@ -260,28 +262,22 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
   function inspect(id: PencilPartId) {
     if (id === 'all' || !(id in pencilParts)) return;
     cancel(); settle();
-    saved = { rotation: [...rotation], scale, pan: [...pan] };
+    saved = {...camera};
     isolated = id;
     reset();
   }
   function returnParts() {
     cancel();
     if (saved) {
-      rotation = saved.rotation; scale = saved.scale; pan = saved.pan; saved = null;
+      Object.assign(camera, saved); saved = null;
     }
-    isolated = null; draw();
+    isolated = null; input.sync(); draw();
   }
-  function zoom(factor: number) { scale = THREE.MathUtils.clamp(scale * factor, .6, 8); draw(); }
-  function turn(x: number, y: number) { rotation[0] += y; rotation[1] += x; draw(); }
-  function moveByPixels(dx: number, dy: number) {
-    pan[0] += dx * frameWidth / (scale * canvas.clientWidth);
-    pan[1] -= dy * frameHeight / (scale * canvas.clientHeight);
-    draw();
-  }
-  function hit(x: number, y: number) {
-    if (isolated) return;
-    const rect = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2((x - rect.left) / rect.width * 2 - 1, -(y - rect.top) / rect.height * 2 + 1), stage.camera);
+  function zoom(factor: number) { input.apply(0,0,factor); }
+  function turn(x: number, y: number) { input.apply(x,y); }
+  function pan(x: number, y: number) { input.apply(0,0,1,x,y); }
+  function probe(ray: THREE.Raycaster): PencilPartId | null {
+    if (isolated) return null;
     const group = view === 'cross' ? cross : view === 'longitudinal' ? longitudinal : root;
     const hits = ray.intersectObject(group, true).filter(h => {
       let node: THREE.Object3D | null = h.object;
@@ -289,40 +285,8 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
       return !!h.object.userData.partId;
     });
     const hit = view === 'xray' ? hits.find(h => h.object.userData.partId === 'core') ?? hits[0] : hits[0];
-    if (hit) picked(hit.object.userData.partId);
+    return hit?.object.userData.partId ?? null;
   }
-  canvas.addEventListener('pointerdown', e => {
-    if (!active || contextLost || e.button !== 0) return;
-    host.closest<HTMLElement>('#stage')?.focus({ preventScroll: true });
-    settle(); if (!pointers.size) { initial = { rotation: [...rotation], scale, pan: [...pan] }; down = { x: e.clientX, y: e.clientY }; moved = false; multi = false; dragAction = e.shiftKey ? 'pan' : dragMode; }
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); multi ||= pointers.size > 1;
-    canvas.setPointerCapture(e.pointerId); draw();
-  });
-  canvas.addEventListener('pointermove', e => {
-    const previous = pointers.get(e.pointerId); if (!previous) return;
-    const before = [...pointers.values()]; pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) moved = true;
-    if (pointers.size === 1 && moved) {
-      if (dragAction === 'pan') moveByPixels(e.clientX - previous.x, e.clientY - previous.y);
-      else turn((e.clientX - previous.x) * .012, (e.clientY - previous.y) * .012);
-    }
-    else if (pointers.size === 2) {
-      const after = [...pointers.values()]; const distance = (ps: { x: number; y: number }[]) => Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
-      const old = distance(before); if (old > 2) zoom(distance(after) / old);
-      const dx = (after[0].x + after[1].x - before[0].x - before[1].x) / 2, dy = (after[0].y + after[1].y - before[0].y - before[1].y) / 2;
-      moveByPixels(dx, dy);
-    }
-  });
-  canvas.addEventListener('pointerup', e => {
-    if (!pointers.has(e.pointerId)) return;
-    const click = !moved && !multi; pointers.delete(e.pointerId);
-    if (!pointers.size) initial = null;
-    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-    draw(); if (click) hit(e.clientX, e.clientY);
-  });
-  canvas.addEventListener('pointercancel', () => cancel());
-  canvas.addEventListener('lostpointercapture', e => { if (pointers.has(e.pointerId)) cancel(); });
-  canvas.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey || !active) return; e.preventDefault(); cancel(); zoom(Math.exp(-e.deltaY * .002)); }, { passive: false });
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     contextLost = true;
@@ -337,11 +301,11 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     contextLost = false;
     resize();
   });
-  const stop = () => { settle(); cancel(); };
+  const stop = () => { settle(); cancel(); draw(); };
   window.addEventListener('blur', stop);
   const hidden = () => { if (document.hidden) stop(); else resize(); };
   document.addEventListener('visibilitychange', hidden);
-  const scroll = () => { if (pointers.size || amount !== desired) stop(); };
+  const scroll = () => { if (input.held || amount !== desired) stop(); };
   window.addEventListener('scroll', scroll, { passive: true });
   const hidePage = (event: PageTransitionEvent) => { if (event.persisted) stop(); else destroy(); };
   const showPage = (event: PageTransitionEvent) => { if (event.persisted && !disposed) resize(); };
@@ -352,8 +316,9 @@ export function createPencil3D(host: HTMLElement, notify: (state: StructureState
     stop();
     delete host.dataset.threeReady;
     window.removeEventListener('blur', stop); window.removeEventListener('scroll', scroll); window.removeEventListener('pagehide', hidePage); window.removeEventListener('pageshow', showPage); document.removeEventListener('visibilitychange', hidden);
+    input.dispose();
     stage.dispose();
   }
   resize();
-  return { state, refresh: draw, setView, setExplodeAmount, focusPart, inspect, returnParts, reset, zoom, turn, setDragMode(next: 'rotate' | 'pan') { cancel(); dragMode = next; draw(); }, pan(x: number, y: number) { pan[0] += x; pan[1] += y; draw(); }, cancel, suspend: stop, setActive(value: boolean) { stop(); active = value; if (active) resize(); }, destroy };
+  return { state, refresh: draw, setView, setExplodeAmount, focusPart, inspect, returnParts, reset, zoom, turn, pan, cancel, suspend: stop, setActive(value: boolean) { stop(); active = value; if (active) resize(); }, destroy };
 }
