@@ -12,10 +12,19 @@ Keep the child's felt experience, healthy agency, and comprehension ahead of cur
 ## Workflow
 
 1. Read the current canonical project docs relevant to the change.
-2. State the child-experience question, child value, learning value, paths in scope, and explicit non-goals.
+2. State the child-experience question, child value, learning value, paths in scope, and explicit non-goals. For new play or a requested change to learning or feedback, pick a pattern below only if it helps the next decision.
 3. Give each new behavior an automatic validation path. Add a real-child observation path only when the task itself asks a question that machines cannot answer.
 4. Make the smallest complete change and verify the affected interaction in a real browser.
 5. End with an honest machine verdict and keep any unobserved human claim explicitly unvalidated.
+
+## Optional play patterns
+
+- **First move** (Lichess, Code.org). Start with one piece and one reachable target. Let the child point or tap to show the intended move before assuming a missed drag means the rule was unclear.
+- **Debug a route** (Blockly). Leave the stopping point and goal visible. Hint at the gap, let the child edit one command and replay from the same start. Try a route one step short, then repair it without re-entering correct steps.
+- **Reveal a relationship** (PhET, NRICH). Change one input and update objects, diagram and numbers together. For a missing-part puzzle, hide the same part in every view, including accessible labels. Keep the clues accessible. Reveal to check.
+- **Change the mission** (LEGO Education, Bedtime Math). With one ferry carrying one car per crossing, add a second car at the starting bank. Can the child see why the ferry must return? In co-play one player can move the ferry and another predict the crossings. Keep solo play possible.
+
+Use these within the existing round. Skip unrelated patterns and leave other levels, saves and progression alone.
 
 ## Child-first rules
 
