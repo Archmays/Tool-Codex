@@ -10,7 +10,7 @@ import type { mountTv3d, TvPartId, TvSceneState } from './tv-circuit-3d';
 type Mode = 1|2|3|4;
 type View = TvSceneState['cameraView'];
 type Question = typeof TV_QUIZ_QUESTIONS[number]['id'];
-const modes=['拆开电视看','怎么变出画面和声音？','强电变弱电与模块分工','拔线排故小侦探'];
+const modes = ['拆看电视','调色试听','分工原理','排查故障'];
 const views:Record<View,string>={overview:'机背全景','front-screen':'正面屏幕','psu-closeup':'电源板近景','tcon-closeup':'逻辑板近景'};
 const channels=[['red','红','#b85f59'],['green','绿','#5d8e66'],['blue','蓝','#5779a6']] as const;
 const presets=[
@@ -40,11 +40,27 @@ const readings=()=>`<dl class="tv-readings">
 const slider=(key:string,label:string,value:number)=>`<label class="tv-range" for="${key}">${label}<output data-value="${key}">${value}%</output><input id="${key}" type="range" min="0" max="100" value="${value}" data-range="${key}"></label>`;
 
 root.innerHTML=`
-<header><h1>电视机怎么把电变成画面和声音？</h1><p>看白光怎样变成颜色，再拔一根模型里的线，找出哪里出了问题。</p></header>
-<div class="tv-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="tv-tab-${i+1}" role="tab" aria-controls="tv-panel-${i+1}" data-mode="${i+1}">${i+1} ${name}</button>`).join('')}</div>
+<header><h1>电视黑屏了，喇叭还能响吗？</h1></header>
+<div class="tv-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="tv-tab-${i+1}" role="tab" aria-controls="tv-panel-${i+1}" data-mode="${i+1}">${name}</button>`).join('')}</div>
 
-${panel(1,'tv-layout')}
-  <div id="overview-slot"></div>
+${panel(1,'tv-layout first-look')}
+  <section class="tv-card first-action" aria-labelledby="experiment-title">
+    <h2 id="experiment-title">试着单独关掉背光或图像</h2>
+    <svg class="experiment-picture" viewBox="0 0 300 92" aria-hidden="true">
+      <rect x="5" y="7" width="136" height="76" rx="7" fill="#233948"/>
+      <rect id="display-light" x="10" y="12" width="126" height="66" rx="3"/>
+      <g id="display-scene">
+        <circle cx="104" cy="31" r="12" fill="#ffda71"/>
+        <path d="M10 64l37-33 47 47H10" fill="#146d77"/><path d="M35 78l48-30 21 13 16-8 16 10v15" fill="#3fb398"/>
+      </g>
+      <g text-anchor="start">
+        <text id="light-state" x="164" y="23"></text><text id="image-state" x="164" y="51"></text><text id="audio-state" x="164" y="79"></text>
+      </g>
+    </svg>
+    <div class="first-buttons"><button type="button" id="light-test"></button><button type="button" id="image-test"></button><button type="button" id="sound-test"></button><button type="button" data-listen>试听</button><button type="button" id="tv-reset">复原</button></div>
+    <p class="first-result" role="status"></p>
+  </section>
+  <div class="first-scene" id="overview-slot"></div>
   <aside class="tv-card tv-aside">
     <h2 id="part-title"></h2><p id="part-explanation"></p>
     <a id="part-material" tabindex="0" target="_top">查看材料来源 →</a>
@@ -314,6 +330,17 @@ function renderQuiz() {
 function render() {
   bench.sync(selectedPart, shellReveal, mode);
   const s=deriveTvSnapshot(circuit);
+  $('#display-light').setAttribute('fill',s.screenState==='normal-picture'?'#94e3fc':s.railBacklightActive?'#fff':'#10161d');
+  $('#display-scene').setAttribute('visibility',s.screenState==='normal-picture'?'visible':'hidden');
+  text('#light-state',s.railBacklightActive?'背光　亮着':'背光　熄灭');
+  text('#image-state',s.tconSignalActive?'图像　有信号':'图像　无信号');
+  text('#audio-state',s.audioActive?'声音　通路开':'声音　通路关');
+  text('#light-test',s.backlightCableConnected?'关背光':'开背光');
+  text('#image-test',s.tconCableConnected?'关图像':'开图像');
+  text('#sound-test',s.muted?'出声':'静音');
+  text('.first-result',!s.rail12vActive?'电视没开机。点复原，再观察三个通路。':
+    (!s.railBacklightActive?'没了背光，屏幕就暗了。':!s.tconSignalActive?'只剩背光，屏幕亮着却没有图像。':'背光照亮屏幕，液晶控制明暗和颜色。')+
+    (s.audioActive?'喇叭仍能发声，点试听。':'声音通路关了，不影响画面。'));
   const report={
     screen:screenLabels[s.screenState],
     watts:`${s.powerWatts} W`,
@@ -401,7 +428,12 @@ root.addEventListener('click',event=>{
   if(!target) return;
   const data=target.dataset;
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
-  if(data.cameraView) cameraView=data.cameraView as View;
+  if(target.hasAttribute('data-listen')) {playSample();return;}
+  if(target.closest('.first-buttons')) {
+    cameraView='front-screen';
+    if(target.id==='tv-reset') circuit=createTvState();
+    else update({type:'toggle',field:target.id==='light-test'?'backlightCableConnected':target.id==='image-test'?'tconCableConnected':'muted'});
+  } else if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.reveal) shellReveal=Number(data.reveal);
   else if(data.part) bench.pick(data.part as TvPartId, target, true);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
@@ -413,7 +445,6 @@ root.addEventListener('click',event=>{
     update({type:'set-rgb',red:item.red,green:item.green,blue:item.blue});
   }else if(target.hasAttribute('data-power')) update({type:'toggle',field:'powerOn'});
   else if(target.hasAttribute('data-mute')) update({type:'toggle',field:'muted'});
-  else if(target.hasAttribute('data-listen')) {playSample();return;}
   else if(target.id==='fuse-switch') update({type:'toggle',field:'fuseIntact'});
   else if(target.id==='restore-tv') update({type:'restore-wiring'});
   else return;
@@ -427,7 +458,7 @@ root.addEventListener('input',event=>{
 });
 
 const roving=[
-  rovingGroup($('.tv-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.tv-tabs'),{items:'button',columns:()=>4}),
   rovingGroup($('.tv-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.tv-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.tv-shell,.tv-parts,#preset-choices,#diagram-choices,#question-choices,[data-quiz-panel] .tv-options')

@@ -1198,3 +1198,77 @@ for (const id of ['house-wiring', 'elevator-circuit', 'camera-optics']) {
     }
   });
 }
+
+for (const id of ['pencil','ev-circuit','tv-circuit','fridge-cooling','toilet-and-water','washing-machine']) {
+  test(id + ' first experiment shows cause and effect beside the model', async ({page}, info) => {
+    await page.goto(directory + '&exhibit=' + id);
+    const f = page.frameLocator('[data-exhibit-frame]');
+    async function press(selector: string) {
+      const button = f.locator(selector);
+      await expect(button).toBeInViewport({ratio:.99});
+      if (info.project.use.hasTouch) await button.tap();
+      else await button.click();
+      await expect(f.locator(id === 'pencil' ? '#stage' : '.model-stage')).toBeInViewport({ratio:.99});
+      await expect(f.locator(id === 'pencil' ? '#question' : '.first-result')).toBeInViewport({ratio:.99});
+    }
+    if (id === 'pencil') {
+      await ready3d(page);
+      await press('#find-core');
+      expect((await state(page)).structure.selected).toBe('core');
+      await press('#make-mark');
+      const before = (await state(page)).marks;
+      await press('#trace-rub');
+      const after = await state(page);
+      expect(after.crumbs).toBeGreaterThan(0);
+      expect(after.marks[10]).toBeLessThan(before[10]);
+      expect(after.marks.slice(-10)).toEqual(before.slice(-10));
+      await press('#trace-back');
+      return;
+    }
+    await expect(f.locator('.model-stage')).toHaveAttribute('data-three-ready','true',{timeout:15000});
+    if (id === 'ev-circuit') {
+      const arrows = f.locator('#energy-arrows');
+      await press('#quick-drive');
+      await expect(arrows).toBeVisible();
+      await press('#brake');
+      await expect(arrows).toHaveAttribute('transform', /scale\(-1/);
+      await press('#park');
+      await expect(arrows).toBeHidden();
+    } else if (id === 'tv-circuit') {
+      await press('#light-test');
+      await expect(f.locator('#display-scene')).toBeHidden();
+      await expect(f.locator('.first-action [data-listen]')).toBeEnabled();
+      await press('#sound-test');
+      await expect(f.locator('.first-action [data-listen]')).toBeDisabled();
+      await press('#tv-reset');
+      await expect(f.locator('#display-scene')).toBeVisible();
+    } else if (id === 'fridge-cooling') {
+      const start = (await f.locator('#inside-temp').textContent())!;
+      await press('#door-test');
+      await expect(f.locator('#inside-temp')).toHaveText(start);
+      await press('#ten-minutes');
+      await expect(f.locator('.first-result')).toContainText(/关门 .*°C，开门 .*°C/);
+      await expect(f.locator('#inside-temp')).not.toHaveText(start);
+      await press('#fridge-reset');
+      await expect(f.locator('#inside-temp')).toHaveText(start);
+    } else if (id === 'toilet-and-water') {
+      await press('#half-test');
+      await expect(f.locator('#remaining-water')).toHaveText('3.0 升');
+      await press('#refill-test');
+      await expect(f.locator('#inflow')).toHaveAttribute('visibility','visible');
+      await press('#refill-test');
+      await expect(f.locator('#inflow')).toHaveAttribute('visibility','hidden');
+      await press('#full-test');
+      await expect(f.locator('#remaining-water')).toHaveText('0.0 升');
+    } else {
+      for (const phase of ['进水','摔打洗涤','排水','高速甩干','洗完了']) {
+        await press('#wash-next');
+        await expect(f.locator('#wash-phase')).toHaveText(phase);
+      }
+      await expect(f.locator('.first-action [data-reading="water"]')).toHaveText('0%');
+      await expect(f.locator('.first-action [data-reading="moisture"]')).not.toHaveText('0%');
+      await press('#wash-reset');
+      await expect(f.locator('#wash-phase')).toHaveText('待命');
+    }
+  });
+}

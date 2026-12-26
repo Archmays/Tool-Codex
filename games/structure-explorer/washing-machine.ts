@@ -12,7 +12,7 @@ type Question = typeof WASHING_QUIZ_QUESTIONS[number]['id'];
 type Fault = Extract<WashingAction, {type:'fault'}>['fault'];
 type Diagram = 'pressure' | 'spin';
 
-const modes = ['拆开洗衣机看', '走一遍洗净与甩干', '测水位与甩干的秘密', '洗衣机小故障侦探'];
+const modes = ['拆看滚筒','洗衣过程','水位甩干','排查故障'];
 const views: Record<WashingView, string> = {
   overview: '全景', 'drum-closeup': '内筒近景', 'air-tube-side': '气压管侧面', 'base-pump': '底部与排水泵',
 };
@@ -31,7 +31,7 @@ const safety = '运行中、内筒还在转或里面有水时，别硬扳门把�
 
 const root = document.querySelector<HTMLElement>('.wm-page')!;
 const poster = root.querySelector<HTMLElement>('.stage-poster')!;
-const { $, $$, setText, pressed } = benchElements(root);
+const { $, $$, setText, text, pressed } = benchElements(root);
 const choice = (key: string, value: string | number, name: string) =>
   `<button type="button" data-${key}="${value}" aria-pressed="false">${name}</button>`;
 const command = (action: string, name: string) =>
@@ -47,11 +47,28 @@ const readings = () => `<dl class="wm-readings" aria-label="洗衣机实时读�
 const meter = `<label class="wm-meter"><span>衣物含水量</span><strong data-reading="moisture"></strong><progress max="100" value="0"></progress></label>`;
 
 root.innerHTML = `
-<header><h1>洗衣机怎样自己进水、洗净又甩干？</h1><p>看一看内筒，再启动模型，追踪水怎样进来、又怎样被甩出去。</p></header>
+<header><h1>洗衣机排完水，为什么还要甩？</h1></header>
 <div class="wm-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name, index) =>
-  `<button type="button" id="wm-tab-${index + 1}" role="tab" aria-controls="wm-panel-${index + 1}" data-mode="${index + 1}">${index + 1} ${name}</button>`).join('')}</div>
-${panel(1, 'wm-layout')}
-  <div id="overview-slot"></div>
+  `<button type="button" id="wm-tab-${index + 1}" role="tab" aria-controls="wm-panel-${index + 1}" data-mode="${index + 1}">${name}</button>`).join('')}</div>
+${panel(1, 'wm-layout first-look')}
+  <section class="wm-card first-action" aria-labelledby="experiment-title">
+    <h2 id="experiment-title">看筒里的水，再看衣服里的水</h2>
+    <svg class="experiment-picture" viewBox="0 0 300 92" aria-hidden="true">
+      <defs><clipPath id="inner-drum"><circle cx="54" cy="46" r="37"/></clipPath></defs>
+      <circle cx="54" cy="46" r="39" fill="#ecf6fa" stroke="#637e93" stroke-width="5"/>
+      <g clip-path="url(#inner-drum)">
+        <rect id="wash-level" x="15" width="78" height="80" fill="#61c7ef"/>
+        <path id="shirt" d="M45 26q9 12 18 0l15 10-6 11-6-3v22H42V44l-6 3-6-11z" fill="#ffb94c" stroke="#ad520d" stroke-width="2"/>
+      </g>
+      <path id="spray" d="M13 20l-6-5m3 30H3m10 27-6 5m88-57 6-5m-3 30h7M95 72l6 5" stroke="#1687b9" stroke-width="4" stroke-linecap="round"/>
+      <g text-anchor="start"><text x="123" y="22" id="wash-phase"></text>
+      <text x="123" y="51">筒内水位</text><text x="123" y="79">衣服含水</text></g>
+      <text x="262" y="51" data-reading="water"></text><text x="262" y="79" data-reading="moisture"></text>
+    </svg>
+    <div class="first-buttons"><button type="button" id="wash-next"></button><button type="button" id="wash-reset">重新开始</button></div>
+    <p class="first-result" role="status"></p>
+  </section>
+  <div class="first-scene" id="overview-slot"></div>
   <aside class="wm-card wm-aside"><h2 id="part-title"></h2><p id="part-explanation"></p><div id="part-materials" class="wm-materials"></div>
     ${readings()}<div class="wm-options" id="temperature-choices" role="group" aria-label="选择水温">${choice('temperature','20','常温 20°C')}${choice('temperature','40','温水 40°C')}</div>
     <p class="wm-safety">${safety}</p>
@@ -251,6 +268,22 @@ function renderQuiz() {
 function render() {
   bench.sync(selectedPart, shellReveal, mode);
   const s = deriveWashingSnapshot(machine);
+  const phase=s.cycleStage;
+  const blocked=!s.canAdvance&&!s.canStart;
+  const done=phase==='ready'&&s.clothesMoisturePct>0;
+  const steps={
+    ready:['启动进水',done?'水从小孔飞出，衣服还有点湿，需要晾干。':'先让水流进筒里，看看衣服会吸进多少水。'],
+    filling:['看翻滚','水位升高，衣服也开始吸水。'],
+    washing:['看排水','内筒把衣服带高再摔下，水浸透了衣服。'],
+    draining:['看甩干','排水泵在抽水。筒里水少了，衣服里的水也少了吗？'],
+    spinning:['看结果','内筒转得快，水穿过小孔飞出去，衣服留在筒里。'],
+  };
+  text('#wash-phase',done?'洗完了':stages[s.stage]);
+  text('#wash-next',blocked?'恢复模型':steps[phase][0]);
+  text('.first-result',blocked?'机器停下了。恢复模型，再试一次。':steps[phase][1]);
+  $('#wash-level').setAttribute('y',String(84-s.waterLevelPct*.76));
+  $('#shirt').setAttribute('transform',phase==='spinning'?'rotate(120 54 46) translate(0 -12)':phase==='washing'?'rotate(-50 54 46)':'translate(0 10)');
+  $('#spray').setAttribute('visibility',s.spinActive?'visible':'hidden');
   const report = {
     stage: stages[s.stage], water: `${s.waterLevelPct.toFixed(0)}%`, pressure: `${s.airTubePressureKpa.toFixed(2)} kPa`,
     rpm: `${s.drumRpm} rpm`, lock: s.doorLocked ? '已锁' : '可开', power: `${s.powerWatts} W`,
@@ -323,7 +356,17 @@ root.addEventListener('click', event=>{
     changeMode(Number(data.mode) as Mode);
     return;
   }
-  if (data.cameraView) cameraView = data.cameraView as WashingView;
+  if (target.id==='wash-next'||target.id==='wash-reset') {
+    const s=deriveWashingSnapshot(machine);
+    if(target.id==='wash-reset'||(!s.canAdvance&&!s.canStart)) update({type:'restore'});
+    else {
+      if(s.canStart) update({type:'start'});
+      // Stop between stages so the two water readings can be compared at leisure.
+      else for(let time=0;time<60&&machine.cycleStage===s.cycleStage;time++) update({type:'step',seconds:1});
+      if(machine.cycleStage!=='ready') update({type:'step',seconds:2});
+    }
+    cameraView=machine.cycleStage==='draining'?'base-pump':'overview';
+  } else if (data.cameraView) cameraView = data.cameraView as WashingView;
   else if (data.reveal) shellReveal = Number(data.reveal);
   else if (data.part) bench.pick(data.part as WashingPartId, target, true);
   else if (data.temperature && deriveWashingSnapshot(machine).washTempC !== Number(data.temperature)) update({type:'toggle',field:'warmWash'});
@@ -359,7 +402,7 @@ root.addEventListener('click', event=>{
 });
 
 const roving = [
-  rovingGroup($('.wm-tabs'), {items:'button', columns:()=>innerWidth <= 540 ? 2 : 4}),
+  rovingGroup($('.wm-tabs'), {items:'button', columns:()=>4}),
   rovingGroup($('.wm-views'), {items:'button', columns:()=>4}),
   rovingGroup($('.wm-fault-switches'), {items:'button', columns:()=>2}),
   ...$$('.wm-shell,.wm-parts,.wm-flow-actions,#temperature-choices,#diagram-choices,#question-choices,[data-quiz-panel] .wm-options')

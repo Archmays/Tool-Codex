@@ -109,16 +109,19 @@ const microIllustration = `
 </g>`;
 
 $('.page').innerHTML = `
-<header><h1>没有墨水，铅笔怎样留下黑线？</h1><p class="intro">拆开铅笔，找找它的材料从哪来，再动手写一写、擦一擦。</p></header>
-<nav class="tabs" aria-label="选择演示"><button class="selected" data-mode="0" aria-pressed="true">1 拆开看</button><button data-mode="1" tabindex="-1" aria-pressed="false">2 材料从哪来</button><button data-mode="2" tabindex="-1" aria-pressed="false">3 比一比</button><button data-mode="3" tabindex="-1" aria-pressed="false">4 擦一擦</button></nav>
+<header><h1>没有墨水，铅笔怎样留下黑线？</h1></header>
+<nav class="tabs" aria-label="选择演示"><button class="selected" data-mode="0" aria-pressed="true">拆开看</button><button data-mode="1" tabindex="-1" aria-pressed="false">材料来源</button><button data-mode="2" tabindex="-1" aria-pressed="false">写一写</button><button data-mode="3" tabindex="-1" aria-pressed="false">擦一擦</button></nav>
 <p id="question" class="question">点“拆开铅笔”，找找从笔尖一直通到笔尾的笔芯。</p>
 <div id="exploration-grid" class="grid"><section aria-label="铅笔探索台"><div class="card iso-plate">
 <div class="figure-head"><span id="scene-title">结构观察台</span><button id="expand-view" aria-label="大图观察">大图</button></div>
 <div id="view-buttons" data-for="0" class="control-row" role="group" aria-label="观察视图">${Object.entries(views).map(([id, name]) => `<button data-view="${id}" aria-pressed="${id === 'assembled'}">${name}</button>`).join('')}</div>
 <div id="stage-home"><div id="stage" class="iso-stage" tabindex="0" role="group" aria-label="铅笔操作区。书写和擦除模式左右键移动，起点键回到起点，终点键到终点。结构中拖动旋转，右键或双指拖动平移，滚轮或双指缩放。方向键旋转，加减键缩放，起点键复位，终点键拆开。"><div id="structure"><div id="three-host"><div id="part-labels" aria-hidden="true"></div></div><p id="cut-caption" class="cut-caption" hidden></p><p id="three-error" role="status" hidden>三维画面暂时不可用，请重新载入页面。</p></div>
 <div id="contact" hidden><svg id="paper-scene" viewBox="0 0 760 430" role="img" aria-label="铅笔或橡皮沿纸面移动，保留笔迹与橡皮屑。"><defs><pattern id="paper-texture" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M1 5l6 -1m4 6l5 -2" stroke="#bcb9aa" opacity=".17" stroke-width=".7"/></pattern></defs><path d="M48 58H712V367H48Z" fill="#fdfcf7" stroke="#c5c8ba" stroke-width="2"/><path d="M48 58H712V367H48Z" fill="url(#paper-texture)"/><g id="marks"></g><g id="crumbs"></g>${paperTools}</svg></div></div></div>
+<div id="trace-actions" class="control-row" hidden>
+  <button id="trace-draw">再画一笔</button><button id="trace-rub">擦掉一半</button><button id="trace-back">回看笔芯</button>
+</div>
 <div data-for="3" hidden><button id="seed">先画一条线</button></div><div class="control-row"><label id="position-label" for="position">移动工具 <input id="position" type="range" min="0" max="100" value="0"></label><button id="auto" aria-pressed="false">自动演示</button><button id="reset">换一张纸</button></div><div id="lens-home"><div id="lens-tools"><button id="zoom-out" aria-label="缩小">−</button><output id="zoom-readout">1×</output><button id="zoom-in" aria-label="放大">+</button><button id="view-reset" data-home aria-label="视图复位">↺</button><button id="toggle-labels" aria-pressed="false">显示标签</button></div></div>
-<div class="control-row explode-controls" data-for="0"><button id="boom">拆开铅笔</button><button id="return-parts" hidden>返回原位观察</button><label for="explode-slider">拆开程度 <input id="explode-slider" type="range" min="0" max="100" value="0"><output for="explode-slider" id="explode-readout">0%</output></label></div>
+<div class="control-row explode-controls" data-for="0"><div class="pencil-actions"><button id="boom">拆开铅笔</button><button id="find-core">找笔芯</button><button id="make-mark">画一笔</button></div><button id="return-parts" hidden>返回原位观察</button><label for="explode-slider">拆开程度 <input id="explode-slider" type="range" min="0" max="100" value="0"><output for="explode-slider" id="explode-readout">0%</output></label></div>
 <div class="figure-foot"><span id="hint">拖动观察，点“拆开铅笔”看里面。</span><span id="readout">完整铅笔 · 可自由旋转</span></div></div>
 <div class="controls"><div id="part-tray" data-for="0" class="part-tray" role="group" aria-label="选择一个部件观察">
 ${chips.map(([id, label]) => `<button data-inspect-part="${id}" tabindex="${id === 'all' ? 0 : -1}" aria-pressed="${id === 'all'}">${id === 'all' ? '' : swatch(materials[pencilParts[id].materialIds[0]].swatchColor)}<span>${label}</span></button>`).join('')}
@@ -252,7 +255,13 @@ function renderLabels(points, referenceBottom) {
     return;
   }
   const used = [];
+  const priority = part === 'all' ? 'core' : part;
+  const compact = view==='exploded' && layer.clientHeight<230;
   for (const label of labels.values()) {
+    if (compact && label.id!==priority) {
+      label.anchor.hidden = true;
+      continue;
+    }
     const { id, x, y, halfWidth, halfHeight } = label;
     const direction = id.endsWith('upper') ? -1 : 1;
     const left = clamp(x, labelInset + halfWidth, width - labelInset - halfWidth);
@@ -271,6 +280,10 @@ function renderLabels(points, referenceBottom) {
       const alternate = initialTop - direction * offset;
       if (preferred >= minTop && preferred <= maxTop && !overlaps(preferred)) top = preferred;
       else if (alternate >= minTop && alternate <= maxTop && !overlaps(alternate)) top = alternate;
+    }
+    if (overlaps(top)) {
+      label.anchor.hidden = true;
+      continue;
     }
     used.push({ left, top, halfWidth, halfHeight });
     positionLabel(label, left, top);
@@ -292,6 +305,8 @@ function structureChanged(s) {
   $('#zoom-readout').textContent = `${zoom.toFixed(1).replace('.0', '')}×`;
   $('#zoom-in').disabled = zoom >= 3.5;
   $('#zoom-out').disabled = zoom <= .65;
+  if (mode===STRUCTURE) $('#question').textContent = part==='core' ? '两片木壳夹着笔芯。画一笔，看看笔芯留下了什么。' :
+    s.exploded ? '木壳中间细细的黑棒就是笔芯。点它看看。' : '点“拆开铅笔”，找找从笔尖一直通到笔尾的笔芯。';
   $('#boom').textContent = s.exploded ? '合起来' : '拆开铅笔';
   $('#return-parts').hidden = !s.inspecting;
   $$('#view-buttons [data-view]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.view === view)));
@@ -415,6 +430,10 @@ function update(){
   if(mode===ORIGINS)return;
   $('#structure').hidden=mode!==STRUCTURE;$('#structure-key').hidden=mode!==STRUCTURE;$('#contact').hidden=mode===STRUCTURE;$('#zoom-card').hidden=mode===STRUCTURE;
   $('#seed').classList.toggle('empty-paper', mode===ERASING && !marks.some(value=>value>0));
+  $('#trace-actions').hidden=mode===STRUCTURE;
+  const leftHasInk=marks.some((value,i)=>i<marks.length/2 && value>.001);
+  $('#trace-rub').disabled=!leftHasInk;
+  $('#trace-draw').textContent=marks.some(value=>value>0)?'再画一笔':'画一笔';
   $('#position-label').hidden=mode===STRUCTURE;$('#reset').hidden=mode===STRUCTURE;
   $('#tool-pencil').style.display=mode===WRITING?'':'none';$('#tool-eraser').style.display=mode===ERASING?'':'none';
   const p=pathAt(pos);$('#tool-pencil').setAttribute('transform',`translate(${p[0]},${p[1]}) rotate(-18)`);$('#tool-eraser').setAttribute('transform',`translate(${p[0]},${p[1]})`);
@@ -467,6 +486,30 @@ $('#exploration-grid').addEventListener('click', e => {
 });
 function toggleExplosion() { structure.setExplodeAmount(explosionActive ? 0 : 1, true); }
 $('#boom').addEventListener('click', toggleExplosion);
+function revealCore() {
+  structure.setView('exploded');
+  focusPiece('core');
+}
+$('#find-core').addEventListener('click', revealCore);
+$('#trace-back').addEventListener('click', () => {
+  setMode(STRUCTURE);
+  revealCore();
+  $('#make-mark').focus({preventScroll:true});
+});
+function traceStroke(erase) {
+  setMode(erase ? ERASING : WRITING);
+  // Keep the right half as a reference on the same sheet.
+  const end = erase ? .5 : 1;
+  touch(0, end);
+  pos = target = lastPos = end;
+  update();
+  $('#question').textContent = erase ? '左边变浅了。橡皮把石墨颗粒裹进了橡皮屑里。' : '笔芯里的石墨颗粒留在纸上。试着擦掉一半。';
+  $('#status').textContent = erase ? '对照左右两段线，看看哪一段旁边有橡皮屑。' : '再画一笔，看看线会不会变深。';
+  $(erase ? '#trace-draw' : '#trace-rub').focus({preventScroll:true});
+}
+$('#make-mark').addEventListener('click', () => traceStroke(false));
+$('#trace-draw').addEventListener('click', () => traceStroke(false));
+$('#trace-rub').addEventListener('click', () => traceStroke(true));
 $('#explode-slider').addEventListener('input', e => structure.setExplodeAmount(Number(e.target.value) / 100));
 $$('#view-buttons [data-view]').forEach(button => button.addEventListener('click', () => structure.setView(button.dataset.view)));
 $('#toggle-labels').addEventListener('click', () => { labelPreference = !showLabels; structure.refresh(); });
@@ -503,8 +546,8 @@ $('#position').addEventListener('input', e => {
   run();
 });
 $('#pressure').addEventListener('change',e=>{take();pressure=Number(e.target.value);update();});$('#grade').addEventListener('change',e=>{take();grade=e.target.value;renderRatio();update();});$('#paper').addEventListener('change',e=>{take();paper=e.target.value;update();});
-$('#reset').addEventListener('click',()=>{take();marks.fill(0);crumbs=[];pos=target=lastPos=0;localRemoved=0;processStep=0;$('#status').textContent='自由试写区换好新纸了，比较结果仍然保留。';update();});
-$('#seed').addEventListener('click',()=>{take();marks.fill(0);deposit(marks,0,1,{grade:'HB',pressure:1,paper:'ordinary'});crumbs=[];pos=target=lastPos=0;processStep=0;localRemoved=0;$('#status').textContent='有一条笔迹了，试着擦一擦。';update();});
+$('#reset').addEventListener('click',()=>{take();$('#question').textContent='换好新纸了。试着画一笔，再擦掉一半。';marks.fill(0);crumbs=[];pos=target=lastPos=0;localRemoved=0;processStep=0;$('#status').textContent='自由试写区换好新纸了，比较结果仍然保留。';update();});
+$('#seed').addEventListener('click',()=>{take();$('#question').textContent='擦过以后，黑色去了哪里？';marks.fill(0);deposit(marks,0,1,{grade:'HB',pressure:1,paper:'ordinary'});crumbs=[];pos=target=lastPos=0;processStep=0;localRemoved=0;$('#status').textContent='有一条笔迹了，试着擦一擦。';update();});
 $('#auto').addEventListener('click',()=>{if(still.matches){take();const next=pos>.95?0:1;touch(pos,next);pos=target=lastPos=next;update();return;}else{auto=!auto;clock=0;if(!auto)target=pos;else if(!visible)stage.scrollIntoView({block:'center'});}update();run();});
 for(const [id,factor]of [['zoom-in',1.5],['zoom-out',1/1.5]])$('#'+id).addEventListener('click',()=>{suspend();if(mode===STRUCTURE)structure.zoom(factor);else{zoom=Math.max(1,Math.min(6,zoom*factor));renderView();}});
 for(const [id,x,y]of [['pan-left',-1,0],['pan-right',1,0],['pan-up',0,-1],['pan-down',0,1]])$('#'+id).addEventListener('click',()=>{suspend();if(mode===STRUCTURE){structure.pan(x*.08,y*.08);return;}const b=baseBox();center[0]+=x*b[2]/zoom*.18;center[1]+=y*b[3]/zoom*.18;renderView();});

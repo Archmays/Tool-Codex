@@ -10,7 +10,7 @@ import type { mountToilet3d, ToiletPartId, ToiletSceneState } from './toilet-and
 type Mode=1|2|3|4;
 type View=ToiletSceneState['cameraView'];
 type Question=typeof TOILET_QUIZ_QUESTIONS[number]['id'];
-const modes=['拆开马桶看','按一次半冲或全冲','不用电的两大秘密','马桶小故障侦探'];
+const modes = ['拆看水箱','冲水过程','浮球弯管','排查故障'];
 const views:Record<View,string>={overview:'全景','tank-closeup':'水箱近景','bowl-siphon':'便盆与弯道','valve-closeup':'墙角进水阀'};
 const faults=[
   {field:'overflowFault',set:'卡住浮球',clear:'放开浮球',normal:false},
@@ -33,10 +33,25 @@ const readings=()=>`<dl class="tw-readings" aria-live="polite">
   <div><dt>S 弯虹吸</dt><dd data-reading="siphon"></dd></div><div><dt>整机用电</dt><dd data-reading="power"></dd></div>
 </dl>`;
 root.innerHTML=`
-<header><h1>抽水马桶不用电怎么冲干净？</h1><p>按一次冲水，顺着水箱和弯管，看看水从哪里来、往哪里去。</p></header>
-<div class="tw-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="tw-tab-${i+1}" role="tab" aria-controls="tw-panel-${i+1}" data-mode="${i+1}">${i+1} ${name}</button>`).join('')}</div>
-${panel(1,'tw-layout')}
-  <div id="overview-slot"></div>
+<header><h1>水箱装满了，谁让水停下来？</h1></header>
+<div class="tw-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="tw-tab-${i+1}" role="tab" aria-controls="tw-panel-${i+1}" data-mode="${i+1}">${name}</button>`).join('')}</div>
+${panel(1,'tw-layout first-look')}
+  <section class="tw-card first-action" aria-labelledby="experiment-title">
+    <h2 id="experiment-title">冲一次，盯住黄色浮球</h2>
+    <svg class="experiment-picture" viewBox="0 0 300 92" aria-hidden="true">
+      <path d="M14 6v78h158V6" fill="#eaf4f9" stroke="#637f94" stroke-width="4"/>
+      <rect x="16" width="154" fill="#74cff7" id="tank-level"/>
+      <path d="M1 12h35v13" fill="none" stroke="#366281" stroke-width="8"/>
+      <path d="M36 24v52" stroke-dasharray="6 3" stroke="#0274bc" stroke-width="5" id="inflow"/>
+      <line id="lever-arm" x1="36" y1="16" x2="132" stroke="#366281" stroke-width="4"/>
+      <circle cx="36" cy="16" r="5" fill="#193951"/>
+      <circle cx="132" r="10" fill="#ffcf45" stroke="#a9650a" stroke-width="2" id="tank-float"/>
+      <text x="234" y="25">水箱剩余</text><text x="234" y="51" id="remaining-water"></text><text x="234" y="78" id="inlet-state"></text>
+    </svg>
+    <div class="first-buttons"><button type="button" id="half-test">半冲</button><button type="button" id="full-test">全冲</button><button type="button" id="refill-test"></button></div>
+    <p class="first-result" role="status"></p>
+  </section>
+  <div class="first-scene" id="overview-slot"></div>
   <aside class="tw-card tw-aside"><h2 id="part-title"></h2><p id="part-explanation"></p><div id="part-materials" class="tw-materials"></div>
     ${readings()}<div class="tw-options"><button type="button" id="valve-toggle" aria-pressed="false">关掉模型角阀</button></div>
     <p class="tw-safety">${safety}</p>
@@ -213,6 +228,27 @@ function renderQuiz(){
 function render(){
   bench.sync(selectedPart, shellReveal, mode);
   const s=deriveToiletSnapshot(circuit);
+  const surface=82-60*s.floatFraction;
+  $('#tank-level').setAttribute('y',String(surface));
+  $('#tank-level').setAttribute('height',String(82-surface));
+  const floatY=Math.min(surface-4,72);
+  const floatX=36+Math.sqrt(96**2-(floatY-16)**2);
+  $('#lever-arm').setAttribute('x2',String(floatX));
+  $('#lever-arm').setAttribute('y2',String(floatY));
+  $('#tank-float').setAttribute('cx',String(floatX));
+  $('#tank-float').setAttribute('cy',String(floatY));
+  $('#inflow').setAttribute('visibility',s.inletOpen?'visible':'hidden');
+  text('#remaining-water',s.tankWaterL.toFixed(1)+' 升');
+  text('#inlet-state',s.inletOpen?'正在进水':'进水停止');
+  const fault=!s.valveOpen||s.overflowFault||s.clogged||s.flapLeak;
+  const full=s.floatFraction===1 && s.phase==='ready';
+  for(const button of root.querySelectorAll<HTMLButtonElement>('#half-test,#full-test')) button.disabled=!full||fault;
+  $('#refill-test').classList.toggle('continue-refill',!full||fault);
+  text('#refill-test',fault?'复原':full?'已装满':s.inletOpen?'看水停下':'看补水');
+  $<HTMLButtonElement>('#refill-test').disabled=full&&!fault;
+  text('.first-result',fault?'水路有故障。点复原，再观察浮球。':
+    full?'水托起浮球，杠杆关住进水阀。半冲和全冲，哪次浮球落得更低？':
+    s.inletOpen?'进水阀打开了。水面升高，浮球也跟着升高。':'水流进便盆，浮球跟着水面落下。接着看水箱怎样补水。');
   const report={
     tank:`${s.tankWaterL.toFixed(1)} L`,
     seal:s.odorSealed?'稳妥':'暂未形成',
@@ -286,7 +322,20 @@ root.addEventListener('click',event=>{
   if(!target) return;
   const data=target.dataset;
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
-  if(data.cameraView) cameraView=data.cameraView as View;
+  if(target.closest('.first-buttons')) {
+    cameraView='tank-closeup';
+    const s=deriveToiletSnapshot(circuit);
+    if(target.id!=='refill-test'){
+      update({type:'flush',mode:target.id==='half-test'?'half':'full'});
+      update({type:'step',seconds:2});
+      $<HTMLButtonElement>('#refill-test').disabled=false;
+      $('#refill-test').focus({preventScroll:true});
+    } else if(!s.valveOpen||s.overflowFault||s.clogged||s.flapLeak) update({type:'restore'});
+    else update({type:'step',seconds:s.inletOpen?20:3});
+    render();
+    if($<HTMLButtonElement>('#refill-test').disabled) $('#half-test').focus({preventScroll:true});
+    return;
+  } else if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.reveal) shellReveal=Number(data.reveal);
   else if(data.part) bench.pick(data.part as ToiletPartId, target, true);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
@@ -309,7 +358,7 @@ root.addEventListener('click',event=>{
 });
 
 const roving=[
-  rovingGroup($('.tw-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.tw-tabs'),{items:'button',columns:()=>4}),
   rovingGroup($('.tw-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.tw-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.tw-shell,.tw-parts,.tw-flow-actions,#diagram-choices,#question-choices,[data-quiz-panel] .tw-options')

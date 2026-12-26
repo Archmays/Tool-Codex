@@ -437,3 +437,24 @@ main .first-look {
   [data-short-view] .first-action .first-result { font-size:14px; margin:4px 0; padding:4px 8px; }
   [data-short-view] .first-action h2 { font-size:16px; }
 }
+
+.first-action .experiment-picture {
+  display:block;
+  width:100%;
+  height:clamp(86px,9vw,112px);
+  margin:10px auto;
+  fill:var(--ed-heading);
+  font-size:16px;
+  font-weight:650;
+  text-anchor:middle;
+}
+.experiment-picture + .first-buttons button:first-child:not(:disabled),
+.experiment-picture + .first-buttons .continue-refill {
+  background:var(--ed-accent);
+  color:var(--ed-accent-ink);
+}
+.experiment-picture + .first-buttons:has([aria-pressed="true"]) button[aria-pressed="false"] {
+  background:var(--ed-surface);
+  color:var(--ed-heading);
+}
+[data-short-view] .first-action .experiment-picture { height:74px; margin:2px auto; }

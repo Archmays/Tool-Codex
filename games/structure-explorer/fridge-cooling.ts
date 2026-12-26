@@ -10,7 +10,7 @@ import type { mountFridge3d, FridgePartId, FridgeSceneState } from './fridge-coo
 type Mode=1|2|3|4;
 type View=FridgeSceneState['cameraView'];
 type Question=typeof FRIDGE_QUIZ_QUESTIONS[number]['id'];
-const modes=['拆开冰箱看','摸一摸冷和热','四步搬热循环图','冰箱小故障侦探'];
+const modes = ['拆看冰箱','比比冷热','搬热循环','排查故障'];
 const views:Record<View,string>={overview:'全景','compressor-closeup':'压缩机近景','interior-feel':'箱内分区','rear-coil':'后背散热'};
 const faults=[
   {field:'doorClosed',set:'没关严冰箱门',clear:'把冰箱门关好',normal:true},
@@ -36,10 +36,24 @@ const ledgerReadings=()=>`<dl class="fr-heat-values">
   <div><dt>箱内吸热</dt><dd data-reading="moved"></dd></div><div><dt>压缩机做功</dt><dd data-reading="work"></dd></div><div><dt>后背排热</dt><dd data-reading="rejected"></dd></div>
 </dl>`;
 root.innerHTML=`
-<header><h1>冰箱怎么把热量搬到外面？</h1><p>沿着管路找一找，箱里的热量从哪儿出去。</p></header>
-<div class="fr-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="fr-tab-${i+1}" role="tab" aria-controls="fr-panel-${i+1}" data-mode="${i+1}">${i+1} ${name}</button>`).join('')}</div>
-${panel(1,'fr-layout')}
-  <div id="overview-slot"></div>
+<header><h1>冰箱里面冷，背后为什么热？</h1></header>
+<div class="fr-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="fr-tab-${i+1}" role="tab" aria-controls="fr-panel-${i+1}" data-mode="${i+1}">${name}</button>`).join('')}</div>
+${panel(1,'fr-layout first-look')}
+  <section class="fr-card first-action" aria-labelledby="experiment-title">
+    <h2 id="experiment-title">门没关好，十分钟后会怎样？</h2>
+    <svg class="experiment-picture" viewBox="0 0 300 92" aria-hidden="true">
+      <rect x="20" y="6" width="108" height="80" rx="9" fill="#d8f3ff"/>
+      <path id="cold-door" d="M23 10v72" stroke="#2285ad" stroke-width="6" stroke-linecap="round"/>
+      <g id="heat-in" fill="#d55316"><path d="M0 43h20v-6l12 10-12 10v-6H0z"/></g>
+      <g fill="#16547d"><text x="77" y="36" id="door-state"></text><text x="77" y="64" id="inside-temp"></text></g>
+      <g id="heat-transfer" fill="#d56118"><path d="M135 43h25v-7l13 11-13 11v-7h-25z"/></g>
+      <rect x="180" y="6" width="116" height="80" rx="9" fill="#ffe6ce"/>
+      <g fill="#913810"><text x="238" y="36">背后散热管</text><text x="238" y="64" id="coil-temp"></text></g>
+    </svg>
+    <div class="first-buttons"><button type="button" id="door-test"></button><button type="button" id="ten-minutes">过10分钟</button><button type="button" id="fridge-reset">回到起点</button></div>
+    <p class="first-result" role="status"></p>
+  </section>
+  <div class="first-scene" id="overview-slot"></div>
   <aside class="fr-card fr-aside">
     <h2 id="part-title"></h2><p id="part-explanation"></p><div id="part-materials" class="fr-materials"></div>
     ${readings()}
@@ -123,6 +137,7 @@ const bench = setupBench(host, poster, fridgeParts, views, [
 root.removeAttribute('aria-busy');
 
 let circuit=createFridgeState();
+let comparison='';
 let mode:Mode=1;
 let cameraView:View='overview';
 let shellReveal=65;
@@ -217,6 +232,16 @@ let displayedPart:FridgePartId|undefined;
 function render() {
   bench.sync(selectedPart, shellReveal, mode);
   const s=deriveFridgeSnapshot(circuit);
+  text('#inside-temp',degrees(s.fridgeTempC));
+  text('#coil-temp',degrees(s.rearCoilTempC));
+  text('#door-state',s.doorClosed?'门已关好':'门开着');
+  text('#door-test',s.doorClosed?'打开门':'关好门');
+  $('#cold-door').setAttribute('transform',s.doorClosed?'':'rotate(15 23 10)');
+  $('#heat-in').setAttribute('visibility',s.doorClosed?'hidden':'visible');
+  $('#heat-transfer').setAttribute('visibility',s.coolingActive?'visible':'hidden');
+  text('.first-result',comparison || (!s.plugged?'电源已断开。点回到起点，再比较开门和关门。':
+    !s.doorClosed?'门一开，屋里的热就往里跑。过十分钟，比比开门和关门的温度。':
+    s.coolingActive?'冰箱把里面的热搬到背后。打开门，看看热还会从哪儿来。':'已经足够冷，压缩机暂停搬热。'));
   const report={
     fridge:degrees(s.fridgeTempC),freezer:degrees(s.freezerTempC),rear:degrees(s.rearCoilTempC),power:watts(s.powerWatts),
     moved:watts(s.heatMovedW),work:watts(s.compressorWorkW),rejected:watts(s.rearRejectedW),
@@ -284,6 +309,7 @@ function changeMode(next:Mode) {
 }
 
 function update(action:FridgeAction) {
+  comparison='';
   circuit=applyFridgeAction(circuit,action);
 }
 root.addEventListener('click',event=>{
@@ -292,15 +318,25 @@ root.addEventListener('click',event=>{
   if(!target) return;
   const data=target.dataset;
   if(data.mode){changeMode(Number(data.mode) as Mode);return;}
-  if(data.cameraView) cameraView=data.cameraView as View;
+  if(target.id==='ten-minutes') {
+    const other=applyFridgeAction(circuit,{type:'toggle',field:'doorClosed'});
+    const alternate=applyFridgeAction(other,{type:'step',seconds:600});
+    update({type:'step',seconds:600});
+    const [closed,open]=circuit.doorClosed?[circuit,alternate]:[alternate,circuit];
+    comparison=`同一温度起步，10 分钟后关门 ${degrees(closed.fridgeTempC)}，开门 ${degrees(open.fridgeTempC)}。开门时热会跑进来。`;
+  } else if(target.id==='fridge-reset') {
+    comparison='';
+    circuit=createFridgeState();
+    cameraView='overview';
+  } else if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.reveal) shellReveal=Number(data.reveal);
   else if(data.part) bench.pick(data.part as FridgePartId, target, true);
   else if(data.diagram) diagram=data.diagram as typeof diagram;
   else if(data.question) question=Number(data.question) as Question;
   else if(data.answer) answers[question]=data.answer;
   else if(data.level) update({type:'set-level',level:Number(data.level) as 1|2|3});
-  else if(data.fault) {
-    const field=data.fault as typeof faults[number]['field'];
+  else if(data.fault || target.id==='door-test') {
+    const field=(data.fault ?? 'doorClosed') as typeof faults[number]['field'];
     update({type:'toggle',field});
     if(field==='doorClosed') {
       cameraView='overview';
@@ -320,7 +356,7 @@ root.addEventListener('click',event=>{
 });
 
 const roving=[
-  rovingGroup($('.fr-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.fr-tabs'),{items:'button',columns:()=>4}),
   rovingGroup($('.fr-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.fr-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.fr-shell,.fr-parts,#level-choices,#diagram-choices,#question-choices,[data-quiz-panel] .fr-options')

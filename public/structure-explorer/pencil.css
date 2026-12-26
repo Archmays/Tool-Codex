@@ -163,7 +163,6 @@ dialog header button{flex-shrink:0;white-space:nowrap;font-size:16px}
 #lens-tools button { min-width:44px; min-height:44px; padding:5px; font-size:15px; border-radius:9px; }
 #zoom-readout { min-width:46px; text-align:center; font-variant-numeric:tabular-nums; }
 @media(max-width:540px) {
-  .page .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .page .intro { display:none; }
   .page .question { font-size:14px; }
 }
@@ -174,4 +173,38 @@ dialog header button{flex-shrink:0;white-space:nowrap;font-size:16px}
 #lens-tools.model-hud #toggle-labels[aria-pressed=true] { background:#e3ecdf; }
 @media(max-width:760px), (max-height:480px), (pointer:coarse) and (max-width:900px) {
   .page #three-host { height:clamp(240px,calc(var(--outer-height,100dvh) * .4),330px); }
+}
+
+.page .tabs { grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:6px; }
+.page .tabs button { padding-inline:2px; }
+.page .question { margin-block:4px; font-size:clamp(15px,1.25vw,18px); }
+.page .iso-plate { display:flex; flex-direction:column; }
+.page .iso-plate > .figure-head, .page #view-buttons { order:2; }
+.page .figure-foot { order:3; }
+.pencil-actions, #trace-actions:not([hidden]) {
+  display:flex;
+  gap:6px;
+  width:100%;
+  margin:6px 0;
+}
+.pencil-actions button, #trace-actions button {
+  flex:1;
+  min-height:46px;
+  padding:5px 2px;
+  font-size:16px;
+  border-radius:10px;
+}
+#trace-rub:not(:disabled), #make-mark {
+  background:var(--ed-accent);
+  color:var(--ed-accent-ink);
+}
+.page #paper-scene { display:block; width:100%; max-height:clamp(220px,calc(var(--outer-height,100dvh) - 370px),430px); }
+@media(min-width:701px) {
+  [data-short-view] .page { padding:0 6px; margin:0 auto; }
+  [data-short-view] .page > header { display:none; }
+  [data-short-view] .page .grid { display:block; }
+  [data-short-view] .page .iso-plate { display:grid; grid-template-columns:55% 1fr; gap:6px; padding:4px; }
+  [data-short-view] #stage-home { grid-row:1 / span 4; }
+  [data-short-view] .page #three-host, [data-short-view] .page #paper-scene { height:calc(var(--outer-height) - 188px); }
+  [data-short-view] .page .tabs { margin:0; }
 }

@@ -9,7 +9,7 @@ type Diagram = 'series' | 'paths';
 type PathId = 'ac' | 'dc' | 'low';
 type SeriesSize = 1 | 10 | 104;
 
-const modes = ['透视车身','开车与充电','里面怎么变电？','安全与排故'];
+const modes = ['透视整车','行驶充电','电路原理','排查故障'];
 const views: Record<EvView,string> = {overview:'整车透视',battery:'电池与高压',motor:'电控与电机','low-voltage':'12 V 与车灯'};
 const conditions: Record<DriveMode,string> = {park:'停车待机','ac-charge':'交流慢充 · 7 kW','dc-charge':'直流快充 · 60 kW',drive:'踩电门加速',regen:'下坡动能回收 · 24 kW'};
 const pathNames: Record<PathId,string> = {ac:'交流慢充',dc:'直流快充',low:'给 12 V 补电'};
@@ -24,11 +24,26 @@ const { $, $$, text, pressed } = benchElements(root);
 const button = (name: string, value: string | number, text: string) => `<button type="button" data-${name}="${value}" aria-pressed="false">${text}</button>`;
 
 root.innerHTML = `
-<header><h1>电动汽车的血管与大脑</h1><p>看看底盘大电池、12 V 小电瓶和电控大脑怎样一起让车跑起来。</p></header>
-<div class="ev-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="ev-tab-${i+1}" role="tab" aria-controls="ev-panel-${i+1}" data-mode="${i+1}">${i+1} ${name}</button>`).join('')}</div>
+<header><h1>电动汽车减速时，电能往哪儿走？</h1></header>
+<div class="ev-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,i)=>`<button type="button" id="ev-tab-${i+1}" role="tab" aria-controls="ev-panel-${i+1}" data-mode="${i+1}">${name}</button>`).join('')}</div>
 
-<section id="ev-panel-1" class="ev-layout" role="tabpanel" aria-labelledby="ev-tab-1">
-  <div id="overview-scene"></div>
+<section id="ev-panel-1" class="ev-layout first-look" role="tabpanel" aria-labelledby="ev-tab-1">
+  <section class="ev-card first-action" aria-labelledby="experiment-title">
+    <h2 id="experiment-title">先行驶，再试试刹车回收</h2>
+    <svg class="experiment-picture" viewBox="0 0 300 92" aria-hidden="true">
+      <g stroke="#146b69" stroke-width="3" fill="#d4f4eb">
+        <rect x="5" y="21" width="43" height="28" rx="5"/><path d="M49 30h4v10h-4M26 25l-7 12h9l-4 9 12-13H25" fill="#146b69"/>
+        <rect x="87" y="16" width="42" height="38" rx="7"/><path d="M93 35q7-17 15 0t15 0" fill="none"/>
+        <circle cx="191" cy="35" r="21"/><path d="M181 44V26l10 12 10-12v18" fill="none"/>
+        <circle cx="272" cy="35" r="19" stroke="#374952" stroke-width="9"/><path d="M272 21v28m-14-14h28"/>
+      </g>
+      <g id="energy-arrows" fill="#c35211"><path id="arrow" d="M57 32h14v-6l11 9-11 9v-6H57z"/><use href="#arrow" x="82"/><use href="#arrow" x="164"/></g>
+      <text x="28" y="80">电池</text><text x="108" y="80">逆变器</text><text x="191" y="80">电机</text><text x="272" y="80">车轮</text>
+    </svg>
+    <div class="first-buttons"><button type="button" id="quick-drive">轻踩行驶</button><button type="button" id="brake">刹车回收</button><button type="button" id="park">停车</button></div>
+    <p class="first-result" role="status"></p>
+  </section>
+  <div class="first-scene" id="overview-scene"></div>
   <aside class="ev-card ev-part">
     <dl class="ev-power-readings"><div><dt>高压总线</dt><dd id="overview-hv">384 V</dd></div><div><dt>小电瓶</dt><dd id="overview-lv">12 V</dd></div></dl>
     <h2 id="part-title"></h2><p id="part-explanation"></p><p class="ev-note" id="part-question"></p>
@@ -110,7 +125,7 @@ scenePanel.innerHTML = `
 <div class="ev-shell-control"><label for="shell-reveal" class="ev-range">车壳透视 <output id="shell-value">65%</output><input id="shell-reveal" type="range" value="65" min="0" max="100" aria-label="车壳透视"></label><button type="button" id="shell-snap">全透看线</button></div>
 <ul class="ev-legend" aria-label="导线颜色"><li><i class="orange"></i>高压能量</li><li><i class="teal"></i>12 V 供电与信号</li></ul>
 <div class="ev-options ev-quick" role="group" aria-label="车灯与部件">
-  <button type="button" id="toggle-headlights" aria-pressed="true">大灯开关</button><button type="button" id="quick-drive" aria-pressed="false">轻踩行驶</button>
+  <button type="button" id="toggle-headlights" aria-pressed="true">大灯开关</button>
   ${[['battery','大电池'],['lowBattery','小电瓶'],['bms','电池管家'],['inverter','逆变器'],['motor','驱动电机']].map(([id,label])=>button('part',id,label)).join('')}
 </div>`;
 $('#overview-scene').append(scenePanel);
@@ -292,6 +307,18 @@ function renderSafety(reading: ReturnType<typeof readEvCircuit>) {
 function render() {
   bench.sync(selectedPart, shellReveal, mode);
   const reading=readEvCircuit(circuit);
+  const driving=reading.flowDirection==='to-motor';
+  const braking=reading.driveMode==='regen' && reading.hvContactorClosed;
+  $('#energy-arrows').setAttribute('transform',braking?'translate(301 0) scale(-1 1)':'');
+  $('#energy-arrows').setAttribute('visibility',driving||braking?'visible':'hidden');
+  $('#brake').setAttribute('aria-pressed',String(braking));
+  $<HTMLButtonElement>('#brake').disabled=!reading.hvContactorClosed;
+  text('#park',reading.hvContactorClosed?'停车':'恢复');
+  text('.first-result',!reading.hvContactorClosed?'保护开关断开了。点恢复，再试行驶。':
+    braking?'车轮带着电机发电，一部分能量回到电池。':
+    driving?'电池供电，电机带动车轮。刹车时，箭头会往哪边指？':
+    reading.flowDirection==='to-battery'?'充电桩在给电池充电，能量不经过车轮。':
+    '停车时，电机不带动车轮。点轻踩行驶，看能量从哪里出发。');
   root.dataset.mode=String(mode);
   $<HTMLInputElement>('#shell-reveal').value=String(shellReveal);
   text('#shell-value',`${shellReveal}%`);
@@ -300,7 +327,7 @@ function render() {
   pressed('[data-part]',element=>element.dataset.part===selectedPart);
   $('#toggle-headlights').setAttribute('aria-pressed',String(reading.headlightsPowered));
   $('#quick-drive').setAttribute('aria-pressed',String(reading.driveMode==='drive'));
-  text('#quick-drive',reading.driveMode==='drive'?'停车待机':'轻踩行驶');
+  text('#quick-drive',reading.driveMode==='drive'?'行驶中':'轻踩行驶');
   $<HTMLButtonElement>('#quick-drive').disabled=mode===4||!reading.hvContactorClosed;
 
   const item=evParts[selectedPart??'battery'];
@@ -348,7 +375,11 @@ root.addEventListener('click',event=>{
   if(!target) return;
   const data=target.dataset;
   if(data.mode) { changeMode(Number(data.mode) as Mode); return; }
-  if(data.cameraView) cameraView=data.cameraView as EvView;
+  if(target.id==='brake') changeDrive('regen');
+  else if(target.id==='park') {
+    if(!readEvCircuit(circuit).hvContactorClosed) circuit=createEvCircuit();
+    changeDrive('park');
+  } else if(data.cameraView) cameraView=data.cameraView as EvView;
   else if(data.part) bench.pick(data.part, target, true);
   else if(data.driveMode) changeDrive(data.driveMode as DriveMode);
   else if(data.diagram) diagram=data.diagram as Diagram;
@@ -358,7 +389,7 @@ root.addEventListener('click',event=>{
   else if(data.answer) answers[question]=data.answer as EvQuizAnswerId;
   else if(target.id==='shell-snap') shellReveal=shellReveal===100?0:100;
   else if(target.id==='toggle-headlights') circuit={...circuit,headlightsOn:!circuit.headlightsOn};
-  else if(target.id==='quick-drive') changeDrive(circuit.driveMode==='drive'?'park':'drive');
+  else if(target.id==='quick-drive') changeDrive('drive');
   else if(target.id==='fault-lv') {
     circuit={...circuit,lvBatteryOk:false,hvFaultActive:false};
     bench.pick('lowBattery',target);
@@ -381,7 +412,7 @@ root.addEventListener('input',event=>{
 });
 
 
-const modeKeys=rovingGroup($('.ev-tabs'),{items:'[data-mode]',columns:()=>innerWidth<=540?2:4});
+const modeKeys=rovingGroup($('.ev-tabs'),{items:'[data-mode]',columns:()=>4});
 const quizKeys=[$('[data-question]').parentElement!, ...$$('[data-quiz-panel] .ev-options')].map(
   element=>rovingGroup(element,{items:'button'})
 );
