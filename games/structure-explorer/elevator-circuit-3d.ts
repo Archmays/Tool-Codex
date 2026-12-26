@@ -1,13 +1,16 @@
 import { orbitControls } from './orbit';
 import * as THREE from 'three';
 import { StudioStage, manageScene } from './studio-stage';
-import { carX, createElevatorGeometry, floorY, machineY, type ElevatorPartId, type Point } from './elevator-circuit-geometry';
+import { carX, counterX, createElevatorGeometry, floorY, machineY, type ElevatorPartId, type Point } from './elevator-circuit-geometry';
 
 export type { ElevatorPartId } from './elevator-circuit-geometry';
 export type ElevatorView = 'overview' | 'machine' | 'car' | 'pit';
 export type ElevatorSceneState = {
   carFloor: number;
   counterFloor: number;
+  travel: 'idle' | 'up' | 'down';
+  paused: boolean;
+  showMotion: boolean;
   moving: boolean;
   direction: 'idle' | 'up' | 'down';
   brakeEngaged: boolean;
@@ -64,6 +67,55 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
   host.prepend(canvas);
   studio.scene.add(root);
 
+  // Project the rope and its two ends with the very same camera as the shaft.
+  const guide = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  guide.classList.add('lift-guide');
+  guide.setAttribute('aria-hidden','true');
+  guide.innerHTML = `<polyline stroke="#895228" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+    ${['#126762','#91451c'].map(color=>`<g fill="${color}">
+      <path stroke="${color}" stroke-width="2"/><circle r="4" stroke="white" stroke-width="2"/>
+      <rect width="76" height="28" rx="8"/>
+      <text fill="white" text-anchor="middle" font-size="14" font-weight="700"></text></g>`).join('')}`;
+  host.append(guide);
+  const markers = [...guide.querySelectorAll('g')];
+  const point = new THREE.Vector3();
+  const rope = guide.querySelector('polyline')!;
+  function track(reading: ElevatorSceneState) {
+    const visible = reading.showMotion && reading.cameraView==='overview' && reveal>=25 && !reading.selectedPart;
+    guide.style.display = visible ? 'block' : 'none';
+    if (!visible) return;
+    const width=host.clientWidth, height=host.clientHeight;
+    const project=(x:number,y:number,z:number)=>{
+      point.set(x,y,z).applyMatrix4(root.matrixWorld).project(studio.camera);
+      return [(1+point.x)*width/2,(1-point.y)*height/2];
+    };
+    const car = floorY(reading.carFloor), weight = floorY(reading.counterFloor);
+    const radius=(counterX-carX)/2;
+    const path=[project(carX,car+1.57,-.125)];
+    for(let i=0;i<=16;i++){
+      const a=Math.PI*i/16;
+      path.push(project(carX+radius*(1-Math.cos(a)),machineY+radius*Math.sin(a),-.125));
+    }
+    path.push(project(counterX,weight+1.11,-.125));
+    rope.setAttribute('points',path.join(' '));
+    const ends=[project(carX,car+.72,.53),project(counterX,weight+.53,.01)];
+    markers.forEach((marker,i)=>{
+      const [x,y]=ends[i];
+      const left = x < ends[1-i][0] || (x===ends[1-i][0] && !i);
+      const tx = left ? 46 : width-46;
+      const ty = THREE.MathUtils.clamp(y, left?22:72, height-22);
+      marker.style.display = x<0 || x>width || y<0 || y>height ? 'none' : 'block';
+      marker.setAttribute('transform',`translate(${x} ${y})`);
+      marker.querySelector('path')!.setAttribute('d',`M0 0L${tx-x} ${ty-y}`);
+      marker.querySelector('rect')!.setAttribute('transform',`translate(${tx-x-38} ${ty-y-14})`);
+      const label=marker.querySelector('text')!;
+      label.setAttribute('transform',`translate(${tx-x} ${ty-y+5})`);
+      const arrow = reading.travel==='idle' ? '' : (reading.travel==='up')===!i ? ' ↑' : ' ↓';
+      const copy=(i?'对重块':'轿厢')+arrow;
+      if(label.textContent!==copy) label.textContent=copy;
+    });
+  }
+
   const arrowsGeometry = new THREE.ConeGeometry(.55, 1.44, 6);
   const beadGeometry = new THREE.SphereGeometry(1, 7, 5);
   const beadPaint = new THREE.MeshBasicMaterial({ toneMapped: false, depthWrite: false });
@@ -107,7 +159,7 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
 
   function renderBeads(reading: ElevatorSceneState, now: number) {
     const rolling = reading.moving;
-    const animated = rolling && !reducedMotion.matches;
+    const animated = rolling && !reading.paused && !reducedMotion.matches;
     if (animated && previousTime) phase += Math.min(40, now - previousTime) / 1000;
     previousTime = animated ? now : 0;
     beads.geometry = animated ? beadGeometry : arrowsGeometry;
@@ -209,6 +261,7 @@ export function mountElevator3d(host: HTMLElement, onSelect: (part: ElevatorPart
 
     const flowing = renderBeads(reading, now);
     studio.render();
+    track(reading);
 
     if (!reducedMotion.matches && life.live() && (flowing || doorsStart || viewStart || revealStart)) studio.requestFrame(draw);
   }

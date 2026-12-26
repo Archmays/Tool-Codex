@@ -50,3 +50,11 @@
   .lift-diagram text { font-size:24px; }
 }
 @media(prefers-reduced-motion:reduce) { .stage-poster { transition:none; } }
+
+.lift-guide { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+.first-scene .lift-stage .gesture-guide { display:none; }
+.first-action .lift-floors { display:grid; margin:10px 0; gap:7px; }
+.first-action .lift-floors button { font:bold 19px var(--ui-font-mono); }
+.first-action .first-result { min-height:66px; }
+[data-short-view] .first-action .first-result { min-height:50px; }
+[data-short-view] .first-action .lift-floors { margin:6px 0; }

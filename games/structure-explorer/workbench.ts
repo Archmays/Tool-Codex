@@ -49,6 +49,7 @@ export function mountStructureExplorer(root: HTMLElement): { destroy(): void } {
   let inspecting = false;
   const fitInspector = (): void => {
     frame?.contentDocument?.documentElement.style.setProperty('--outer-height', window.innerHeight+'px');
+    frame?.contentDocument?.documentElement.toggleAttribute('data-short-view', window.innerHeight <= 500);
     if (frame && inspecting) frame.style.height = `${window.innerHeight}px`;
   };
   frame?.addEventListener('load', fitInspector);

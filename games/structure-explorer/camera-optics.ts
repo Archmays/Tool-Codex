@@ -13,7 +13,7 @@ type Fault = Extract<CameraAction, {type:'fault'}>['fault'];
 type Diagram = 'lens' | 'bayer';
 type PhotoReadings = Pick<CameraSnapshot,'defocusBlurPx'|'motionBlurPx'|'sensorLightPct'> & {exposureStatus:string};
 
-const modes = ['拆开相机看', '调对焦、光圈和快门', '凸透镜与芯片的秘密', '拍照小故障侦探'];
+const modes = ['试试对焦','拍张照片','成像原理','故障实验'];
 const views: Record<CameraView, string> = {
   overview:'全景', 'sensor-closeup':'感光芯片近景', 'back-screen':'机背屏幕', 'lens-cutaway':'镜头侧剖',
 };
@@ -51,11 +51,31 @@ const photos = () => `<div class="cam-photos">
 </div>`;
 
 root.innerHTML = `
-<header><h1>相机怎样把风景变成一张照片？</h1><p>沿着光走进相机，再调一调对焦、光圈和快门。</p></header>
+<header><h1>镜片动一动，照片会怎样？</h1></header>
 <div class="cam-tabs" role="tablist" aria-label="选择观察方式">${modes.map((name,index)=>
-  `<button type="button" id="cam-tab-${index+1}" role="tab" aria-controls="cam-panel-${index+1}" data-mode="${index+1}">${index+1} ${name}</button>`).join('')}</div>
-${panel(1,'cam-layout')}
-  <div id="overview-slot"></div>
+  `<button type="button" id="cam-tab-${index+1}" role="tab" aria-controls="cam-panel-${index+1}" data-mode="${index+1}">${name}</button>`).join('')}</div>
+${panel(1,'cam-layout first-look')}
+  <section class="cam-card first-action" aria-label="对焦实验">
+    <h2>拖动滑块，看风车</h2>
+    <canvas class="focus-photo" width="320" height="200" data-photo="screen" role="img" aria-label="风车照片预览"></canvas>
+    <svg class="focus-path" role="img" aria-label="来自同一点的光经过镜片后，在芯片附近会合。位置变化已放大。" viewBox="0 0 320 86">
+      <path d="M252 20V78" stroke="#77def1" stroke-width="6"/>
+      <text x="252" y="14">芯片</text>
+      <g id="focus-lens"><path d="M0 19 Q17 47 0 78 Q-17 47 0 19" fill="#64cbe9" stroke="#b2ecff"/>
+        <text y="14">镜片</text></g>
+      <g id="focus-light" stroke="#ffc463" stroke-width="2" fill="none">
+        <path id="focus-beam"/><path id="focus-extension" stroke-dasharray="3 4"/>
+        <circle id="focus-dot" cy="48" r="4" fill="#fff3bf"/>
+      </g>
+    </svg>
+    <input type="range" id="first-focus" aria-label="移动镜片对焦" data-range="position" min="0" max="18" step="0.1">
+    <div class="first-buttons">
+      ${command('defocus','试试失焦')}${command('focus','自动对焦')}
+    </div>
+    <p id="focus-result" class="first-result" role="status"></p>
+    <button type="button" id="focus-reset" data-action="restore" hidden>恢复正常拍照</button>
+  </section>
+  <div id="overview-slot" class="first-scene"></div>
   <aside class="cam-card cam-aside"><h2 id="part-title"></h2><p id="part-explanation"></p>
     <div id="part-materials" class="cam-materials"></div>${readings()}
     <div class="cam-options">${choice('toggle','lensCapOn','盖上镜头盖')}</div>
@@ -117,7 +137,7 @@ ${panel(4,'cam-layout cam-fault')}
   </article>
 </section>
 <footer class="cam-card cam-rules"><details><summary>科学来源与模型说明</summary>
-  <p>展品用一片等效凸透镜表示真实镜组。光路、景深和模糊量是教学示意，实际照片还受镜头设计、感光度与环境亮度影响。</p>
+  <p>展品用一片等效凸透镜表示真实镜组。对焦小图放大了镜片的移动，虚线表示假如没有芯片，光会怎样继续走。光路、景深和模糊量是教学示意，实际照片还受镜头设计、感光度与环境亮度影响。</p>
   <a href="./camera-optics-sources.md" tabindex="0" target="_blank" rel="noopener">看科学来源 →</a></details></footer>`;
 
 const scenePanel = document.createElement('article');
@@ -324,6 +344,27 @@ function describe(s:CameraSnapshot) {
   if(s.exposureStatus==='overexposed') return '进来的光太多，亮处失去细节。缩小光圈，或让快门早点关上。';
   return '光线在芯片上聚成倒像。背屏把同一幅画面转正，可以拍下这张。';
 }
+function showFocus(s: CameraSnapshot) {
+  // Enlarge the gap to the sensor. Dashes extrapolate the interrupted rays.
+  const lens = 134 - 5*s.lensOffsetMm;
+  const meet = 252 + 5*(s.imageDistanceMm-s.lensToSensorMm);
+  const spread = 24*Math.sqrt(s.apertureFraction);
+  const edge = spread*(252-meet)/(meet-lens);
+  $('#focus-lens').setAttribute('transform',`translate(${lens} 0)`);
+  $('#focus-beam').setAttribute('d',
+    `M252 ${48+edge} L${lens} ${48-spread} 6 48 ${lens} ${48+spread} 252 ${48-edge}`);
+  $('#focus-extension').setAttribute('d',meet>252?`M252 ${48+edge}L${meet} 48 252 ${48-edge}`:'');
+  $('#focus-dot').setAttribute('cx',String(meet));
+  $('#focus-light').style.display=s.lightPathActive?'':'none';
+  // In this side view, moving left increases the lens-to-sensor distance.
+  const position=$<HTMLInputElement>('#first-focus');
+  position.value=String(Number(position.max)-s.lensOffsetMm);
+  $('#focus-reset').hidden = s.lightPathActive && !s.motionBlurPx && s.exposureStatus==='balanced';
+  setText($('#focus-result'),!s.lightPathActive || s.motionBlurPx>=10 ? describe(s)
+    : s.isInFocus ? '光聚在芯片上，合焦了。'
+    : meet>252 ? '光还没聚拢，镜片往左移 ←'
+    : '光聚在芯片前，镜片往右移 →');
+}
 function renderQuiz() {
   pressed('[data-question]',node=>Number(node.dataset.question)===question);
   for(const node of $$('[data-quiz-panel]')) node.hidden=Number(node.dataset.quizPanel)!==question;
@@ -341,7 +382,8 @@ function renderQuiz() {
 function render() {
   bench.sync(selectedPart, shellReveal, mode);
   const s=deriveCameraSnapshot(camera);
-  const destination=mode===2?'#cam-panel-2':mode===4?'#cam-panel-4':'';
+  if(mode===1) showFocus(s);
+  const destination=mode===3?'':`#cam-panel-${mode}`;
   if(destination){
     for(const card of root.querySelectorAll<HTMLCanvasElement>(`${destination} [data-photo]`)){
       const ctx=card.getContext('2d');
@@ -359,7 +401,7 @@ function render() {
   };
   for(const node of $$('[data-reading]')) setText(node,report[node.dataset.reading as keyof typeof report]);
   $<HTMLInputElement>('[data-range="distance"]').value=String(s.subjectDistanceCm);
-  $<HTMLInputElement>('[data-range="focus"]').value=s.lensOffsetMm.toFixed(2);
+  $<HTMLInputElement>('#cam-focus').value=s.lensOffsetMm.toFixed(2);
 
   const partId=selectedPart??'convex-lens-group';
   if(displayedPart!==partId){
@@ -422,6 +464,7 @@ root.addEventListener('input',event=>{
   const {range}=event.target.dataset;
   const value=event.target.valueAsNumber;
   if(range==='distance') update({type:'set-distance',cm:value});
+  else if(range==='position') update({type:'set-focus',mm:Number(event.target.max)-value});
   else if(range==='focus') update({type:'set-focus',mm:value});
   else return;
   render();
@@ -449,11 +492,13 @@ root.addEventListener('click',event=>{
     currentFault=fault;
     update({type:'fault',fault});
     cameraView=faults[fault].view;
-  } else if(data.action==='focus') update({type:'auto-focus'});
+  } else if(data.action==='defocus') update({type:'set-focus',mm:15});
+  else if(data.action==='focus') update({type:'auto-focus'});
   else if(data.action==='capture') update({type:'capture'});
   else if(data.action==='freeze') update({type:'set-shutter',denominator:1000});
   else if(data.action==='restore'){
     update({type:'restore'});
+    if(target.id==='focus-reset') $('#first-focus').focus({preventScroll:true});
     currentFault=null;
     cameraView='overview';
   } else return;
@@ -461,7 +506,7 @@ root.addEventListener('click',event=>{
 });
 
 const roving=[
-  rovingGroup($('.cam-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.cam-tabs'),{items:'button',columns:()=>4}),
   rovingGroup($('.cam-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.cam-fault-switches'),{items:'button',columns:()=>2}),
   ...$$('.cam-shell,.cam-parts,.cam-numeric,#diagram-choices,#question-choices,[data-quiz-panel] .cam-options')

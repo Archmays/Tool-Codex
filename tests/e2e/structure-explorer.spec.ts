@@ -1154,3 +1154,47 @@ for (const exhibit of ['house-wiring','washing-machine','ev-circuit','camera-opt
     }
   });
 }
+
+for (const id of ['house-wiring', 'elevator-circuit', 'camera-optics']) {
+  test(id + ' first action keeps the model and its result in view', async ({ page }, info) => {
+    await page.goto(directory + '&exhibit=' + id);
+    const f = page.frameLocator('[data-exhibit-frame]');
+    const lab = f.locator('.first-action:visible');
+    const model = f.locator('.model-stage');
+    await expect(model).toHaveAttribute('data-three-ready', 'true', {timeout:15000});
+    const result = lab.locator('.first-result');
+    async function press(selector: string) {
+      const button = lab.locator(selector);
+      await expect(button).toBeInViewport({ratio:.99});
+      if (info.project.use.hasTouch) await button.tap();
+      else await button.click();
+      await expect(model).toBeInViewport({ratio:.99});
+      await expect(result).toBeInViewport({ratio:.99});
+    }
+    if (id === 'house-wiring') {
+      await press('[data-action="livingLight"]');
+      await expect(model.locator('.discovery')).toContainText('灯灭了');
+      await press('[data-action="lighting"]');
+      await press('[data-action="livingLight"]');
+      await expect(result).toContainText('分路断开');
+      await expect(f.locator('#meter-watts')).toHaveText('0 W');
+      await press('[data-action="lighting"]');
+      await expect(result).toContainText('灯亮了');
+      await expect(f.locator('#meter-watts')).toHaveText('12 W');
+    } else if (id === 'elevator-circuit') {
+      await press('[data-floor="1"]');
+      await expect(result).toContainText('已经在这一层');
+      await press('[data-floor="4"]');
+      await expect(model.locator('.lift-guide text')).toHaveText(['轿厢 ↑','对重块 ↓']);
+      await press('[data-floor="2"]');
+      await expect(model.locator('.lift-guide text')).toHaveText(['轿厢 ↓','对重块 ↑']);
+    } else {
+      await press('[data-action="defocus"]');
+      await expect(lab.locator('.focus-photo')).not.toHaveAttribute('data-blur','0');
+      await expect(result).toContainText('芯片前');
+      await press('[data-action="focus"]');
+      await expect(lab.locator('.focus-photo')).toHaveAttribute('data-blur','0');
+      await expect(result).toContainText('合焦');
+    }
+  });
+}

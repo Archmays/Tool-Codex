@@ -1,6 +1,6 @@
 import { benchElements, setupBench } from './bench';
 import { bindInputLifecycle, rovingGroup } from '../../packages/ui/input';
-import { createCircuit, evaluateLabChallenge, leakWasher, readCircuit, repairWasher, toggleCircuit, type CircuitControlId } from './house-wiring-model';
+import { LOAD_WATTS, createCircuit, evaluateLabChallenge, leakWasher, readCircuit, repairWasher, toggleCircuit, type CircuitControlId } from './house-wiring-model';
 import type { CameraView, createHouseWiring3D } from './house-wiring-3d';
 import { wiringParts } from './data/house-wiring-parts';
 
@@ -8,7 +8,7 @@ type Mode = 1 | 2 | 3 | 4;
 type LabId = 1 | 2 | 3;
 type Placement = 'lighting' | 'kitchen';
 type LabLoad = 'livingLight' | 'fan' | 'kettle' | 'oven';
-const modes = ['跟着电走', '墙后规律', '为什么跳闸？', '小小布线师'];
+const modes = ['开关与灯','墙内接线','跳闸实验','试着布线'];
 const cameras: Record<CameraView, string> = { overview:'全屋总览', breakers:'强电箱', rooms:'客厅与卧室', utility:'厨房与卫生间' };
 const breakers = { main:'2P 总开', lighting:'C10 照明', living:'C16 客厅', kitchen:'C20 厨房', bath:'C16 洗衣机' };
 const breakerText = { on:'合闸', off:'断开', tripped:'已跳闸' };
@@ -24,10 +24,35 @@ const choice = (key: string, values: Record<string,string>) => Object.entries(va
   `<button type="button" data-lab-choice="${key}" data-value="${id}" aria-pressed="false">${label}</button>`).join('');
 
 root.innerHTML = `
-<header class="wiring-intro"><h1>墙后面的电：家里电路怎么走？</h1><p>拉透墙皮看电表、强电箱和暗线，弄懂灯怎么亮、插座怎么保护人。</p></header>
-<div class="w-mode-tabs" role="tablist" aria-label="选择观察方式">${modes.map((label,i)=>`<button type="button" id="w-mode-${i+1}" data-w-mode="${i+1}" role="tab" aria-controls="w-panel-${i+1}">${i+1} ${label}</button>`).join('')}</div>
-<section id="w-panel-1" role="tabpanel" aria-labelledby="w-mode-1" class="w-layout">
-  <div id="scene-home"></div>
+<header class="wiring-intro"><h1>墙里的电线怎样点亮灯？</h1></header>
+<div class="w-mode-tabs" role="tablist" aria-label="选择观察方式">${modes.map((label,i)=>`<button type="button" id="w-mode-${i+1}" data-w-mode="${i+1}" role="tab" aria-controls="w-panel-${i+1}">${label}</button>`).join('')}</div>
+<section id="w-panel-1" role="tabpanel" aria-labelledby="w-mode-1" class="w-layout first-look">
+  <section class="w-card first-action" aria-label="客厅灯实验">
+    <h2>试试客厅的开关</h2>
+    <svg class="lamp-path" viewBox="0 0 320 112" aria-label="客厅灯支路示意，红线是火线，蓝线是零线" role="img">
+      <rect x="12" y="36" width="49" height="48" rx="9" fill="#284d61"/>
+      <text x="36" y="65" fill="white">电源</text>
+      <g fill="none" stroke-width="4" stroke-linecap="round">
+        <path stroke="#be4442" d="M36 36V27H99 M135 27H189 M225 27H277V40"/>
+        <path stroke="#3275ad" d="M277 80V97H36V84"/>
+        <path id="branch-contact" stroke="#384f60" d="M99 27H135"/>
+        <path id="wall-contact" stroke="#384f60" d="M189 27H225"/>
+      </g>
+      <g fill="#384f60"><circle cx="99" cy="27" r="5"/><circle cx="135" cy="27" r="5"/>
+        <circle cx="189" cy="27" r="5"/><circle cx="225" cy="27" r="5"/></g>
+      <g fill="currentColor"><text x="117" y="57">照明分路</text><text x="207" y="57">墙壁开关</text></g>
+      <circle class="bulb" cx="277" cy="60" r="20" fill="#e1e8ea" stroke="#486476" stroke-width="2"/>
+      <path d="M263 46l28 28m0-28l-28 28" stroke="#486476" stroke-width="2.5"/>
+      <path class="shine" d="M249 60h-6m62 0h6m-13-20 5-5m-5 45 5 5m-47-5-5 5m5-45-5-5" stroke="#b67200" stroke-width="3"/>
+    </svg>
+    <div class="first-buttons">
+      ${action('livingLight','墙壁开关')}${action('lighting','照明分路')}
+    </div>
+    <p class="first-result" id="lamp-result" role="status"></p>
+    <button type="button" data-action="main" id="restore-main" hidden>合上模型总开关</button>
+    <small>只在屏幕上试，家里的电路交给大人。</small>
+  </section>
+  <div class="first-scene" id="scene-home"></div>
   <aside class="w-card w-part" aria-labelledby="w-part-title">
     <div class="w-meter"><p>电表 · 全屋当前功率</p><output id="meter-watts"></output></div>
     <h2 id="w-part-title"></h2><p id="w-part-detail"></p><p id="w-part-state" class="w-tag"></p>
@@ -307,8 +332,23 @@ function renderExperiment(reading: ReturnType<typeof readCircuit>) {
   $<HTMLButtonElement>('#repair-leak').disabled = !circuit.washerLeakFault;
 }
 function render() {
-  bench.sync(selectedPart, wallReveal, mode);
   const reading = readCircuit(circuit);
+  const lit = reading.powered.livingLight;
+  const branch = reading.breakerStates.lighting === 'on';
+  const wall = reading.livingLightOn;
+  const result = !reading.powered.main ? '总开关断开了，全屋都没电。'
+    : !branch ? '灯灭了。照明分路断开，合上开关也不亮。'
+    : !wall ? '灯灭了。墙壁开关这里断开了。'
+    : '灯亮了！两处都接通，电路连成一圈。';
+  bench.sync(selectedPart, wallReveal, mode, selectedPart==='livingLight' || selectedPart==='lighting' ? result : undefined);
+  $('.lamp-path').classList.toggle('lit',lit);
+  $('#wall-contact').setAttribute('d',wall?'M189 27H225':'M189 27L222 6');
+  $('#branch-contact').setAttribute('d',branch?'M99 27H135':'M99 27L132 6');
+  $('.lamp-path').classList.toggle('unpowered',!reading.powered.main);
+  text('.first-action [data-action="livingLight"]',wall?'断开墙壁开关':'合上墙壁开关');
+  text('.first-action [data-action="lighting"]',branch?'断开照明分路':'合上照明分路');
+  $('#restore-main').hidden=reading.powered.main;
+  text('#lamp-result',result);
   const part = wiringParts[selectedPart ?? 'meter'];
   root.dataset.mode = String(mode);
   text('#wall-percent',`${wallReveal}%`);
@@ -326,11 +366,12 @@ function render() {
   });
   text('#meter-watts',`${reading.watts} W`);
   text('#w-part-title',part.name);
-  text('#w-part-detail',part.detail);
+  text('#w-part-detail',selectedPart==='livingLight' ? result+' 灯亮时，火线、顶灯和零线连成闭合回路。' : part.detail);
   text('#w-part-question',part.question);
   const id = selectedPart ?? 'meter';
   const powered = id==='meter'?reading.powered.main:reading.powered[id as keyof typeof reading.powered];
-  text('#w-part-state',isBreaker(id)?breakerText[reading.breakerStates[id]]:
+  text('#w-part-state', id==='livingLight' ? `这盏灯现在用 ${lit ? LOAD_WATTS.livingLight : 0} W` :
+    isBreaker(id) ? breakerText[reading.breakerStates[id]] :
     typeof powered==='boolean'?(powered?'正在供电':'当前无负载电流'):'结构观察');
   $<HTMLAnchorElement>('#w-material').href=`../?play=structure-explorer&material=${encodeURIComponent(part.material)}`;
   scene?.update({
@@ -366,7 +407,10 @@ root.addEventListener('click',event=>{
   if(!target) return;
   const data = target.dataset;
   if(data.wMode) { changeMode(Number(data.wMode) as Mode); return; }
-  if(data.action || data.inspect) operate((data.action??data.inspect)!,target);
+  if(data.action || data.inspect) {
+    operate((data.action??data.inspect)!,target);
+    if(target.id==='restore-main') $('.first-action [data-action="livingLight"]').focus({preventScroll:true});
+  }
   else if(data.cameraView) cameraView=data.cameraView as CameraView;
   else if(data.closeup) closeupTab=data.closeup as typeof closeupTab;
   else if(data.experiment) { experiment=data.experiment as typeof experiment; experimentView(); }
@@ -400,7 +444,7 @@ root.addEventListener('input',event=>{
   render();
 });
 
-const modeKeys=rovingGroup($('.w-mode-tabs'),{items:'[data-w-mode]',columns:()=>innerWidth<=540?2:4});
+const modeKeys=rovingGroup($('.w-mode-tabs'),{items:'[data-w-mode]',columns:()=>4});
 const labKeys=['[data-lab-choice="connection"]','[data-lab-choice="switchLine"]','[data-lab-choice="topology"]','[data-challenge]']
   .map(items=>rovingGroup($(items).parentElement!,{items}));
 const cleanupInputs=bindInputLifecycle(root,()=>scene?.cancel());

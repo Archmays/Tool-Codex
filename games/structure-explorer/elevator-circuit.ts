@@ -9,7 +9,7 @@ import type { ElevatorPartId, ElevatorSceneState, mountElevator3d } from './elev
 
 type Mode = 1 | 2 | 3 | 4;
 type View = ElevatorSceneState['cameraView'];
-const modes = ['透视井道','怎么听话停稳？','串联安全链与抱闸','安全守护实验'];
+const modes = ['坐电梯','怎样停稳','安全回路','故障实验'];
 const views: Record<View,string> = { overview:'井道全景', machine:'顶部机房', car:'轿厢与门锁', pit:'对重与底坑' };
 const floors = [1,2,3,4] as const;
 const chainLocks = [
@@ -37,26 +37,37 @@ const readings = () => `<dl class="lift-readings">
 const panel = (id:Mode,className='') => `<section class="${className}" role="tabpanel" id="lift-panel-${id}" aria-labelledby="lift-tab-${id}"${id===1?'':' hidden'}>`;
 
 root.innerHTML = `
-<header><h1>电梯是怎么听话又安全的？</h1><p>看看按下楼层按钮后，信号怎样指挥大电机，又怎样靠安全回路守住每一扇门。</p></header>
+<header><h1>轿厢上楼，另一边呢？</h1></header>
 <div class="lift-tabs" role="tablist" aria-label="选择观察方式">
-  ${modes.map((label,i)=>`<button type="button" role="tab" id="lift-tab-${i+1}" aria-controls="lift-panel-${i+1}" data-mode="${i+1}">${i+1} ${label}</button>`).join('')}
+  ${modes.map((label,i)=>`<button type="button" role="tab" id="lift-tab-${i+1}" aria-controls="lift-panel-${i+1}" data-mode="${i+1}">${label}</button>`).join('')}
 </div>
-${panel(1,'lift-layout')}
-  <div class="lift-scene-slot" id="overview-slot"></div>
+${panel(1,'lift-layout first-look')}
+  <section class="lift-card first-action" aria-label="观察电梯升降">
+    <h2>按楼层，看绳子的两头</h2>${dispatch('')}
+    <p class="first-result" id="ride-result" role="status"></p>
+    <div class="first-buttons">
+      <button id="ride-pause" type="button">暂停</button>
+      <button id="ride-slow" type="button" aria-pressed="false">慢放</button>
+      <button id="ride-repeat" type="button">再看一次</button>
+      <button id="ride-restore" type="button" hidden>恢复运行</button>
+    </div>
+  </section>
+  <div class="lift-scene-slot first-scene" id="overview-slot"></div>
   <aside class="lift-card lift-aside">
-    <h2>按一个楼层，看看井道</h2>${dispatch('')}
     ${readings()}
     <h3 id="part-title"></h3><p id="part-explanation"></p>
     <p id="part-prompt" class="lift-note"></p>
     <a id="part-material" tabindex="0" target="_top">查看材料来源 →</a>
   </aside>
 </section>
-${panel(2,'lift-layout')}
-  <div class="lift-scene-slot" id="travel-slot"></div>
-  <aside class="lift-card lift-aside">
+${panel(2,'lift-layout first-look')}
+  <section class="lift-card first-action">
     <h2>想去哪一层？</h2>${dispatch('去 ')}
+    <p class="first-result" id="travel-feedback" role="status"></p>
+  </section>
+  <div class="lift-scene-slot first-scene" id="travel-slot"></div>
+  <aside class="lift-card lift-aside">
     ${readings()}
-    <p class="lift-note" id="travel-feedback" role="status"></p>
     <ol class="lift-steps">${sequence.map((label,i)=>`<li data-step="${i+1}"><span>${i+1}</span><span>${label}</span></li>`).join('')}</ol>
   </aside>
 </section>
@@ -167,6 +178,9 @@ let pendingFloor: Floor|null = null;
 let checkUntil = 0;
 let releaseUntil = 0;
 let arrivalDoorOpen = false;
+let paused = false, slow = false;
+let rideStart = circuit.carFloor;
+let sameFloor = false;
 let displayedChain = '';
 
 function picture(label:string,height:number,content:string) {
@@ -273,18 +287,46 @@ function currentStep(reading:ElevatorReading) {
   if(releaseUntil && reading.moving) return 3;
   return reading.stepIndex;
 }
+function atOpenLanding(reading:ElevatorReading) {
+  return arrivalDoorOpen && reading.mainsPowerOn && reading.openLocks.length===1
+    && reading.openLocks[0]==='car' && !reading.overloaded && !reading.lightCurtainBlocked;
+}
 function describe(reading:ElevatorReading) {
   if(pendingFloor!==null) return '呼梯信号到了。控制柜先检查各个安全触点。';
   if(releaseUntil && reading.moving) return '安全链已闭合。电磁铁通电，拉开抱闸。';
-  if(arrivalDoorOpen && reading.mainsPowerOn && reading.openLocks.length===1&&reading.openLocks[0]==='car') {
+  if(atOpenLanding(reading)) {
     return `到达 ${reading.targetFloor}F。轿厢已经平层，抱闸夹紧，轿门打开。`;
   }
   return statusCopy[reading.statusCode];
 }
 
+function showRide(reading:ElevatorReading) {
+  const running = pendingFloor!==null || reading.moving;
+  const arrived = atOpenLanding(reading);
+  const target = pendingFloor ?? reading.targetFloor;
+  const up = target > rideStart;
+  const motion = up ? '轿厢向上，对重块向下。' : '轿厢向下，对重块向上。';
+  const home = reading.statusCode==='idle' || arrived;
+  const blocked = !reading.canMove && !arrived && !running;
+  const prompt = sameFloor ? '已经在这一层了。换一层试试。' : '你坐的箱子叫轿厢。选另一层，看看对重块往哪儿走。';
+  text('#ride-result', paused ? '画面暂停。沿着钢丝绳，找找另一头。'
+    : pendingFloor!==null ? '先关门，检查门锁。'
+    : reading.moving ? `去 ${target} 楼。${motion}`
+    : arrived && !sameFloor ? `到了 ${target} 楼！${motion}` : home ? prompt : describe(reading));
+  text('#ride-pause',paused?'继续':'暂停');
+  $<HTMLButtonElement>('#ride-pause').disabled=!running;
+  $<HTMLButtonElement>('#ride-repeat').disabled=!arrived || rideStart===target;
+  $('#ride-slow').setAttribute('aria-pressed',String(slow));
+  $('#ride-restore').hidden=!blocked;
+  $('#ride-repeat').hidden=blocked || reduceMotion.matches;
+  $('#ride-slow').hidden=$('#ride-pause').hidden=blocked || reduceMotion.matches;
+  return (reading.moving || (arrived && !sameFloor)) && rideStart!==target ? (up?'up':'down') : 'idle';
+}
+
 function renderRun(now:number) {
   const reading=readElevatorState(circuit);
   const nextPhase=currentStep(reading);
+  const travel = showRide(reading);
   if(mode===3&&diagram==='chain') {
     const signature=[reading.mainsPowerOn,...reading.openLocks].join('|');
     if(signature!==displayedChain){
@@ -295,7 +337,7 @@ function renderRun(now:number) {
   const report={
     floor:floorText(reading.carFloor),
     brake:reading.brakeEngaged?'弹簧夹紧':'通电松开',
-    chain:!reading.mainsPowerOn?'失电':reading.safetyChainClosed?'闭合':'断开',
+    chain:!reading.mainsPowerOn?'失电':reading.safetyChainClosed?'闭合':atOpenLanding(reading)?'到站开门，断开':'断开',
   };
   for(const node of $$('[data-reading]')) setText(node,report[node.dataset.reading as keyof typeof report]);
   for(const node of $$('[data-step]')){
@@ -314,13 +356,13 @@ function renderRun(now:number) {
   }
 
   if(mode!==3) scene?.update({
-    ...reading,
+    ...reading, travel, paused, showMotion:mode===1 || mode===2,
     doorsOpen:reading.mainsPowerOn&&!reading.effectiveCarDoorClosed&&aligned(reading),
     signalActive:reading.mainsPowerOn&&(pendingFloor!==null||reading.signalActive&&!arrivalDoorOpen),
     cameraView,shaftReveal,selectedPart,
   });
 
-  if(!frame&&!document.hidden&&(pendingFloor!==null||reading.moving)&&!disposed) {
+  if(!paused&&!frame&&!document.hidden&&(pendingFloor!==null||reading.moving)&&!disposed) {
     lastTime=now;
     frame=requestAnimationFrame(tick);
   }
@@ -334,7 +376,7 @@ function arriveIfReady() {
 }
 function tick(now:number) {
   frame=0;
-  if(disposed||document.hidden) return;
+  if(disposed||document.hidden||paused) return;
   const elapsed=Math.min(.1,Math.max(0,(now-lastTime)/1000));
   if(pendingFloor!==null&&now>=checkUntil){
     circuit={...circuit,targetFloor:pendingFloor,arrived:false};
@@ -342,12 +384,16 @@ function tick(now:number) {
     releaseUntil=readElevatorState(circuit).moving&&!reduceMotion.matches?now+225:0;
   }else if(pendingFloor===null&&now>=releaseUntil){
     releaseUntil=0;
-    circuit=stepElevator(circuit,reduceMotion.matches?10:elapsed);
+    circuit=stepElevator(circuit,reduceMotion.matches?10:elapsed*(slow ? .4 : 1));
     arriveIfReady();
   }
   renderRun(now);
 }
 function setFloor(floor:Floor) {
+  paused=false;
+  sameFloor=Math.abs(circuit.carFloor-floor)<.001;
+  if(sameFloor && arrivalDoorOpen) return;
+  rideStart=circuit.carFloor;
   if(arrivalDoorOpen) circuit={...circuit,carDoorClosed:true};
   arrivalDoorOpen=false;
   if(!reduceMotion.matches&&!readElevatorState(circuit).moving&&Math.abs(circuit.carFloor-floor)>.001) {
@@ -405,8 +451,10 @@ function render() {
 function changeMode(next:Mode) {
   if(next===mode && next!==1) return;
   scene?.setActive(false);
+  paused=slow=false;
   mode=next;
   if(next!==3) $(slots[next]).append(scenePanel);
+  if(next===1 || next===2) selectedPart=null;
   for(const [index] of modes.entries()){
     $(`#lift-tab-${index+1}`).setAttribute('aria-selected',String(next===index+1));
     $(`#lift-panel-${index+1}`).hidden=next!==index+1;
@@ -470,6 +518,18 @@ root.addEventListener('click',event=>{
   if(data.cameraView) cameraView=data.cameraView as View;
   else if(data.part) bench.pick(data.part as ElevatorPartId, target, true);
   else if(data.floor) setFloor(Number(data.floor) as Floor);
+  else if(target.id==='ride-restore') {
+    simulateFault('restore-lift',target);
+    $('#lift-panel-1 [data-floor][tabindex="0"]').focus({preventScroll:true});
+  }
+  else if(target.id==='ride-slow') slow=!slow;
+  else if(target.id==='ride-pause') {
+    paused=!paused;
+    pause();
+  } else if(target.id==='ride-repeat') {
+    circuit={...circuit,carFloor:rideStart};
+    setFloor(circuit.targetFloor);
+  }
   else if(data.diagram) diagram=data.diagram as typeof diagram;
   else if(data.lock || target.id==='governor') toggleLock((data.lock??'governor') as SafetyLockId);
   else if(data.brake) brakePowered=data.brake==='on';
@@ -487,7 +547,7 @@ $<HTMLInputElement>('#shaft-reveal').addEventListener('input',event=>{
 
 
 const roving = [
-  rovingGroup($('.lift-tabs'),{items:'button',columns:()=>innerWidth<=540?2:4}),
+  rovingGroup($('.lift-tabs'),{items:'button',columns:()=>4}),
   ...$$('.lift-floors').map(group=>rovingGroup(group,{items:'button',columns:()=>4})),
   rovingGroup($('.lift-views'),{items:'button',columns:()=>4}),
   rovingGroup($('.lift-lab-locks'),{items:'button',columns:()=>3}),
@@ -499,6 +559,7 @@ function pause(){
   frame=0;
 }
 function resume(){
+  if(reduceMotion.matches) paused=slow=false;
   if(!document.hidden) render();
   else pause();
 }

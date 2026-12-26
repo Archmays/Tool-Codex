@@ -86,3 +86,22 @@
   .cam-stage { height:clamp(238px,57vw,345px); }
   .cam-fault { grid-template-areas:"faults" "quiz" "compare" "scene"; }
 }
+
+.focus-photo { display:block; width:100%; max-height:190px; object-fit:contain; border-radius:9px; margin:10px auto; }
+.focus-path { display:block; width:100%; font:600 14px var(--ed-font-sans); }
+.focus-path text { text-anchor:middle; fill:var(--ed-ink); }
+#first-focus { display:block; width:100%; margin:0 0 5px; accent-color:var(--ed-accent); height:44px; }
+#focus-reset { width:100%; }
+@media(max-width:700px) {
+  #cam-panel-1 .model-stage { height:clamp(244px,calc(var(--outer-height,100dvh) - 580px),300px) !important; }
+  .focus-photo { max-height:116px; margin:4px auto; }
+  .focus-path { max-height:72px; }
+  .first-action #focus-result { margin-bottom:0; }
+}
+[data-short-view] .cam-page .first-action {
+  display:grid; grid-template-columns:34% 1fr; gap:4px; align-items:center;
+}
+[data-short-view] .cam-page .first-action > :not(.focus-photo,.focus-path) { grid-column:1/-1; margin:0; }
+[data-short-view] .cam-page .first-action h2 { display:none; }
+[data-short-view] .focus-photo { margin:0; }
+[data-short-view] .focus-path text { font-size:20px; }

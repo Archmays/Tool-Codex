@@ -106,3 +106,14 @@ a { display:inline-flex; align-items:center; min-height:var(--ui-touch-min, 44px
   .w-safety { padding:12px; }
 }
 @media(prefers-reduced-motion:reduce){ *,*::before,*::after { transition:none!important; animation:none!important; } }
+
+.lamp-path { display:block; width:100%; margin:8px 0; font:600 14px var(--ed-font-sans); text-anchor:middle; }
+.lamp-path.lit .bulb { fill:#ffda65; stroke:#9d6212; filter:drop-shadow(0 0 7px #f9be35); }
+.lamp-path:not(.lit) .shine { display:none; }
+.lamp-path.unpowered rect { fill:#737980; }
+.lamp-path.unpowered path { opacity:.55; }
+.first-action button[data-action="lighting"][aria-pressed="true"] {
+  background:var(--ed-surface); color:var(--ed-heading);
+}
+.first-action #restore-main { width:100%; margin-bottom:6px; }
+[data-short-view] .lamp-path { max-height:86px; margin:2px 0; }

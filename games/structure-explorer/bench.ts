@@ -73,6 +73,7 @@ export function setupBench<K extends string, V extends string>(
     const view = focus ? spots.find(spot => spot[0] === id)?.[4] : undefined;
     change(id, focus || reveal < 30 ? Math.max(65, reveal) : reveal, view);
   }
+  let liveDetail: string | undefined;
   function refresh() {
     const open = !chart.hidden;
     panel.classList.toggle('reading-map', open);
@@ -81,7 +82,7 @@ export function setupBench<K extends string, V extends string>(
     const part = current ? parts[current] : null;
     const title = part && ('name' in part ? part.name : part.title);
     shell.hidden = true;
-    show(header.hidden ? undefined : title ?? undefined, part ? ('detail' in part ? part.detail : part.explanation) : '');
+    show(header.hidden ? undefined : title ?? undefined, liveDetail ?? (part ? ('detail' in part ? part.detail : part.explanation) : ''));
     const next = open ? '点名称，沿线找零件' : flat ? '用零件图找部件' : reveal < 25 ? '调高透视，看看里面'
       : current ? `已选 · ${spots[index]?.[1] ?? title}` : '拖动转一转，点选部件';
     if (guide.textContent !== next) guide.textContent = next;
@@ -150,8 +151,9 @@ export function setupBench<K extends string, V extends string>(
     pick(spots[i][0], host, true);
     render();
   });
-  function sync(id: K | null, level: number, mode: number) {
-    if (id === current && level === reveal && header.hidden === (mode !== 1) && guide.textContent) return;
+  function sync(id: K | null, level: number, mode: number, detail?: string) {
+    if (detail === liveDetail && id === current && level === reveal && header.hidden === (mode !== 1) && guide.textContent) return;
+    liveDetail = detail;
     current = id;
     reveal = level;
     if (header.hidden !== (mode !== 1)) {

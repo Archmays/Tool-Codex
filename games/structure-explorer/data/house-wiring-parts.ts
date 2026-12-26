@@ -14,7 +14,7 @@ export const wiringParts: Record<string, WiringPart> = {
   living: { name: 'C16 客厅插座漏保', detail: '台灯和风扇共用一条插座分路，但可以分别打开。', question: '关掉这条分路，顶灯也会熄灭吗？', material: 'breaker-mechanism' },
   kitchen: { name: 'C20 厨房专线漏保', detail: '厨房的大功率电器同时工作，电流会相加。模型超过 20 A 时让这一路跳闸。', question: '厨房跳闸后，哪一盏灯还亮着？', material: 'breaker-mechanism' },
   bath: { name: 'C16 洗衣机漏保', detail: '漏保比较从火线流出的电流和从零线返回的电流。差值超过设定值时会切断这一分路。', question: '外壳漏电时，少回来的电流去了哪里？', material: 'breaker-mechanism' },
-  livingLight: { name: '客厅顶灯 · 12 W', detail: '墙上的单控开关合上，火线、顶灯与零线连成一圈，灯就亮了。', question: '试试只切断照明分路。', material: 'pvc-insulation' },
+  livingLight: { name: '客厅顶灯 · 额定 12 W', detail: '墙上的单控开关合上，火线、顶灯与零线连成一圈，灯就亮了。', question: '试试只切断照明分路。', material: 'pvc-insulation' },
   bedroomLight: { name: '卧室顶灯 · 12 W', detail: '门口和床头的开关都能改变灯的状态。', question: '试试在门口开，在床头关。', material: 'copper' },
   bedroomA: { name: '卧室门口开关', detail: '它让火线公共端接到两根跨接线中的一根。两端选中同一根时，灯才亮。', question: '扳动床头开关，灯会怎样？', material: 'copper' },
   bedroomB: { name: '卧室床头开关', detail: '它给同一盏灯切换跨接线，门口开关无论在什么位置，扳一下都能改变灯的状态。', question: '两个开关都扳一次，灯回到原来的状态了吗？', material: 'copper' },
