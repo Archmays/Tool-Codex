@@ -45,14 +45,14 @@ describe("portfolio play-readiness contracts", () => {
 
   it("covers every primary first-use surface and keeps Classic aligned to the two current products", () => {
     expect(PLAY_SURFACE_MANIFEST.filter(surface => surface.kind === "station").map(surface => surface.id)).toEqual([]);
-    expect(PRIMARY_PLAY_SURFACES).toHaveLength(3);
+    expect(PRIMARY_PLAY_SURFACES).toHaveLength(4);
     expect(PLAY_SURFACE_MANIFEST.filter((surface) => surface.kind === "classic-entry")).toHaveLength(0);
     expect(PLAY_SURFACE_MANIFEST.every((surface) => surface.expectedInputs.includes("keyboard"))).toBe(true);
   });
 
   it("keeps Save Vault exact-key-only and excludes its rollback key from exports", () => {
-    expect(KNOWN_SAVE_KEYS).toHaveLength(48);
-    expect(EXPORTABLE_SAVE_KEYS).toHaveLength(47);
+    expect(KNOWN_SAVE_KEYS).toHaveLength(49);
+    expect(EXPORTABLE_SAVE_KEYS).toHaveLength(48);
     expect(KNOWN_SAVE_KEYS.filter((record) => !record.exportable).map((record) => record.key)).toEqual(["save-vault/pre-import-backup/v1"]);
     const source = readFileSync("packages/save-vault/index.ts", "utf8");
     expect(source).not.toContain("localStorage.clear(");

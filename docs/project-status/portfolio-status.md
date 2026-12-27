@@ -2,15 +2,15 @@
 
 > 本页由 `packages/data/gamePortfolio.ts` 确定性生成，是跨游戏生命周期、世界归属、质量等级、可见性和测试配置的唯一当前状态页。游戏自己的儿童文案仍由各 `GameDefinition` 管理。
 
-当前工具箱提供独立工具和记忆配对；已移除的游戏通过 Git 历史查阅。
+当前工具箱提供独立工具、数独和记忆配对。已移除的游戏通过 Git 历史查阅。
 
 ## Foundation 基线
 
 - 实际起点：`12c86dc22b7219a23baeb26efbe7eab9fb0a2da2`
 - 起点 tracked 文件：`708232522` bytes
-- Mount definitions：`4` 保留
+- Mount definitions：`5` 保留
 - Independent tools：`3`
-- Active child products：`1`
+- Active child products：`2`
 - World modules：`0`
 - Compatibility surfaces：`2`
 - Shared engines：`2`
@@ -27,10 +27,11 @@
 | 汉字书房 | `hanzi-stroke-lab` | 中文世界 | 独立查阅工具 | 独立工具 | A | `active` | 否 | 否 | ?play=hanzi-stroke-lab | `family-games/hanzi-stroke-lab/v1` |
 | 英语书房 | `english-study` | 英语世界 | 独立查阅工具 | 独立工具 | A | `active` | 否 | 否 | ?play=english-study | `family-games/english-study/v1` |
 | 记忆配对 | `memory-card` | 共享模块 | 活跃儿童产品 | 独立谜题 | C | `compatibility-only` | 是 | 是 | 无儿童侧独立 route | `family-games/memory-card`<br>`family-games/memory-match/v1` |
+| 数独 | `sudoku` | 数学世界 | 活跃儿童产品 | 独立谜题 | B | `active` | 是 | 否 | ?play=sudoku | `family-games/sudoku/v1` |
 
 ## 分层组合真源
 
-- 活跃儿童产品：`memory-card`
+- 活跃儿童产品：`memory-card` / `sudoku`
 - Classic 投影：`memory-card`
 
 | 世界模块 | Host 世界 / 产品 | Mount 定义 | Runtime owner | 质量档 | Runtime save | 规范 route | 引擎 |

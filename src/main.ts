@@ -67,6 +67,13 @@ async function mountApp(root: HTMLElement, search: URLSearchParams, kind: AppRou
     return;
   }
 
+  if (kind === "play" && play === "sudoku") {
+    setBrowserIdentity("数独 · 工具箱", "#eef7f4");
+    const { mountSudoku } = await import("../games/sudoku/workbench");
+    mountSudoku(root);
+    return;
+  }
+
   if (kind === "classic-hub") {
     setBrowserIdentity("游戏百宝箱", CLASSIC_THEME_COLOR);
     const { mountClassicHubFromWorld } = await import("../apps/hub/world-entry");

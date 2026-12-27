@@ -80,6 +80,18 @@ const GAMES: readonly SmokeGame[] = [
     },
   },
   {
+    id: "sudoku", title: "数独", surface: ".sdk",
+    canonicalRoute: "/?play=sudoku",
+    async interact(page) {
+      await page.locator("[data-hint]").click();
+      await page.locator(".suggest").click();
+      await expect(page.locator(".sdk-progress span")).toHaveText("还剩 3 格");
+      await page.locator(".sdk a").click();
+      await expect(page.locator("[data-world-sudoku-link]")).toBeFocused();
+      return null;
+    },
+  },
+  {
     id: "memory-card", title: "记忆配对", surface: ".memory-match",
     async interact(page) {
       const card = page.locator("[data-card-id]:not(:disabled)").first();

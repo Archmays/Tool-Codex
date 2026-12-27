@@ -98,6 +98,18 @@ body.my-game-world-page { overflow-x: visible; }
   aspect-ratio: 16 / 6.8;
   transition: transform var(--ui-duration-base, 220ms) var(--ui-ease, ease);
 }
+[data-world-sudoku-link] { --world-plate-color: #e4f4f0; --world-card-accent: #106660; }
+@media (min-width: 980px) {
+  .world-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .world-hanzi-tool { grid-column: span 2; }
+  .world-hanzi-tool:nth-child(-n+2) { grid-column: span 3; }
+  .world-hanzi-tool:nth-child(n+3) .world-card-copy { padding-inline: 16px; gap: 5px 8px; }
+  .world-hanzi-tool:nth-child(n+3) h2 { font-size: 21px; }
+}
+@media (min-width: 681px) and (max-width: 979px) {
+  .world-hanzi-tool:last-child { grid-column: 1 / -1; }
+  .world-hanzi-tool [data-world-sudoku-link] { display: grid; grid-template-columns: 34% 1fr; }
+}
 [data-world-stroke-link] { --world-plate-color: var(--ed-sage-tint); --world-card-accent: #305e4f; }
 [data-world-english-link] { --world-plate-color: var(--ed-sea-tint); --world-card-accent: #1e5b88; }
 [data-world-structure-link] { --world-plate-color: var(--ed-apricot-tint); --world-card-accent: #8a5620; }
@@ -211,7 +223,7 @@ body.my-game-world-page { overflow-x: visible; }
   .world-hanzi-tool a:hover .world-card-action span { transform: none; }
 }
 
-/* Mobile: compact horizontal editorial cards so all 4 tools are clearly visible on 390x844 first screen without shrinking text or touch targets. */
+/* Mobile: compact horizontal editorial cards so all tools are clearly visible on 390x844 first screen without shrinking text or touch targets. */
 @media (max-width: 680px) {
   .my-game-world { padding: 18px 16px 28px; }
   .world-header {

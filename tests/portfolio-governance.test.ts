@@ -23,14 +23,14 @@ describe("game portfolio governance", () => {
 
   it("represents the live catalog one-to-one with valid governance identities", () => {
     expect(validatePortfolio(gameCatalog, currentClassicGameCatalog)).toEqual([]);
-    expect(GAME_PORTFOLIO.map(record => record.id)).toEqual(["structure-explorer", "hanzi-stroke-lab", "english-study", "memory-card"]);
+    expect(GAME_PORTFOLIO.map(record => record.id)).toEqual(["structure-explorer", "hanzi-stroke-lab", "english-study", "memory-card", "sudoku"]);
     expect(new Set(GAME_PORTFOLIO.map((record) => record.id)).size).toBe(GAME_PORTFOLIO.length);
     expect(new Set(GAME_PORTFOLIO.flatMap((record) => record.saveNamespaces)).size).toBe(
       GAME_PORTFOLIO.flatMap((record) => record.saveNamespaces).length,
     );
-    expect(new Set(GAME_PORTFOLIO.map((record) => record.qualityTier))).toEqual(new Set(["A", "C"]));
+    expect(new Set(GAME_PORTFOLIO.map((record) => record.qualityTier))).toEqual(new Set(["A", "B", "C"]));
     expect(ACTIVE_CHILD_PRODUCTS.map((record) => record.id)).toEqual([
-      "memory-card"
+      "memory-card", "sudoku"
     ]);
     expect(CLASSIC_CARD_PRODUCTS.map((record) => record.id)).toEqual([
       "memory-card"
@@ -43,7 +43,7 @@ describe("game portfolio governance", () => {
     expect(GAME_PORTFOLIO.filter((record) => !record.classicCardVisible).map((record) => record.id).sort()).toEqual([
       "english-study",
       "hanzi-stroke-lab",
-      "structure-explorer",
+      "structure-explorer", "sudoku",
     ]);
   });
 
@@ -71,7 +71,7 @@ describe("game portfolio governance", () => {
     expect(checkGeneratedDocs()).toEqual([]);
     const status = readFileSync("docs/project-status/portfolio-status.md", "utf8");
     expect(status).toContain(`Mount definitions：\`${GAME_PORTFOLIO.length}\``);
-    expect(status).toContain("Active child products：`1`");
+    expect(status).toContain("Active child products：`2`");
     expect(status).toContain("NO_BY_USER_DIRECTION_AND_NOT_A_DEVELOPMENT_GATE");
   });
 
@@ -83,7 +83,7 @@ describe("game portfolio governance", () => {
     expect(PROJECT_LIFECYCLE_TERMINAL_TRUTH.automaticLargeTask).toBe("NONE");
     expect(new Set(PLAY_SURFACE_MANIFEST.map((surface) => surface.id)).size).toBe(PLAY_SURFACE_MANIFEST.length);
     expect(PRIMARY_PLAY_SURFACES.map((surface) => surface.id)).toEqual([
-      "memory-independent", "my-game-world", "classic-hub",
+      "sudoku", "memory-independent", "my-game-world", "classic-hub",
     ]);
     expect(new Set(KNOWN_SAVE_KEYS.map((record) => record.key)).size).toBe(KNOWN_SAVE_KEYS.length);
     expect(portfolioNamespacesWithoutKnownKey()).toEqual([]);

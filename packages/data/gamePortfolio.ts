@@ -105,6 +105,11 @@ export const GAME_PORTFOLIO: readonly GamePortfolioRecord[] = [
     mergeTarget: "shared/memory-match", worldModuleIds: [], compatibilitySurfaceIds: ["memory-definition-adapter"], sharedEngineIds: ["memory-match", "game-core-local-storage"], saveNamespaces: ["family-games/memory-card", "family-games/memory-match/v1"],
     testProfile: "c-module", loadingPolicy: "current-eager", contentStatus: "frozen", canonicalDocs: ["games/memory-card/README.md"],
   },
+  {
+    id: "sudoku", targetWorld: "math", productRole: "independent-puzzle", definitionRole: "active-child-product", activeChildProduct: true, classicCardVisible: false, childProductOrder: 2, qualityTier: "B", lifecycleStatus: "active",
+    canonicalRoute: "?play=sudoku", worldModuleIds: [], compatibilitySurfaceIds: [], sharedEngineIds: [], saveNamespaces: ["family-games/sudoku/v1"],
+    testProfile: "b-independent-puzzle", loadingPolicy: "route-lazy", contentStatus: "playable", canonicalDocs: ["games/sudoku/README.md"],
+  },
 ] as const;
 
 export const WORLD_MODULES: readonly WorldModuleRecord[] = [];

@@ -90,3 +90,23 @@ export const beadPlate = `<svg class="world-plate world-plate--bead" viewBox="0 
     <g transform="translate(27.5 19)">${beadPattern}</g>
   </g>
 </svg>`;
+
+export const sudokuPlate = `<svg class="world-plate" viewBox="0 0 560 245" aria-hidden="true">
+  <g transform="translate(180 19) rotate(-6 100 100)">
+    <rect y="6" width="200" height="200" rx="15" fill="#8bbdb6"/>
+    <rect width="200" height="200" rx="15" fill="#fffdf6" stroke="#27545a" stroke-width="5"/>
+    <path stroke="#98b8b5" stroke-width="2" d="M50 2v196M150 2v196M2 50h196M2 150h196"/>
+    <path stroke="#27545a" stroke-width="5" d="M100 0v200M0 100h200"/>
+    <rect x="104" y="54" width="42" height="42" rx="7" fill="#ffdb7d"/>
+    <g font-family="Trebuchet MS, sans-serif" font-weight="bold" font-size="36" text-anchor="middle" fill="#27545a">
+      <text x="25 75 175" y="38">124</text><text x="25 175" y="88">32</text>
+      <text x="75 125 175" y="138">321</text><text x="25 125" y="188">24</text>
+    </g>
+  </g>
+  <g transform="translate(403 125) rotate(12)">
+    <rect y="5" width="65" height="65" rx="14" fill="#ba6049"/>
+    <rect width="65" height="65" rx="14" fill="#eb8769"/>
+    <text x="32" y="50" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-size="49" font-weight="bold" fill="white">1</text>
+  </g>
+  <path d="M140 66v30M125 81h30M412 51v18M403 60h18" stroke="#359b8b" stroke-width="7" stroke-linecap="round"/>
+</svg>`;

@@ -9,7 +9,7 @@ describe("game catalog", () => {
   it("registers the first batch of migrated single-file games", () => {
     const ids = loadGameCatalogMetadata().map(game => game.id);
     for (const retired of ['multiplication-adventure', 'english-spell-battle', 'clock-reader', 'pinyin-magic-battle']) expect(ids).not.toContain(retired);
-    expect(ids).toEqual(["hanzi-stroke-lab", "english-study", "structure-explorer", "memory-card"]);
+    expect(ids).toEqual(["hanzi-stroke-lab", "english-study", "structure-explorer", "memory-card", "sudoku"]);
   });
 
   it("has shared learning data for the migrated games", () => {
@@ -35,7 +35,7 @@ describe("game catalog", () => {
         expect(metadata[field as keyof typeof metadata], `${gameDir} ${field}`).toEqual(expect.stringMatching(/\S/));
       }
 
-      const headings = gameDir === "english-study" || gameDir === "structure-explorer"
+      const headings = gameDir === "sudoku" || gameDir === "english-study" || gameDir === "structure-explorer"
         ? [`# ${metadata.title}`, "## 使用"]
         : gameDir === "hanzi-stroke-lab"
         ? ["## 工具目标", "## 适合对象", "## 使用说明", "## 数据与边界", "## 设备适配", "## 当前完成度", "## 接入方式", "## 验证命令"]
@@ -55,8 +55,8 @@ describe("game catalog", () => {
     expect(equationSliderReadme).toContain("42个手工关与158个生成关");
     const rootReadme = readFileSync("README.md", "utf8");
     expect(rootReadme).toContain(`保留 ${GAME_PORTFOLIO.length} 个可挂载定义`);
-    expect(rootReadme).toContain("收敛为 1 个活跃产品");
-    expect(rootReadme).toContain("经典大厅只投影这 1 个产品");
+    expect(rootReadme).toContain("其中有 2 个活跃产品");
+    expect(rootReadme).toContain("经典大厅展示 1 个产品");
     expect(rootReadme).not.toContain("| 汉字大转盘 |");
     expect(rootReadme).not.toContain("| 算式滑轨 |");
   });

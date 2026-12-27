@@ -191,6 +191,7 @@ function expectClean(runtime: RuntimeObservation): void {
 }
 
 async function visiblePrimary(page: Page, kind: string): Promise<Locator> {
+  if (kind === "sudoku") return page.locator("[data-cell]").first();
   if (kind === "my-game-world") return page.locator("[data-world-bead-link]");
   if (kind === "classic-hub") return page.locator(".game-card__button").first();
   return page.locator("[data-card-id]").first();
@@ -198,6 +199,7 @@ async function visiblePrimary(page: Page, kind: string): Promise<Locator> {
 
 const primary: readonly { id: string; route: string; surface: string; gameId?: string }[] = [
   { id: "my-game-world", route: "/?world=my-game-world", surface: "[data-testid=my-game-world]" },
+  { id: "sudoku", route: "/?play=sudoku", surface: ".sdk" },
   { id: "memory-independent", route: "/?play=memory-card", surface: ".memory-match" },
   { id: "classic-hub", route: "/?hub=classic&from=world", surface: "[data-testid=classic-hub-from-world]" },
 ] as const;
@@ -325,7 +327,7 @@ test("@a11y modal focus, language parts, target sizes and 200% zoom stay operabl
   await expect(page.locator("[data-world-bead-link]")).toBeVisible();
   await expect(page.getByTestId("my-game-world")).toHaveAttribute(
     "data-active-child-products",
-    "memory-card"
+    "memory-card sudoku"
   );
   await page.locator("[data-world-bead-link]").focus();
   await expect(page.locator("[data-world-bead-link]")).toBeFocused();

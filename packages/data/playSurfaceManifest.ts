@@ -54,6 +54,7 @@ export interface AppRouteQueryRegistration {
 }
 
 export const APP_ROUTE_QUERY_MANIFEST = [
+  { kind: "play", queryKey: "play", queryValue: "sudoku", query: "?play=sudoku", defaultScrollPolicy: "document" },
   { kind: "play", queryKey: "play", queryValue: "structure-explorer", query: "?play=structure-explorer", defaultScrollPolicy: "document" },
   { kind: "play", queryKey: "play", queryValue: "hanzi-stroke-lab", query: "?play=hanzi-stroke-lab", defaultScrollPolicy: "document" },
   { kind: "play", queryKey: "play", queryValue: "english-study", query: "?play=english-study", defaultScrollPolicy: "document" },
@@ -76,6 +77,7 @@ function surface(record: SurfaceInput): PlaySurfaceRecord {
 }
 
 export const PLAY_SURFACE_MANIFEST: readonly PlaySurfaceRecord[] = [
+  surface({ id: "sudoku", title: "数独", route: "?play=sudoku", productId: "sudoku", kind: "support-activity", parentSurfaceId: "my-game-world", returnRoute: "?world=my-game-world", primaryActionSelector: "[data-hint], [data-next]", settingsAvailable: false, destructiveActionAvailable: false, saveNamespaces: ["family-games/sudoku/v1"], expectedInputs: ALL_INPUTS, qualityProfile: "b-independent-puzzle", mountDefinitionId: "sudoku", runtimeOwnerDefinitionId: "sudoku", topLevelProductId: "sudoku", primaryEntry: true }),
   surface({ id: "structure-explorer", title: "结构探索馆", route: "?play=structure-explorer", productId: "structure-explorer", kind: "support-activity", parentSurfaceId: "my-game-world", returnRoute: "?world=my-game-world", primaryActionSelector: "[data-structure-pencil]", settingsAvailable: false, destructiveActionAvailable: false, saveNamespaces: [], expectedInputs: ALL_INPUTS, qualityProfile: "a-core-world", mountDefinitionId: "structure-explorer", runtimeOwnerDefinitionId: "structure-explorer" }),
   surface({ id: "structure-pencil", title: "铅笔为什么能写字？", route: "?play=structure-explorer&exhibit=pencil", productId: "structure-explorer", kind: "support-activity", parentSurfaceId: "structure-explorer", returnRoute: "?play=structure-explorer", primaryActionSelector: "[data-structure-directory]", settingsAvailable: false, destructiveActionAvailable: false, saveNamespaces: [], expectedInputs: ALL_INPUTS, qualityProfile: "a-core-world", mountDefinitionId: "structure-explorer", runtimeOwnerDefinitionId: "structure-explorer" }),
   surface({ id: "hanzi-stroke-lab", title: "汉字书房", route: "?play=hanzi-stroke-lab", productId: "hanzi-stroke-lab", kind: "support-activity", parentSurfaceId: "my-game-world", returnRoute: "?world=my-game-world", primaryActionSelector: "[data-search] button", settingsAvailable: false, destructiveActionAvailable: false, saveNamespaces: ["family-games/hanzi-stroke-lab/v1"], expectedInputs: ALL_INPUTS, qualityProfile: "a-core-world", mountDefinitionId: "hanzi-stroke-lab", runtimeOwnerDefinitionId: "hanzi-stroke-lab", hostWorldId: "chinese" }),

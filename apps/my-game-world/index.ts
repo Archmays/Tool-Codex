@@ -1,7 +1,7 @@
 import "./styles.css";
 import type { MountedGame } from "../../packages/game-core";
 import { ACTIVE_CHILD_PRODUCTS } from "../../packages/data/gamePortfolio";
-import { beadPlate, englishPlate, hanziPlate, structurePlate } from "./editorial-plates";
+import { beadPlate, englishPlate, hanziPlate, structurePlate, sudokuPlate } from "./editorial-plates";
 import { mountWorldSettings, type WorldSettingsHandle } from "./ui/WorldSettings";
 import { WORLD_COPY } from "./world-copy";
 import {
@@ -82,7 +82,7 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
         <a tabindex="0" href="?play=structure-explorer" data-world-structure-link>
           ${structurePlate}
           <div class="world-card-copy">
-            <h2>结构探索馆</h2><p>看看里面有什么，动手试试怎样工作</p>
+            <h2>结构探索馆</h2><p>拆开看看，试试怎样工作</p>
             <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
           </div>
         </a>
@@ -92,6 +92,15 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
           ${beadPlate}
           <div class="world-card-copy">
             <h2>MARD 拼豆图纸生成器</h2><p>用图片生成带色号的拼豆图纸</p>
+            <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
+          </div>
+        </a>
+      </section>
+      <section class="world-hanzi-tool" aria-label="数独游戏">
+        <a tabindex="0" href="?play=sudoku" data-world-sudoku-link>
+          ${sudokuPlate}
+          <div class="world-card-copy">
+            <h2>数独</h2><p>用数字或角色填满棋盘</p>
             <span class="world-card-action" aria-hidden="true">进入 <span>→</span></span>
           </div>
         </a>
@@ -109,7 +118,7 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
   applySettings();
 
   // Navigation-only state belongs to this history entry, never to a save key.
-  const entries = ["stroke", "english", "structure", "bead", "treasure"] as const;
+  const entries = ["stroke", "english", "structure", "bead", "sudoku", "treasure"] as const;
   for (const entry of entries) {
     root.querySelector(`[data-world-${entry}-link]`)?.addEventListener("click", () => {
       window.history.replaceState({ ...window.history.state, worldHomeReturn: { entry, scrollY: window.scrollY } }, "");
@@ -128,6 +137,7 @@ export function mountMyGameWorld(root: HTMLElement, options: MyGameWorldOptions 
         else if (query.get("play") === "hanzi-stroke-lab") entry = "stroke";
         else if (query.get("play") === "english-study") entry = "english";
         else if (query.get("play") === "structure-explorer") entry = "structure";
+        else if (query.get("play") === "sudoku") entry = "sudoku";
       }
     }
     if (!entry) return;

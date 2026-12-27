@@ -12,11 +12,11 @@ export function homeDiscoveryTests(): void {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto("/");
     await expect(page).toHaveTitle("工具箱");
-    await expect(page.locator(".world-hanzi-tool a")).toHaveCount(4);
+    await expect(page.locator(".world-hanzi-tool a")).toHaveCount(5);
     await expect(page.locator(".world-more a")).toHaveCount(1);
     await expect(page.locator("canvas")).toHaveCount(0);
 
-    for (const [id, surface] of [["stroke", "[data-search]"], ["english", "[data-es-search]"], ["treasure", "[data-testid=classic-hub-from-world]"], ["bead", "[data-testid=generate-button]"]]) {
+    for (const [id, surface] of [["stroke", "[data-search]"], ["english", "[data-es-search]"], ["sudoku", ".sdk-board"], ["treasure", "[data-testid=classic-hub-from-world]"], ["bead", "[data-testid=generate-button]"]]) {
       const entry = page.locator(entrySelector(id));
       await entry.scrollIntoViewIfNeeded();
       const scroll = await page.evaluate(() => scrollY);
