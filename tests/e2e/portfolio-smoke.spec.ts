@@ -83,8 +83,18 @@ const GAMES: readonly SmokeGame[] = [
     id: "sudoku", title: "数独", surface: ".sdk",
     canonicalRoute: "/?play=sudoku",
     async interact(page) {
+      const theme = page.getByLabel("切换数字或角色");
+      await expect(theme.locator("option")).toHaveCount(21);
+      await theme.selectOption("动画明星");
+      await expect(page.locator(".sdk-pad img")).toHaveCount(4);
+      await page.locator(".sdk-pad img").evaluateAll(images => Promise.all(images.map(img => (img as HTMLImageElement).decode())));
       await page.locator("[data-hint]").click();
       await page.locator(".suggest").click();
+      await expect(page.locator(".sdk-progress span")).toHaveText("还剩 3 格");
+      await theme.selectOption("海底小纵队");
+      await expect(page.locator(".sdk-board button:not(.given) img")).toHaveCount(1);
+      await page.reload();
+      await expect(theme).toHaveValue("海底小纵队");
       await expect(page.locator(".sdk-progress span")).toHaveText("还剩 3 格");
       await page.locator(".sdk a").click();
       await expect(page.locator("[data-world-sudoku-link]")).toBeFocused();

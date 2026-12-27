@@ -1,6 +1,7 @@
 import { candidates, levelPuzzle, levels, nextMove, puzzle, sizes } from "../games/sudoku/puzzle";
 import { initial, parseSave } from "../games/sudoku/progress";
-import { parsePack } from "../games/sudoku/themes";
+import { existsSync } from "node:fs";
+import { symbol, themes } from "../games/sudoku/themes";
 
 describe("Sudoku", () => {
   for (const n of sizes) {
@@ -42,9 +43,15 @@ describe("Sudoku", () => {
     expect(() => parseSave(JSON.stringify({ ...data, seeds: {} }))).toThrow();
   });
 
-  it("rejects incomplete sets and remote images", () => {
-    const items = Array.from({ length: 9 }, (_, i) => ({ name: String(i), src: "https://example.org/" + i }));
-    expect(() => parsePack(JSON.stringify([{ name: "test", items }]))).toThrow();
-    expect(() => parsePack(JSON.stringify([{ name: "test", items: [] }]))).toThrow();
+  it("ships distinct local characters for all boards, including the mixed set", () => {
+    expect(themes.size).toBe(19);
+    for (const [title, items] of themes) {
+      expect(items).toHaveLength(9);
+      expect(new Set(items.map(item => item.src)).size).toBe(9);
+      items.forEach(({ name, src }, index) => {
+        expect(symbol(title, index + 1).name).toBe(name);
+        expect(existsSync("public/" + src.slice(import.meta.env.BASE_URL.length))).toBe(true);
+      });
+    }
   });
 });

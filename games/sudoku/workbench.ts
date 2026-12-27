@@ -2,7 +2,7 @@ import { MY_GAME_WORLD_ROUTE } from "../../apps/my-game-world/world-routes";
 import { ignoreGameKey, rovingGroup } from "../../packages/ui/input";
 import { sizes, boxWidth, levelPuzzle, levels, nextMove, puzzle, relation, type Size } from "./puzzle";
 import { initial, parseSave, saveKey } from "./progress";
-import { packKey, parsePack, symbol, type Theme } from "./themes";
+import { symbol, themes } from "./themes";
 import "./styles.css";
 
 const icon = (path: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -21,7 +21,6 @@ export function mountSudoku(root: HTMLElement) {
         <a tabindex="0" href="${MY_GAME_WORLD_ROUTE}">${icon("M20 12H4m7-7-7 7 7 7")}工具箱</a>
         <h1>${logo}数独</h1>
         <label class="sdk-theme">${icon("M12 3a9 9 0 1 0 0 18c4 0-1-6 4-6h2c5 0 3-12-6-12M7 12h.1M10 8h.1M15 8h.1M17 11h.1")}<select aria-label="切换数字或角色"></select></label>
-        <input type="file" hidden accept=".json,application/json">
       </header>
       <div class="sdk-options">
         <div class="sdk-segment" aria-label="棋盘大小" role="group">
@@ -61,20 +60,16 @@ export function mountSudoku(root: HTMLElement) {
   </main>`;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const app = get(".sdk"), grid = get(".sdk-board"), pad = get(".sdk-pad");
-  const theme = get<HTMLSelectElement>("header select"), file = get<HTMLInputElement>("input");
+  const theme = get<HTMLSelectElement>("header select");
   const level = get<HTMLSelectElement>(".sdk-round select"), fresh = get("[data-fresh]");
   const progress = get<HTMLProgressElement>("progress"), status = get(".sdk-message");
   const warning = get(".sdk-warning"), note = get(".sdk-note"), next = get("[data-next]");
   const undo = get<HTMLButtonElement>("[data-undo]"), erase = get<HTMLButtonElement>("[data-erase]");
-  let state = initial(), themes: Theme[] = [];
+  let state = initial();
   try {
     const raw = localStorage.getItem(saveKey);
     if (raw !== null) state = parseSave(raw);
   } catch { warning.textContent = "原进度暂时读不到，这次可以玩，但不会覆盖原进度。"; }
-  try {
-    const raw = localStorage.getItem(packKey) ?? root.dataset.characters;
-    if (raw) themes = parsePack(raw);
-  } catch { note.textContent = "角色包暂时读不到，可以重新导入。"; }
 
   function save() {
     if (warning.textContent) return;
@@ -89,7 +84,7 @@ export function mountSudoku(root: HTMLElement) {
   const trayColumns = () => getComputedStyle(pad).gridTemplateColumns.split(" ").length;
   const navigation = rovingGroup(pad, { items: "button", columns: trayColumns });
   const isEndless = () => state.mode === "endless";
-  const display = (value: number) => symbol(state.theme, themes, value);
+  const display = (value: number) => symbol(state.theme, value);
 
   function draw(button: HTMLElement, value: number) {
     const token = state.theme + "/" + value;
@@ -102,6 +97,12 @@ export function mountSudoku(root: HTMLElement) {
       const img = new Image();
       img.alt = "";
       img.draggable = false;
+      img.onerror = () => {
+        if (!img.isConnected) return;
+        theme.value = state.theme = "数字";
+        note.textContent = "角色图暂时没加载好，已换回数字。可以重新选择角色。";
+        render();
+      };
       img.src = src;
       button.append(img);
     } else button.textContent = text;
@@ -288,49 +289,15 @@ export function mountSudoku(root: HTMLElement) {
   };
   get("[data-again]").onclick = () => { delete state.entries[key]; openRound(true); };
 
-  function listThemes() {
-    theme.replaceChildren(...["数字", "小动物", ...themes.map(t => t.name)].map(name => new Option(name, name)),
-      new Option("导入角色包…", ""));
-    theme.value = state.theme;
-    if (!theme.value) theme.value = state.theme = "数字";
-  }
+  theme.replaceChildren(...["数字", "小动物", ...themes.keys()].map(name => new Option(name, name)));
+  theme.value = state.theme;
+  if (!theme.value) theme.value = state.theme = "数字";
   theme.onchange = () => {
-    if (!theme.value) {
-      theme.value = state.theme;
-      file.click();
-      return;
-    }
+    note.textContent = "";
     state.theme = theme.value;
     render();
     save();
   };
-  file.onchange = async () => {
-    const pack = file.files?.[0];
-    if (!pack) return;
-    file.value = "";
-    try {
-      if (pack.size > 4_000_000) throw new Error("文件过大");
-      const raw = await pack.text();
-      const sets = parsePack(raw);
-      await Promise.all(sets.flatMap(s => s.items.map(item => {
-        const image = new Image();
-        image.src = item.src;
-        return image.decode();
-      })));
-      if (!app.isConnected) return;
-      themes = sets;
-      state.theme = themes[0].name;
-      listThemes();
-      for (const b of [...cells, ...keys]) delete b.dataset.token;
-      render();
-      try {
-        localStorage.setItem(packKey, raw);
-        note.textContent = "已导入 " + sets.length + " 组角色，只保存在这个浏览器里。";
-      } catch { note.textContent = "角色包仅本次可用，浏览器空间不足或禁止保存。"; }
-      save();
-    } catch { note.textContent = "角色包没有读成功，请选择数独角色包 JSON 文件。"; }
-  };
-  listThemes();
   openRound();
   return { destroy() { navigation.destroy(); app.remove(); } };
 }
