@@ -25,7 +25,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 结构探索馆 | `structure-explorer` | 共享模块 | 独立查阅工具 | 独立工具 | A | `active` | 否 | 否 | ?play=structure-explorer |  |
 | 汉字书房 | `hanzi-stroke-lab` | 中文世界 | 独立查阅工具 | 独立工具 | A | `active` | 否 | 否 | ?play=hanzi-stroke-lab | `family-games/hanzi-stroke-lab/v1` |
-| 英语书房 | `english-study` | 英语世界 | 独立查阅工具 | 独立工具 | A | `active` | 否 | 否 | ?play=english-study | `family-games/english-study/v1` |
+| 英语书房 | `english-study` | 英语世界 | 独立查阅工具 | 独立工具 | A | `active` | 否 | 否 | ?play=english-study | `family-games/english-study/v1`<br>`family-games/english-study/spelling/v1` |
 | 记忆配对 | `memory-card` | 共享模块 | 活跃儿童产品 | 独立谜题 | C | `compatibility-only` | 是 | 是 | 无儿童侧独立 route | `family-games/memory-card`<br>`family-games/memory-match/v1` |
 | 数独 | `sudoku` | 数学世界 | 活跃儿童产品 | 独立谜题 | B | `active` | 是 | 否 | ?play=sudoku | `family-games/sudoku/v1` |
 

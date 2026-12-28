@@ -59,7 +59,7 @@ if (AUTHORIZED_DEVELOPMENT_CYCLES.length !== 2 || AUTHORIZED_DEVELOPMENT_CYCLES.
 if (JSON.stringify(GAME_PORTFOLIO.map(record => record.id).sort()) !== JSON.stringify(["structure-explorer", "hanzi-stroke-lab", "english-study", "memory-card", "sudoku"].sort())) issues.push("portfolio retirement inventory");
 if (JSON.stringify(PLAY_SURFACE_MANIFEST.filter(surface => surface.kind === "station").map(surface => surface.id)) !== JSON.stringify([]) || PRIMARY_PLAY_SURFACES.length !== 4) issues.push("play surface inventory");
 if (PLAY_SURFACE_MANIFEST.filter((surface) => surface.kind === "classic-entry").length !== 0) issues.push("Classic count");
-if (KNOWN_SAVE_KEYS.length !== 49 || EXPORTABLE_SAVE_KEYS.length !== 48 || portfolioNamespacesWithoutKnownKey().length) issues.push("save key inventory");
+if (KNOWN_SAVE_KEYS.length !== 50 || EXPORTABLE_SAVE_KEYS.length !== 49 || portfolioNamespacesWithoutKnownKey().length) issues.push("save key inventory");
 if (prohibitedRuntimeTransmission.length) issues.push("prohibited runtime transmission");
 if (duplicateTrackedLargeBinaryGroups.length) issues.push("duplicate tracked large binaries");
 if (issues.length) throw new Error(`Play-readiness validation failed: ${issues.join(", ")}`);

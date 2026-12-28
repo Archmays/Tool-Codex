@@ -6,6 +6,7 @@ import { parseLookup, WORDS } from './model';
 import { type WritingSpeed } from './writing-player';
 
 import './style.css';
+import {mountPractice} from './practice';
 import {createStudyContext} from './study-context';
 import {mountStudyPage} from './page-view';
 import {createShelfView,bindShelfView} from './shelf-view';
@@ -19,6 +20,7 @@ let destroyed=false;
 Object.assign(ctx,createShelfView(ctx),createWritingView(ctx),createWordDialog(ctx),createSpellingView(ctx));
 Object.assign(ctx,createWritingClock(ctx.activePlayer,ctx.syncUi));
 bindShelfView(ctx);bindWordDialog(ctx);bindSpellingView(ctx);
+mountPractice(ctx);
   ctx.el<HTMLFormElement>('[data-es-search]').addEventListener('submit', event => {
     event.preventDefault(); const parsed = parseLookup(ctx.input.value); ctx.setText('#es-search-note', parsed.message);
     if (!parsed.valid) return;

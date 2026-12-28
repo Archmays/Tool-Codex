@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function lookup(page: Page, word: string, touch = false): Promise<void> {
   await page.locator('#es-input').fill(word);
-  if (touch) { await page.locator('[data-es-search] button').tap(); await page.locator('[data-es-results] button').first().tap(); }
-  else { await page.locator('[data-es-search] button').click(); await page.locator('[data-es-results] button').first().click(); }
+  if (touch) { await page.locator('[data-es-search] button').tap(); await page.locator('[data-es-results] article > button').first().tap(); }
+  else { await page.locator('[data-es-search] button').click(); await page.locator('[data-es-results] article > button').first().click(); }
 }
 async function ratio(page: Page, selector: string): Promise<number> {
   return page.locator(selector).first().evaluate(path => {
@@ -130,10 +130,10 @@ test('lookup keeps case, punctuation, repeats and unknown writing; review return
   await page.goto('?play=english-study');
   await page.locator('#es-input').fill("Apple CAT I can't don't don’t ice-cream Apple");
   await page.locator('#es-input').press('Enter');
-  await expect(page.locator('[data-es-results] button')).toHaveCount(8);
+  await expect(page.locator('[data-es-results] article > button')).toHaveCount(8);
   const expected = ['Apple', 'CAT', 'I', "can't", "don't", 'don’t', 'ice-cream', 'Apple'];
   for (let i = 0; i < expected.length; i++) {
-    const card = page.locator('[data-es-results] button').nth(i);
+    const card = page.locator('[data-es-results] article > button').nth(i);
     await expect(card.locator('strong')).toHaveText(expected[i]);
     await card.click();
     await expect(page.locator('#es-dialog-title')).toHaveText(expected[i]);
@@ -199,13 +199,13 @@ test('keyboard grid rows, native activation, escape focus and step controls', as
   await expect(page).toHaveURL(/play=english-study/);
   await page.locator('#es-input').click();
   await page.keyboard.type('book'); await page.keyboard.press('Enter');
-  const first = page.locator('[data-es-results] button').first();
+  const first = page.locator('[data-es-results] article > button').first();
   await expect(first).toBeFocused(); await page.keyboard.press('Enter');
   await expect(page.locator('[data-es-word-dialog]')).toBeVisible();
   await page.locator('[data-es-word-pane] [data-es-control="next"]').click();
   expect(await ratio(page, '[data-es-word-board] .es-stroke-ink')).toBe(1);
   await page.locator('[data-es-word-pane] [data-es-control="previous"]').click();
-  expect(await ratio(page, '[data-es-word-board] .es-stroke-ink')).toBe(0);
+  expect(await ratio(page, '[data-es-word-board] .es-stroke-ink')).toBeCloseTo(0, 5);
   await page.locator('[data-es-word-pane] [data-es-control="all"]').click();
   await expect(page.locator('[data-es-word-status]')).toContainText('完成');
   await page.locator('[data-es-word-pane] [data-es-control="replay"]').click();
@@ -227,25 +227,31 @@ test('resize, details, simulated background and word change preserve or cancel w
   await lookup(page, 'cat');
   const play = page.locator('[data-es-word-pane] [data-es-control="play"]');
   await play.click();
-  const first = '[data-es-word-board] .es-stroke-ink';
-  await expect.poll(() => ratio(page, first)).toBeGreaterThan(0.15);
-  await play.click(); const held = await ratio(page, first);
+  // WebKit may finish the first stroke before the pause click arrives.
+  // Measure progress across all strokes so a completed stroke can stay at 1.
+  const progress = () => page.locator('[data-es-word-board] .es-stroke-ink').evaluateAll(paths =>
+    paths.reduce((sum, node) => {
+      const path = node as SVGPathElement;
+      return sum + 1 - parseFloat(path.style.strokeDashoffset) / path.getTotalLength();
+    }, 0));
+  await expect.poll(() => progress()).toBeGreaterThan(0.15);
+  await play.click(); const held = await progress();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.es-more summary').click();
-  expect(await ratio(page, first)).toBeCloseTo(held, 4);
+  expect(await progress()).toBeCloseTo(held, 4);
   await play.click();
-  await expect.poll(() => ratio(page, first)).toBeGreaterThan(held + 0.03);
+  await expect.poll(() => progress()).toBeGreaterThan(held + 0.03);
   // Headless tabs stay visible when another tab is raised; dispatch the browser
   // lifecycle event here, while all writing actions remain real pointer input.
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
-  const backgroundHeld = await ratio(page, first);
+  const backgroundHeld = await progress();
   await page.waitForTimeout(400);
-  expect(await ratio(page, first)).toBeCloseTo(backgroundHeld, 4);
+  expect(await progress()).toBeCloseTo(backgroundHeld, 4);
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
   await page.locator('[data-es-word-close]').click();
   await lookup(page, 'dog');
   await expect(page.locator('#es-dialog-title')).toHaveText('dog');
-  expect(await ratio(page, first)).toBe(0);
+  expect(await progress()).toBeCloseTo(0, 5);
   await page.waitForTimeout(400);
-  expect(await ratio(page, first)).toBe(0);
+  expect(await progress()).toBeCloseTo(0, 5);
 });

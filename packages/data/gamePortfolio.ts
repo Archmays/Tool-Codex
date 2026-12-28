@@ -97,7 +97,7 @@ export const GAME_PORTFOLIO: readonly GamePortfolioRecord[] = [
   },
   {
     id: "english-study", targetWorld: "english", productRole: "utility", definitionRole: "independent-tool", activeChildProduct: false, classicCardVisible: false, qualityTier: "A", lifecycleStatus: "active",
-    canonicalRoute: "?play=english-study", worldModuleIds: [], compatibilitySurfaceIds: [], sharedEngineIds: [], saveNamespaces: ["family-games/english-study/v1"],
+    canonicalRoute: "?play=english-study", worldModuleIds: [], compatibilitySurfaceIds: [], sharedEngineIds: [], saveNamespaces: ["family-games/english-study/v1", "family-games/english-study/spelling/v1"],
     testProfile: "a-core-world", loadingPolicy: "route-lazy", contentStatus: "playable", canonicalDocs: ["games/english-study/README.md"],
   },
   {
